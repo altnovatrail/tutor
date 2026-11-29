@@ -122,9 +122,8 @@ func TestReadRefuses(t *testing.T) {
 	}
 }
 
-// The file holds open views of the module format 0.5, which canvas's element reads, and Read
-// refuses the same file naming 0.4, the format before, whose open views of these tasks are the same:
-// a v0 reader reads only the current version.
+// The file names the module format 0.5, which canvas's element reads, and Read refuses the same
+// file naming 0.4: a v0 reader reads only the current version.
 func TestModuleFormatVersion(t *testing.T) {
 	good := string(readRoot(t, committed))
 	f, err := openview.Read([]byte(good))
