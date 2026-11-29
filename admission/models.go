@@ -185,15 +185,16 @@ var Admitted = []Entry{
 		Report:     paperWord,
 		Prompt:     "f53df0bb4a622cb83a633e8a4450244a066b42a500dc2d5ed958215d97195dd5",
 	},
-	// The statement read into its tasks and their formulas for Recognise, on version 3 of its prompt,
-	// which writes a fraction and a power LaTeX's way and leaves out a task's label and separator;
-	// its set ran on the stub alone, and the paid run is Д22.
+	// The statement read into its tasks and their formulas for Recognise, on version 4 of its prompt,
+	// which writes a fraction and a power LaTeX's way, leaves out a task's label and separator, and
+	// gives a statement whole, up to 600 characters; its set ran on the stub alone, and the paid run
+	// is Д22.
 	{
 		Capability: admissionv0.CapabilityStatementReading,
 		Models:     paperCascade,
 		Stage:      StageAuthor,
 		Report:     paperWord,
-		Prompt:     "6454ba0b86393043e8c7bad38335e51cd6098a3bb9932d7b27c3ea75fa259c10",
+		Prompt:     "71a9862e087fcbf7e9278d0e5a0d37dfd10092a5b0860db4d318c91a59324657",
 	},
 	// The Check, the work judged with no key in one call — each task's verdict, the place of each
 	// mistake, the tutor's words and the ladder of hints —, on version 1 of its prompt. Its set ran

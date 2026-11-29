@@ -1,11 +1,11 @@
 // Package openview builds the open views of the measurement's tasks: the file that tutor's release
 // carries for canvas's sample page, until modules has content. Each task in it is the open view of
-// a task of the module format 0.4, spec's open.Task: what the learner's app shows — the statement,
-// the canvas and the items with their answer slots — and none of the key, the solution, the traps,
-// the leak phrases or the checks, which stay with tutor. tutor's banks are not modules: their tasks
-// of the format are built by package task, by the kind of each file's tasks, and their open views
-// are module-kit's. The file names each bank by its path in the repository and the digest of its
-// bytes, by which the runner at the same tag finds a task's key.
+// a task of the module format that ModuleFormatVersion names, spec's open.Task: what the learner's
+// app shows — the statement, the canvas and the items with their answer slots — and none of the
+// key, the solution, the traps, the leak phrases or the checks, which stay with tutor. tutor's banks
+// are not modules: their tasks of the format are built by package task, by the kind of each file's
+// tasks, and their open views are module-kit's. The file names each bank by its path in the
+// repository and the digest of its bytes, by which the runner at the same tag finds a task's key.
 package openview
 
 import (
@@ -39,7 +39,7 @@ const (
 // holds. It is written here rather than read from spec.Format: the committed file names it too, so
 // a tag that changes the format changes the file's bytes, and TestPatterns fails until the move
 // writes the file anew and reviews it.
-const ModuleFormatVersion formatv0.ModuleFormatVersion = "0.4"
+const ModuleFormatVersion formatv0.ModuleFormatVersion = "0.5"
 
 // File is the file of open views: the banks of the measurement, each with its tasks.
 type File struct {
