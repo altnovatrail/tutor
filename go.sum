@@ -8,8 +8,8 @@ github.com/Azure/azure-sdk-for-go/sdk/azcore v1.24.0 h1:5H6YRLGMoC8z5aXpxqcD6Ffs
 github.com/Azure/azure-sdk-for-go/sdk/azcore v1.24.0/go.mod h1:Sk63W6X/TElfcE2BknMYg0Q9JuCpebgjnHcbs5md4NM=
 github.com/Azure/azure-sdk-for-go/sdk/internal v1.13.0 h1:Terj1CMW4+NY5CpWjSRkqLoxh2DkYDdv/FH2z0897Uc=
 github.com/Azure/azure-sdk-for-go/sdk/internal v1.13.0/go.mod h1:7Ut2Qw9vcwpLW5Q4MBy43uSxXS7tK2yjs94OJ6j5thE=
-github.com/altnovatrail/module-kit v0.4.0 h1:Fct72y4VDFmxybyRR59wWqrHHDWrwaW0UMW+yZECl+o=
-github.com/altnovatrail/module-kit v0.4.0/go.mod h1:ptaa/eUAE6BB/l0qFLbO0JAMGzQP2z0CovWhceVwA+Q=
+github.com/altnovatrail/module-kit v0.5.0 h1:4SgKjzRInAprgUG+9Wus4NvO1hBHi0s/V2pg+62EztM=
+github.com/altnovatrail/module-kit v0.5.0/go.mod h1:dhV04/YVkcpjyxUrUg44BusUsTaRZ6xHOV/sbxLr6EE=
 github.com/altnovatrail/spec v0.24.0 h1:s263DakvoUchIbNJe2EMwDLqcM07sQuiG16r2V4tVvM=
 github.com/altnovatrail/spec v0.24.0/go.mod h1:/JG4n8d9/3wY4DZg8V7PLoB1Y48uPjAyIBqoH/rwxXE=
 github.com/altnovatrail/spec/contracts v0.24.0 h1:CCfOJF8NYTT1hor1jJbR4n5nY9k8ox1nJDzPE7CkLAA=
