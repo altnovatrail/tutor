@@ -73,15 +73,22 @@ const (
 )
 
 // Draw turns an act into what the sheet takes, on a work of width × height pixels whose strokes are
-// those the request named: a polyline as it is, an ellipse as a closed polyline, a line of text in
+// those the request named, with the bands of free sheet below it and to its right: a polyline as it is, an ellipse as a closed polyline, a line of text in
 // the hand of internal/synth (synth.Handwriting), a line a mark of text holds on each of its lines,
-// each lineStep of its size below the one before. A point off the work by less than a margin — 2 %
-// of its longer side, 8 pixels at least — is moved onto its edge; one further off is moved too, and
-// is a fault. A stroke of fewer than two points is left out. An ID to take off that the request did
+// each lineStep of its size below the one before. A point may lie on the work or on the free sheet
+// beyond it. One off both by less than a margin — 2 % of the work's longer side, 8 pixels at least —
+// is moved onto the nearer of them; one further off is moved too, and is a fault. A stroke of fewer than two points is left out. An ID to take off that the request did
 // not name is left out, and is a fault.
-func Draw(a *Act, width, height int, named []int32) Drawn {
+func Draw(a *Act, width, height int, below, right Band, named []int32) Drawn {
 	d := Drawn{Say: strings.TrimSpace(a.Say)}
 	w, h := float64(width), float64(height)
+	free := room{{0, 0, w, h}}
+	if !below.none() {
+		free = append(free, box{0, below.From, w, below.To})
+	}
+	if !right.none() {
+		free = append(free, box{right.From, 0, right.To, h})
+	}
 	margin := max(8, 0.02*max(w, h))
 	for _, id := range a.Erase {
 		switch {
@@ -108,7 +115,7 @@ func Draw(a *Act, width, height int, named []int32) Drawn {
 			poly = dense(poly, step, densest)
 			l := Line{Color: color, Width: float32(min(max(lineWidth, thinnest), widest))}
 			for _, p := range poly {
-				x, y := min(max(p.X, 0), w), min(max(p.Y, 0), h)
+				x, y := free.nearest(p.X, p.Y)
 				off = off || math.Abs(x-p.X) > margin || math.Abs(y-p.Y) > margin
 				l.Points = append(l.Points, float32(x), float32(y))
 			}
@@ -119,6 +126,24 @@ func Draw(a *Act, width, height int, named []int32) Drawn {
 		}
 	}
 	return d
+}
+
+// box is a rectangle of pixels: its left, top, right and bottom.
+type box struct{ minX, minY, maxX, maxY float64 }
+
+// room is where the act may write: the work, and the bands of free sheet beyond it.
+type room []box
+
+// nearest is the point of the room nearest to (x, y): the point itself when it lies in the room.
+func (r room) nearest(x, y float64) (float64, float64) {
+	bx, by, best := x, y, math.Inf(1)
+	for _, b := range r {
+		cx, cy := min(max(x, b.minX), b.maxX), min(max(y, b.minY), b.maxY)
+		if d := math.Hypot(cx-x, cy-y); d < best {
+			bx, by, best = cx, cy, d
+		}
+	}
+	return bx, by
 }
 
 // shapes are the polylines of a mark, its colour and its width, and what it lacks of its kind, or

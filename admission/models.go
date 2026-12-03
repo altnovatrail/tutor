@@ -216,7 +216,7 @@ var Admitted = []Entry{
 		Report:     paperWordsWord,
 		Prompt:     paperWordsPrompt,
 	},
-	// The drawing of grown-up mode on a task from paper, on version 1 of its prompt: the tutor's act
+	// The drawing of grown-up mode on a task from paper, on version 3 of its prompt: the tutor's act
 	// on the sheet as a grown-up asks, with none of its limits. By the author's word, without a set
 	// and without a run, which are Д26, a cascade of its own of two attempts: Haiku 5.5 at medium,
 	// then Sonnet 5.5 at medium, named, since Sonnet's own default is high.
@@ -231,14 +231,14 @@ var Admitted = []Entry{
 
 // drawingWord is the author's word that admitted the drawing of grown-up mode, under the same
 // suspension as paperWord, to the same last day, drawingPrompt the fingerprint of its prompt,
-// version 1, and drawingCascade its attempts, in their order.
+// version 3, and drawingCascade its attempts, in their order.
 var (
 	drawingWord = Evidence{
 		Word:  "the author's word, while eval before admission is suspended",
-		Date:  "2026-11-24",
+		Date:  "2026-12-03",
 		Until: "2027-01-17",
 	}
-	drawingPrompt  = "f81733d3f5b984db86fe4070d1a15570c45464d8013be0fbac08e8197bb4f4ac"
+	drawingPrompt  = "4db845e2c5e392b7385fcbe6755402b21b802434344fe9f3df886fc2430a0440"
 	drawingCascade = []Model{
 		{Provider: "anthropic", ID: "claude-haiku-5-5", Effort: "medium"},
 		{Provider: "anthropic", ID: "claude-sonnet-5-5", Effort: "medium"},

@@ -130,6 +130,22 @@ func TestGrownUpOffTheWork(t *testing.T) {
 	}
 }
 
+// A band of free sheet beyond the work reaches the model, and the act writes there with no fault:
+// below the work, past its bottom edge.
+func TestGrownUpBeyond(t *testing.T) {
+	below := `{"say": "Solved below.", "marks": [{"kind": "polyline", "points": [[20, 260], [380, 700]]}]}`
+	lib, m := drawingOf(t, below, goodAct)
+	g := grownUpRequest(t)
+	g.FreeBelow = FreeBand{From: 240, To: 800}
+	got := lib.GrownUp(context.Background(), g)
+	if got.Outcome.Kind != Answered || timesAsked(m) != [3]int{1, 0, 0} || !endsAre(got.Strokes[0].Points, 20, 260, 380, 700) {
+		t.Errorf("drawn %+v, asked %v", got, timesAsked(m))
+	}
+	if r := m["claude-haiku-5-5"].asked[0]; !strings.Contains(r.Text, "Below Image 1 the sheet is free: x from 0 to 400, y from 240 to 800.") {
+		t.Errorf("the request is %q", r.Text)
+	}
+}
+
 // What the contract refuses fails before any call, and so do a work that is no PNG and a request
 // with no crop of the task; a refusal of the admission is "not admitted", with no call either.
 func TestGrownUpRefuses(t *testing.T) {

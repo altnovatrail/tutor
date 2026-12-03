@@ -13,9 +13,9 @@ import (
 )
 
 // Version 2 is frozen: the entry of the list admits this fingerprint.
-func TestFrozenV2(t *testing.T) {
-	const frozen = "f81733d3f5b984db86fe4070d1a15570c45464d8013be0fbac08e8197bb4f4ac"
-	if got := Fingerprint(); got != frozen || Version != 2 {
+func TestFrozenV3(t *testing.T) {
+	const frozen = "4db845e2c5e392b7385fcbe6755402b21b802434344fe9f3df886fc2430a0440"
+	if got := Fingerprint(); got != frozen || Version != 3 {
 		t.Errorf("the fingerprint of version %d is %s, not the one the list admits, %s", Version, got, frozen)
 	}
 }
@@ -182,7 +182,7 @@ func TestDraw(t *testing.T) {
 		{Kind: KindEllipse, X: f(100), Y: f(100), RX: f(40), RY: f(20)},
 		{Kind: KindText, X: f(10), Y: f(300), Text: s("x = 2\ny = 3"), Size: f(28)},
 	}}
-	d := Draw(a, 800, 600, []int32{3, 4})
+	d := Draw(a, 800, 600, Band{}, Band{}, []int32{3, 4})
 	if d.Say != "Done" || !slices.Equal(d.Erase, []int32{3}) || len(d.Faults) != 1 || !strings.Contains(d.Faults[0], "5") {
 		t.Errorf("drawn %q, erase %v, faults %q", d.Say, d.Erase, d.Faults)
 	}
@@ -202,7 +202,7 @@ func TestDraw(t *testing.T) {
 	if !(Drawn{Say: "x"}).Did() || (Drawn{}).Did() || d.Did() {
 		t.Error("what did is wrong")
 	}
-	if d := Draw(&Act{Erase: []int64{4}}, 800, 600, []int32{4}); !d.Did() {
+	if d := Draw(&Act{Erase: []int64{4}}, 800, 600, Band{}, Band{}, []int32{4}); !d.Did() {
 		t.Errorf("an erasure alone did not do: %+v", d)
 	}
 	// A point far off the work, a character the hand does not write, and a mark that lacks what
@@ -214,8 +214,58 @@ func TestDraw(t *testing.T) {
 		"an ellipse, 0":  {Kind: KindEllipse, X: f(10), Y: f(50), RX: f(0), RY: f(4)},
 		"no kind at all": {Kind: "path"},
 	} {
-		if d := Draw(&Act{Marks: []Mark{m}}, 800, 600, nil); d.Did() || len(d.Faults) != 1 {
+		if d := Draw(&Act{Marks: []Mark{m}}, 800, 600, Band{}, Band{}, nil); d.Did() || len(d.Faults) != 1 {
 			t.Errorf("%s: %+v", name, d)
+		}
+	}
+}
+
+// The bands of free sheet beyond the work take writing: a point in one stays where it is; one in
+// the corner below and to the right, between the work and a band, or past a band, is moved onto
+// the nearest and is a fault when far.
+func TestDrawBeyond(t *testing.T) {
+	line := func(points ...[]float64) *Act {
+		return &Act{Marks: []Mark{{Kind: KindPolyline, Points: points}}}
+	}
+	below, right := Band{From: 800, To: 1600}, Band{From: 900, To: 1800}
+	d := Draw(line([]float64{10, 900}, []float64{790, 1500}), 800, 600, below, Band{}, nil)
+	if !d.Did() || !slices.Equal(d.Lines[0].Points[:2], []float32{10, 900}) || !slices.Equal(d.Lines[0].Points[len(d.Lines[0].Points)-2:], []float32{790, 1500}) {
+		t.Errorf("below: %+v", d)
+	}
+	d = Draw(line([]float64{1000, 10}, []float64{1700, 590}), 800, 600, Band{}, right, nil)
+	if !d.Did() || !slices.Equal(d.Lines[0].Points[len(d.Lines[0].Points)-2:], []float32{1700, 590}) {
+		t.Errorf("to the right: %+v", d)
+	}
+	for name, p := range map[string][]float64{"the corner": {1000, 900}, "past below": {10, 1700}, "past the right": {1900, 10}, "short of below": {10, 700}} {
+		if d := Draw(line([]float64{10, 10}, p), 800, 600, below, right, nil); d.Did() || len(d.Faults) != 1 {
+			t.Errorf("%s: %+v", name, d)
+		}
+	}
+	// Just off the corner of the band below, the point is moved onto it with no fault.
+	d = Draw(line([]float64{10, 900}, []float64{804, 1000}), 800, 600, below, Band{}, nil)
+	if !d.Did() || !slices.Equal(d.Lines[0].Points[len(d.Lines[0].Points)-2:], []float32{800, 1000}) {
+		t.Errorf("just off: %+v", d)
+	}
+}
+
+// The bands of free sheet the request gives reach the model as the ranges of their coordinates,
+// below and to the right of Image 1, inward of their ends; none is said too; a band that begins
+// on the work, ends before it begins, runs too long or not finite is refused.
+func TestFree(t *testing.T) {
+	p := prompt
+	r, err := RequestOf(p)
+	if err != nil || !strings.Contains(r.Text, "Beyond Image 1 the sheet has no free space.") {
+		t.Errorf("no free sheet: %v, %q", err, r.Text[:min(len(r.Text), 300)])
+	}
+	p.FreeBelow, p.FreeRight = Band{From: 700.2, To: 1900.7}, Band{From: 800, To: 1100}
+	r, err = RequestOf(p)
+	if err != nil || !strings.Contains(r.Text, "Below Image 1 the sheet is free: x from 0 to 800, y from 701 to 1900.\nTo the right of Image 1 the sheet is free: x from 800 to 1100, y from 0 to 600.") {
+		t.Errorf("a free sheet: %v, %q", err, r.Text[:min(len(r.Text), 400)])
+	}
+	for _, bad := range []Band{{From: 500, To: 900}, {From: 700, To: 700}, {From: 700, To: 700.5}, {From: 700, To: 5701}, {From: 99000, To: 100001}, {From: math.NaN(), To: 900}, {From: 700, To: math.Inf(1)}} {
+		p.FreeBelow = bad
+		if _, err := RequestOf(p); err == nil {
+			t.Errorf("a band %v below is taken", bad)
 		}
 	}
 }
