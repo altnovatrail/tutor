@@ -9,7 +9,7 @@ require (
 	github.com/altnovatrail/spec v0.24.0
 	github.com/altnovatrail/spec/contracts v0.24.0
 	github.com/anthropics/anthropic-sdk-go v1.84.0
-	github.com/openai/openai-go/v3 v3.105.0
+	github.com/openai/openai-go/v3 v3.108.0
 	github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
 	go.opentelemetry.io/otel v1.47.0
 	go.opentelemetry.io/otel/trace v1.47.0
