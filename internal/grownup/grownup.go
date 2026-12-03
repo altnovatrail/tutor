@@ -7,7 +7,7 @@
 // take off. The program only puts them on the sheet: it turns each mark into strokes, the text in
 // the hand of internal/synth, and checks that every point lies on the work and every ID is one the
 // request named. Beyond the work the sheet may be free below it and to its right: the request names
-// how far, and the model writes there what the work has no room for, at the learner's size, the
+// where, and the model writes there what the work has no room for, at the learner's size, the
 // element moving the view to it. It is the capability drawing of spec's admission table.
 package grownup
 
@@ -18,6 +18,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math"
 	"regexp"
 	"strconv"
 	"strings"
@@ -53,9 +54,10 @@ const (
 	MaxStrokePoints = 128
 	// MaxPixelsPerMM bounds the scale a request may give, as the contract does.
 	MaxPixelsPerMM = 100
-	// MaxFree bounds how far the free sheet beyond the work may reach, in its pixels, as the
-	// contract does.
-	MaxFree = 5000
+	// MaxBand bounds a band of free sheet beyond the work, in its pixels, as the contract does: how
+	// long it may be, and how far from the work it may end.
+	MaxBand    = 5000
+	MaxBandEnd = 100000
 )
 
 // ToolName is the name of the one tool of a request.
@@ -78,8 +80,8 @@ The marks you send
 - Lay new writing in free space, never over strokes already there, unless the grown-up asks to mark them: to strike a line out, underline it, ring it or hatch a region, draw over or round it by its strokes' points.
 - Write new writing at the height of the learner's digits in Image 1, never smaller to make it fit. Before you place it, measure it: a line takes about 0.6 × size × its characters across, and n lines about 1.5 × size × n down. Then place all of it in the first of these that holds it:
   1. one free area of Image 1, clear by at least one size of Image 1's edges, of every stroke and of the task's picture: begin at its top left, as one begins a page, the free space nearest the top of Image 1 first, then the one nearest its left;
-  2. the free sheet below Image 1: begin one size below Image 1's bottom edge and one size from its left edge;
-  3. the free sheet to the right of Image 1: begin one size right of Image 1's right edge and one size below its top edge.
+  2. the free sheet below Image 1: begin one size below where it begins and one size from Image 1's left edge;
+  3. the free sheet to the right of Image 1: begin one size right of where it begins and one size below Image 1's top edge.
   Marks on the strokes the grown-up names — a line struck out, a ring — stay where those strokes are; only new writing moves beyond Image 1.
 - If none of them holds the writing at that size, draw nothing: in "say", ask the grown-up to make room on the sheet first, by erasing or moving some writing, and then to ask again.
 
@@ -150,15 +152,31 @@ type Prompt struct {
 	Language  string
 	// PixelsPerMM is how many pixels of the work make a millimetre of the task's page; 0 when unknown.
 	PixelsPerMM float64
-	// FreeBelow and FreeRight are how far the sheet is free beyond the work, in its pixels: below its
-	// bottom edge across its width, and right of its right edge across its height; 0 when not.
-	FreeBelow, FreeRight float64
+	// FreeBelow and FreeRight are the free sheet beyond the work, in its pixels: a band below it,
+	// across its width, and one to its right, across its height; the zero Band when none.
+	FreeBelow, FreeRight Band
+}
+
+// Band is a band of free sheet beyond the work, in its pixels: from From to To, down below it or
+// across to its right. The zero Band is none.
+type Band struct{ From, To float64 }
+
+// none tells a band that is none.
+func (b Band) none() bool { return b == Band{} }
+
+// check refuses a band that is not none and does not begin past edge, end past its beginning, at
+// most MaxBand on and MaxBandEnd at most, all finite.
+func (b Band) check(edge int, side string) error {
+	if b.none() || b.From >= float64(edge) && b.To > b.From && b.To-b.From <= MaxBand && b.To <= MaxBandEnd {
+		return nil
+	}
+	return fmt.Errorf("grownup: the free sheet %s runs from %v to %v, not past the work's %d by at most %d", side, b.From, b.To, edge, MaxBand)
 }
 
 // Check refuses what no request may hold, before any picture is fitted: a request blank or longer
 // than MaxRequest, more than MaxTurns turns or one longer than MaxTurn, more than MaxStrokes strokes
 // or one of more than MaxStrokePoints points or of an odd count of coordinates, a work of no size,
-// a free sheet beyond it that is not 0 to MaxFree, and a language whose tag cannot be read.
+// a band of free sheet beyond it that Band.check refuses, and a language whose tag cannot be read.
 func Check(p Prompt) error {
 	_, err := check(p)
 	return err
@@ -179,8 +197,12 @@ func check(p Prompt) (string, error) {
 		return "", errors.New("grownup: the work has no size")
 	case !(p.PixelsPerMM >= 0 && p.PixelsPerMM <= MaxPixelsPerMM):
 		return "", fmt.Errorf("grownup: %v pixels a millimetre, not 0 to %d", p.PixelsPerMM, MaxPixelsPerMM)
-	case !(p.FreeBelow >= 0 && p.FreeBelow <= MaxFree && p.FreeRight >= 0 && p.FreeRight <= MaxFree):
-		return "", fmt.Errorf("grownup: the free sheet reaches %v below and %v right, not 0 to %d", p.FreeBelow, p.FreeRight, MaxFree)
+	}
+	if err := p.FreeBelow.check(p.Work.Height, "below"); err != nil {
+		return "", err
+	}
+	if err := p.FreeRight.check(p.Work.Width, "to the right"); err != nil {
+		return "", err
 	}
 	for i, t := range p.Turns {
 		if utf8.RuneCountInString(t.Text) > MaxTurn {
@@ -249,17 +271,15 @@ func RequestOf(p Prompt) (provider.Request, error) {
 	}, nil
 }
 
-// freeText names the free sheet beyond the work, in whole pixels; a strip less than a pixel deep
-// is none.
+// freeText names the free sheet beyond the work, in whole pixels, its bands inward of their ends.
 func freeText(p Prompt) string {
 	w, h := p.Work.Width, p.Work.Height
-	below, right := int(p.FreeBelow), int(p.FreeRight)
 	var lines []string
-	if below > 0 {
-		lines = append(lines, fmt.Sprintf(freeBelowFormat, w, h, h+below))
+	if b := p.FreeBelow; !b.none() {
+		lines = append(lines, fmt.Sprintf(freeBelowFormat, w, int(math.Ceil(b.From)), int(b.To)))
 	}
-	if right > 0 {
-		lines = append(lines, fmt.Sprintf(freeRightFormat, w, w+right, h))
+	if b := p.FreeRight; !b.none() {
+		lines = append(lines, fmt.Sprintf(freeRightFormat, int(math.Ceil(b.From)), int(b.To), h))
 	}
 	if len(lines) == 0 {
 		return noFreeText

@@ -238,7 +238,7 @@ var (
 		Date:  "2026-12-03",
 		Until: "2027-01-17",
 	}
-	drawingPrompt  = "2500ca9b2984dacac4f0296e704fc274df4186d9bef7dfcd4ec40d280c27e456"
+	drawingPrompt  = "4db845e2c5e392b7385fcbe6755402b21b802434344fe9f3df886fc2430a0440"
 	drawingCascade = []Model{
 		{Provider: "anthropic", ID: "claude-haiku-5-5", Effort: "medium"},
 		{Provider: "anthropic", ID: "claude-sonnet-5-5", Effort: "medium"},

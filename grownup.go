@@ -50,11 +50,15 @@ type GrownUpRequest struct {
 	Language  string
 	// PixelsPerMM is how many pixels of Work make a millimetre of the task's page; 0 when unknown.
 	PixelsPerMM float32
-	// FreeBelow and FreeRight are how far the sheet is free beyond Work, in its pixels, below its
-	// bottom edge and right of its right edge (free_below and free_right of spec's contract): the
-	// drawing writes there what Work has no room for. 0 when not.
-	FreeBelow, FreeRight float32
+	// FreeBelow and FreeRight are the free sheet beyond Work, in its pixels, a band below it and one
+	// to its right (free_below and free_right of spec's contract): the drawing writes there what
+	// Work has no room for. The zero FreeBand is none.
+	FreeBelow, FreeRight FreeBand
 }
+
+// FreeBand is a band of free sheet beyond the work, in its pixels: from From to To, down below it
+// or across to its right (FreeBand of spec's contract).
+type FreeBand struct{ From, To float32 }
 
 // GrownUpAnswer is what the drawing gives when Outcome is Answered: the tutor's words about what it
 // did, the strokes to write in the order to draw them, and the IDs of the strokes to take off, each
@@ -87,7 +91,8 @@ func (t *Tutor) GrownUp(ctx context.Context, g GrownUpRequest) GrownUpAnswer {
 	}
 	p := grownup.Prompt{Work: grownup.Picture{Image: provider.Image{PNG: g.Work}, Width: work.Width, Height: work.Height},
 		Request: g.Question, Language: g.Language, PixelsPerMM: float64(g.PixelsPerMM),
-		FreeBelow: float64(g.FreeBelow), FreeRight: float64(g.FreeRight)}
+		FreeBelow: grownup.Band{From: float64(g.FreeBelow.From), To: float64(g.FreeBelow.To)},
+		FreeRight: grownup.Band{From: float64(g.FreeRight.From), To: float64(g.FreeRight.To)}}
 	named := make([]int32, 0, len(g.Strokes))
 	for _, s := range g.Strokes {
 		p.Strokes = append(p.Strokes, grownup.Stroke{ID: s.ID, Points: s.Points})
