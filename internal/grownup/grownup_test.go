@@ -262,7 +262,7 @@ func TestFree(t *testing.T) {
 	if err != nil || !strings.Contains(r.Text, "Below Image 1 the sheet is free: x from 0 to 800, y from 701 to 1900.\nTo the right of Image 1 the sheet is free: x from 800 to 1100, y from 0 to 600.") {
 		t.Errorf("a free sheet: %v, %q", err, r.Text[:min(len(r.Text), 400)])
 	}
-	for _, bad := range []Band{{From: 500, To: 900}, {From: 700, To: 700}, {From: 700, To: 5701}, {From: 99000, To: 100001}, {From: math.NaN(), To: 900}, {From: 700, To: math.Inf(1)}} {
+	for _, bad := range []Band{{From: 500, To: 900}, {From: 700, To: 700}, {From: 700, To: 700.5}, {From: 700, To: 5701}, {From: 99000, To: 100001}, {From: math.NaN(), To: 900}, {From: 700, To: math.Inf(1)}} {
 		p.FreeBelow = bad
 		if _, err := RequestOf(p); err == nil {
 			t.Errorf("a band %v below is taken", bad)

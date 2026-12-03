@@ -164,10 +164,10 @@ type Band struct{ From, To float64 }
 // none tells a band that is none.
 func (b Band) none() bool { return b == Band{} }
 
-// check refuses a band that is not none and does not begin past edge, end past its beginning, at
-// most MaxBand on and MaxBandEnd at most, all finite.
+// check refuses a band that is not none and does not begin past edge, end a pixel or more past
+// its beginning, at most MaxBand on and MaxBandEnd at most, all finite.
 func (b Band) check(edge int, side string) error {
-	if b.none() || b.From >= float64(edge) && b.To > b.From && b.To-b.From <= MaxBand && b.To <= MaxBandEnd {
+	if b.none() || b.From >= float64(edge) && b.To-b.From >= 1 && b.To-b.From <= MaxBand && b.To <= MaxBandEnd {
 		return nil
 	}
 	return fmt.Errorf("grownup: the free sheet %s runs from %v to %v, not past the work's %d by at most %d", side, b.From, b.To, edge, MaxBand)
