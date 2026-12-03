@@ -33,7 +33,7 @@ type TutorStroke struct {
 //     code points, Learner marking the grown-up's own turns;
 //   - Statement is the task's crop without the learner's strokes, a JPEG or a PNG
 //     (PaperWork.statement), and Work the PNG of the crop of the work (PaperWork.crop), in whose
-//     pixels every point is;
+//     pixels every point is, on it or on the free sheet beyond it, FreeBelow and FreeRight;
 //   - Strokes are the strokes the work shows, in the order of the sheet, at most 3000, each with at
 //     most 128 points;
 //   - Language is the language of the screens, by its tag, the words' language.
@@ -50,6 +50,10 @@ type GrownUpRequest struct {
 	Language  string
 	// PixelsPerMM is how many pixels of Work make a millimetre of the task's page; 0 when unknown.
 	PixelsPerMM float32
+	// FreeBelow and FreeRight are how far the sheet is free beyond Work, in its pixels, below its
+	// bottom edge and right of its right edge (free_below and free_right of spec's contract): the
+	// drawing writes there what Work has no room for. 0 when not.
+	FreeBelow, FreeRight float32
 }
 
 // GrownUpAnswer is what the drawing gives when Outcome is Answered: the tutor's words about what it
@@ -82,7 +86,8 @@ func (t *Tutor) GrownUp(ctx context.Context, g GrownUpRequest) GrownUpAnswer {
 		return fail(err)
 	}
 	p := grownup.Prompt{Work: grownup.Picture{Image: provider.Image{PNG: g.Work}, Width: work.Width, Height: work.Height},
-		Request: g.Question, Language: g.Language, PixelsPerMM: float64(g.PixelsPerMM)}
+		Request: g.Question, Language: g.Language, PixelsPerMM: float64(g.PixelsPerMM),
+		FreeBelow: float64(g.FreeBelow), FreeRight: float64(g.FreeRight)}
 	named := make([]int32, 0, len(g.Strokes))
 	for _, s := range g.Strokes {
 		p.Strokes = append(p.Strokes, grownup.Stroke{ID: s.ID, Points: s.Points})
@@ -144,5 +149,5 @@ func drawBy(ctx context.Context, a admission.Answer, cl call, p grownup.Prompt, 
 		out.Kind, out.Err = Failed, fmt.Errorf("tutor: %s: %w", cl.model.Name(), err)
 		return grownup.Drawn{}, out
 	}
-	return grownup.Draw(act, p.Work.Width, p.Work.Height, named), out
+	return grownup.Draw(act, p.Work.Width, p.Work.Height, p.FreeBelow, p.FreeRight, named), out
 }
