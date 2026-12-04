@@ -221,7 +221,7 @@ func reportOf(data []byte) (written, error) {
 		}
 		return paperset.NewReport(l)
 	default:
-		return nil, fmt.Errorf("a log of the kind of call %q, and the report knows the judge, the reading, the hint, the words after a correct answer, the workbook, the essays, the judge of the words and the three calls of a task from paper", kind)
+		return nil, fmt.Errorf("a log of the kind of call %q, and the report knows the judge, the reading, the hint, the words after a correct answer, the workbook, the essays, the judge of the words and the three calls of a task from paper; the logs of the letter and its judge are read by admit-letter", kind)
 	}
 }
 

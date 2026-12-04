@@ -147,6 +147,10 @@ func Words(language string) int {
 	return 0
 }
 
+// Language is the language a tag names, as a letter knows it: its first subtag in small letters, or
+// empty when a letter is not written in it.
+func Language(tag string) string { return lang(tag) }
+
 // lang is the first subtag of a language tag, in small letters, or empty when it is no language a
 // letter is written in.
 func lang(tag string) string {
@@ -172,9 +176,13 @@ const (
 // review, the tasks answered, of them those right at the first try and those that needed a hint, and
 // the days and the minutes of practice.
 type Counts struct {
-	Mastered, DueForReview        int
-	Answered, FirstTry, Hinted    int
-	PracticeDays, PracticeMinutes int
+	Mastered        int `json:"mastered"`
+	DueForReview    int `json:"due_for_review"`
+	Answered        int `json:"answered"`
+	FirstTry        int `json:"first_try"`
+	Hinted          int `json:"hinted"`
+	PracticeDays    int `json:"practice_days"`
+	PracticeMinutes int `json:"practice_minutes"`
 }
 
 func (c Counts) negative() bool {
@@ -185,31 +193,46 @@ func (c Counts) negative() bool {
 // whether it was mastered within the 28 days, its tasks answered in them with those right at the
 // first try and those that needed a hint, and the traps seen in them.
 type Skill struct {
-	ID, Title, Area            string
-	State                      State
-	MasteredInWindow           bool
-	Answered, FirstTry, Hinted int
-	Traps                      []Trap
+	ID               string `json:"id"`
+	Title            string `json:"title"`
+	Area             string `json:"area"`
+	State            State  `json:"state"`
+	MasteredInWindow bool   `json:"mastered_in_window"`
+	Answered         int    `json:"answered"`
+	FirstTry         int    `json:"first_try"`
+	Hinted           int    `json:"hinted"`
+	Traps            []Trap `json:"traps"`
 }
 
 // Trap is a trap of a skill as its module's catalog words it, with how many times it was seen.
 type Trap struct {
-	Description, Advice string
-	Seen                int
+	Description string `json:"description"`
+	Advice      string `json:"advice"`
+	Seen        int    `json:"seen"`
 }
 
 // Area is an area a letter may name: its code and its words in the letter's language.
-type Area struct{ Code, Words string }
+type Area struct {
+	Code  string `json:"code"`
+	Words string `json:"words"`
+}
 
 // Goal is an item of the goal for the tutor: a skill or an area, the other empty.
-type Goal struct{ Skill, Area string }
+type Goal struct {
+	Skill string `json:"skill,omitempty"`
+	Area  string `json:"area,omitempty"`
+}
 
 // Book is a book a letter may offer, of the reading list of a module: the module's ID, its title and
 // author as the list writes them, what it helps with, and the skills and areas of the request it
 // serves.
 type Book struct {
-	Module, Title, Author, Helps string
-	Skills, Areas                []string
+	Module string   `json:"module"`
+	Title  string   `json:"title"`
+	Author string   `json:"author"`
+	Helps  string   `json:"helps"`
+	Skills []string `json:"skills"`
+	Areas  []string `json:"areas"`
 }
 
 // Prompt is what a request of the letter holds: the indicators of the 28 days and, nil when the
@@ -217,16 +240,16 @@ type Book struct {
 // the hardest skill, or none; the goal for the tutor; the essays with feedback; the books it may
 // offer; the language by its tag; and the presentation style, only what changes the words.
 type Prompt struct {
-	Window   Counts
-	Previous *Counts
-	Skills   []Skill
-	Areas    []Area
-	Hard     string
-	Goal     []Goal
-	Essays   int
-	Books    []Book
-	Language string
-	Style    string
+	Window   Counts  `json:"window"`
+	Previous *Counts `json:"previous"`
+	Skills   []Skill `json:"skills"`
+	Areas    []Area  `json:"areas"`
+	Hard     string  `json:"hard"`
+	Goal     []Goal  `json:"goal"`
+	Essays   int     `json:"essays"`
+	Books    []Book  `json:"books"`
+	Language string  `json:"language"`
+	Style    string  `json:"style"`
 }
 
 // check refuses a prompt that the letter cannot be asked from: no style, a language a letter is not
@@ -507,20 +530,24 @@ func Read(answer string) (Answer, error) {
 
 // Named is a piece of a paragraph as the letter keeps it: its words — of a name, the skill's title
 // or the area's words of the request —, and the skill or the area it names, both empty for words.
-type Named struct{ Text, Skill, Area string }
+type Named struct {
+	Text  string `json:"text"`
+	Skill string `json:"skill,omitempty"`
+	Area  string `json:"area,omitempty"`
+}
 
 // Offered is a book the letter offers: the book of the request and why.
 type Offered struct {
-	Book Book
-	Why  string
+	Book Book   `json:"book"`
+	Why  string `json:"why"`
 }
 
 // Letter is the letter as the program keeps it: the three paragraphs with their names written in,
 // the books offered and the hardest skill.
 type Letter struct {
-	Paragraphs [3][]Named
-	Books      []Offered
-	Hard       string
+	Paragraphs [3][]Named `json:"paragraphs"`
+	Books      []Offered  `json:"books"`
+	Hard       string     `json:"hard"`
 }
 
 // Check is the letter of an answer to a prompt, with its names written in, and what it breaks of its

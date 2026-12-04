@@ -84,12 +84,18 @@ const usage = `usage:
   tutor-eval gen words-cases [-seed N] -bank F -plan F -cases F
                              make the cases of the words on the sheets with a mistake of a plan
                              whose sheets are written already, such as yours; a new file only
+  tutor-eval gen letter [-seed N] -cases F
+                             make the set of the portrait's letter: requests of the letter in
+                             the three presentation styles and in English and Russian, of a
+                             rich log and a poor one, with a goal and without, with candidates
+                             of books, some unfit, and without, and the hardest skill with its
+                             trap or none; a new file only
   tutor-eval sheets [-dir D] [-bank F] [-plan F]
                              the summary of the recorded sheets against the plan, without the
                              handwriting
   tutor-eval split -seed N [-dev K] [-dir D] [-bank F] [-plan F]
                              divide the recorded sheets into development and test, once
-  tutor-eval run -part dev|test|all|recorded [-kind judge|reading|hint|correct|workbook|essay|statement|check|finding]
+  tutor-eval run -part dev|test|all|recorded [-kind judge|reading|hint|correct|workbook|essay|letter|statement|check|finding]
                  [-repeats N] [-max-usd N] [-log F] [-stub] [-dir D] [-bank F] [-plan F] [-set D,B,P]...
                  [-reads LIST] [-workbook F] [-essays F] [-paper F] [-readers LIST]
                  [-two] [-cases F] [-case-kinds LIST]
@@ -114,7 +120,10 @@ const usage = `usage:
                              eval/paper-gen.json by default or a folder of the cases the
                              debug mode exported, as eval/paper-cases, by the models the
                              library admits unless -readers names others, and log in
-                             synthetic/runs
+                             synthetic/runs; the letter, with -part all, asks every case of
+                             -cases, eval/letter-cases.json, by haiku-medium unless -readers
+                             names others, checks each letter's form as the library does, and
+                             logs in synthetic/runs
   tutor-eval judge-words -log F|-controls F [-judge C] [-max-usd N] [-out F] [-stub]
                              judge the hints of a log of the set of the words, the feedback
                              of a log of the essays in two calls, run where that run ran, or the judge's
@@ -127,6 +136,18 @@ const usage = `usage:
                              phrases and logs of the hint with their judges' logs: the stage
                              author, or every reason why not, with the counts and every file's
                              SHA-256; no hint is printed
+  tutor-eval judge-letter -log F|-controls F [-judge C] [-max-usd N] [-out F] [-stub]
+                             judge the letters shown in a log of the letter, or the judge's
+                             control letters: whether each invents, judges, tells the sex,
+                             speaks to someone, misses the hardest skill or its trap, gives
+                             vague advice, offers a book off its use or misses the tone; the
+                             estimate first, then calls once you type yes, and a log beside
+                             the letters' log, .judge.jsonl, or in synthetic/runs
+  tutor-eval admit-letter -controls LOG LETTER-LOG...
+                             the rule of admission of the letter on the judge's control
+                             letters and logs of the letter with their judges' logs: the stage
+                             author, or every reason why not, with the counts, the tokens and
+                             every file's SHA-256; no letter is printed
   tutor-eval report LOG      the report of a run from its log, by its kind, asking no model:
                              of the judge, the criterion, and of the reading, the threshold of
                              the key, with the numbers in Markdown and CSV; of the hint, the leaks,
@@ -135,10 +156,11 @@ const usage = `usage:
                              items, the line of the item and the heights; of the essays, the
                              criteria, the reading and the feedback, and the feedback to read in
                              .feedback.md; of a call of a task from paper, the share right by
-                             the configurations and the kinds of case; beside the log. A run of the reading, the workbook or
-                             the essays on samples of the protocol gets the runner's reports
-                             too, .<reader>.report.json for each reader and pair, and their
-                             measures in .protocol.csv
+                             the configurations and the kinds of case; beside the log; the
+                             logs of the letter and its judge are read by admit-letter. A run of
+                             the reading, the workbook or the essays on samples of the
+                             protocol gets the runner's reports too, .<reader>.report.json for
+                             each reader and pair, and their measures in .protocol.csv
   tutor-eval admit [-kind sheet|workbook] REPORT...
                              the rule of admission on runners' reports: the stage each
                              admits its readers to, full or author, or why none, with the
@@ -222,6 +244,10 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runAdmit(operands, stdout, stderr)
 	case "admit-words":
 		return runAdmitWords(operands, stdout, stderr)
+	case "judge-letter":
+		return runJudgeLetter(context.Background(), operands, os.Stdin, stdout, stderr, os.Getenv, time.Now)
+	case "admit-letter":
+		return runAdmitLetter(operands, stdout, stderr)
 	case "judge-words":
 		return runJudgeWords(context.Background(), operands, os.Stdin, stdout, stderr, os.Getenv, time.Now)
 	case "workbook":
