@@ -121,7 +121,7 @@ const usage = `usage:
                              debug mode exported, as eval/paper-cases, by the models the
                              library admits unless -readers names others, and log in
                              synthetic/runs; the letter, with -part all, asks every case of
-                             -cases, eval/letter-cases.json, by haiku-medium unless -readers
+                             -cases, eval/letter-cases.json, by opus-high unless -readers
                              names others, checks each letter's form as the library does, and
                              logs in synthetic/runs
   tutor-eval judge-words -log F|-controls F [-judge C] [-max-usd N] [-out F] [-stub]

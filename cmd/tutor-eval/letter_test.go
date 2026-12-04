@@ -3,11 +3,14 @@ package main
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/altnovatrail/tutor/internal/letter"
 )
 
 // The files of the set of the letter.
@@ -53,7 +56,7 @@ func TestLetterOnTheStub(t *testing.T) {
 	dir := t.TempDir()
 	log := filepath.Join(dir, "letter.jsonl")
 	code, out, errs := runMeasure("yes\n", "-kind", "letter", "-part", "all", "-stub", "-repeats", "1", "-cases", letterCases, "-log", log)
-	if code != exitOK || !strings.HasPrefix(out, "36 cases of the set of the letter ../../eval/letter-cases.json, drawn with the seed 537, by haiku-medium, 1 repeat, in version 1 of its prompt.\n36 calls") {
+	if code != exitOK || !strings.HasPrefix(out, fmt.Sprintf("36 cases of the set of the letter ../../eval/letter-cases.json, drawn with the seed 537, by opus-high, 1 repeat, in version %d of its prompt.\n36 calls", letter.Version)) {
 		t.Fatalf("the run ends %d: %s%s", code, out, errs)
 	}
 	if code, out, errs := runLetterJudge("yes\n", noKey, "-stub", "-log", log); code != exitOK || !strings.Contains(out, "The letters shown of "+log) || !strings.Contains(out, "36 calls made") {
@@ -68,7 +71,7 @@ func TestLetterOnTheStub(t *testing.T) {
 	}
 	code, out, errs = runIt("admit-letter", "-controls", controls, log)
 	if code != exitOK || !strings.HasPrefix(out, "# The admission of the portrait's letter\n\n- stage: author\n") || !strings.Contains(out, "- calls: 36, letters that came 36, failed 0, form broken 0, shown 36") ||
-		!strings.Contains(out, "styles adult 12, primary 12, teenager 12; languages en 18, ru 18") || strings.Count(out, ": sha256 ") != 3 || !strings.Contains(out, "| haiku-medium | all | all | 36 |") {
+		!strings.Contains(out, "styles adult 12, primary 12, teenager 12; languages en 18, ru 18") || strings.Count(out, ": sha256 ") != 3 || !strings.Contains(out, "| opus-high | all | all | 36 |") {
 		t.Errorf("admit-letter = %d: %s%s", code, out, errs)
 	}
 	for _, c := range []struct {

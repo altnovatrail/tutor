@@ -55,6 +55,11 @@ func TestPrice(t *testing.T) {
 	if p, a, err := lib.Price(CallCorrect, platform); err != nil || !a.Admitted || !p.Expected || !near(p.ExpectedUSD, (1371*4+402*20)/1e6) {
 		t.Errorf("the price of the words after a correct answer: %+v, %+v, %v", p, a, err)
 	}
+	// The portrait's letter is Opus's alone, on the list's own entry: one call of it, by the tokens of
+	// the run that admitted it.
+	if p, a, err := lib.Price(CallLetter, platform); err != nil || !a.Admitted || !p.Expected || !near(p.ExpectedUSD, (4367*4+1148*20)/1e6) {
+		t.Errorf("the price of the portrait's letter: %+v, %+v, %v", p, a, err)
+	}
 	// The hint without the work is the same model with no picture, and has no expected tokens: the
 	// hint was measured with the work. Its worst is the bound of the text and the most
 	// output.

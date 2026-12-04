@@ -113,10 +113,9 @@ type kind struct {
 // statement, the solution and the reading of the work that it takes the place of, its words beside,
 // and the words put another way those of the words without their picture. The drawing's, an
 // estimate too, are those of the calls of a probe on a synthetic sheet, a 2 mm grid under a curve
-// among them, with the task's crop beside. The letter's, which no model is admitted for yet, are
-// an estimate without a call for each model its eval tries: the input the text of its rich golden
-// request, 8.9 KB, at about three bytes a token, and the output three paragraphs of pieces and
-// three books in JSON, about 700 tokens, with each model's thinking beside. A model without them
+// among them, with the task's crop beside. The letter's are the averages of the run that admitted
+// Opus 5.5 at high, the cache counted in as input, so the expected price lies above the mean a
+// letter costs, most of its input being read from the cache. A model without them
 // has no expected price, and api takes the value of its own config then. The words serve the analysis of the steps with the work,
 // CallWords, and the hint without it, CallHint, by one prompt; the hint was measured with the work,
 // so the hint without it has no expected tokens. The words after a correct answer are one
@@ -244,7 +243,7 @@ var kinds = map[Call]kind{
 		maxIn:      maxTextBytes,
 		maxOut:     wordsMaxOutput,
 		models:     1,
-		expected:   map[string]tokens{"claude-haiku-5-5": {in: 3000, out: 2000}, "claude-sonnet-5-5": {in: 3000, out: 1400}, "claude-opus-5-5": {in: 3000, out: 1200}},
+		expected:   map[string]tokens{"claude-opus-5-5": {in: 4367, out: 1148}},
 	},
 }
 

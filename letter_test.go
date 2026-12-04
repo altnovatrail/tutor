@@ -60,7 +60,6 @@ const written = `{"best": [{"kind": "skill", "value": "novatrail/olympiad-math/s
 	"hard_skill": "novatrail/olympiad-math/skill/counting-gaps"}`
 
 func TestWriteLetter(t *testing.T) {
-	withLetter(t, letter.Fingerprint())
 	lib, opus := tutorOf(t, written)
 	got := lib.WriteLetter(context.Background(), letterOf())
 	if got.Outcome.Kind != Answered || len(got.Outcome.Usage) != 1 || len(got.Paragraphs) != 3 || got.HardSkill != gapsSkill {
@@ -84,7 +83,6 @@ func TestWriteLetter(t *testing.T) {
 // An answer off the schema and a letter that breaks its form fail the call, with what it took, and
 // give no letter; the breach names what failed.
 func TestWriteLetterFails(t *testing.T) {
-	withLetter(t, letter.Fingerprint())
 	for name, c := range map[string]struct{ answer, says string }{
 		"off the schema":  {`{"letter": "Dear reader"}`, "off the schema"},
 		"no field":        {`{}`, "lacks a field"},
@@ -100,13 +98,10 @@ func TestWriteLetterFails(t *testing.T) {
 	}
 }
 
-// The list admits no model of the letter until its eval does: the call, ChooseCall and Price
-// answer model_not_admitted, and nothing is asked. Neither does an entry of another prompt.
+// With no entry of the letter, or one of another prompt, the call, ChooseCall and Price answer
+// model_not_admitted, and nothing is asked.
 func TestWriteLetterNotAdmitted(t *testing.T) {
 	lib, opus := tutorOf(t, written)
-	if slices.ContainsFunc(admission.Admitted, func(e admission.Entry) bool { return e.Capability == admissionv0.CapabilityLearnerSummary }) {
-		t.Skip("the list admits a model of the letter")
-	}
 	check := func(name string) {
 		if got := lib.WriteLetter(context.Background(), letterOf()); got.Outcome.Kind != NotAdmitted || *got.Outcome.Admission.Reason != admission.ReasonModelNotAdmitted {
 			t.Errorf("%s: %+v", name, got)
@@ -118,7 +113,8 @@ func TestWriteLetterNotAdmitted(t *testing.T) {
 			t.Errorf("%s: Price = %+v, %+v, %v", name, p, a, err)
 		}
 	}
-	check("the list")
+	withLetter(t, "")
+	check("no entry")
 	withLetter(t, "old")
 	check("another prompt")
 	if len(opus.asked) != 0 {
@@ -128,7 +124,6 @@ func TestWriteLetterNotAdmitted(t *testing.T) {
 
 // What the letter cannot ask fails before any call.
 func TestWriteLetterRefuses(t *testing.T) {
-	withLetter(t, letter.Fingerprint())
 	lib, opus := tutorOf(t, written)
 	for name, change := range map[string]func(*LetterRequest){
 		"no style":             func(r *LetterRequest) { r.Style = "" },
@@ -173,13 +168,12 @@ func TestWriteLetterRefuses(t *testing.T) {
 // The letter is one model's: ChooseCall takes its entry, and Price is one call of it, expected by the
 // estimate of its tokens and at worst the bound of the text with no picture and the words' output.
 func TestWriteLetterCall(t *testing.T) {
-	withLetter(t, letter.Fingerprint())
 	opus := &fake{resp: provider.Response{JSON: written, Model: "claude-opus-5-5"}, prices: opusPrices}
 	lib := library(t, adultFacts, &fakes{models: map[string]*fake{"claude-opus-5-5": opus}})
 	if e, a, err := lib.ChooseCall(CallLetter, platform); err != nil || !a.Admitted || e.Prompt != letter.Fingerprint() || len(e.Models) != 1 {
 		t.Errorf("ChooseCall(CallLetter) = %+v, %+v, %v", e, a, err)
 	}
-	if p, a, err := lib.Price(CallLetter, platform); err != nil || !a.Admitted || !p.Expected || !near(p.ExpectedUSD, (3000*4+1200*20)/1e6) || !p.Worst || !near(p.WorstUSD, (24000*5+16000*20)/1e6) {
+	if p, a, err := lib.Price(CallLetter, platform); err != nil || !a.Admitted || !p.Expected || !near(p.ExpectedUSD, (4367*4+1148*20)/1e6) || !p.Worst || !near(p.WorstUSD, (24000*5+16000*20)/1e6) {
 		t.Errorf("Price(CallLetter) = %+v, %+v, %v", p, a, err)
 	}
 }

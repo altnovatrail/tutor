@@ -23,8 +23,8 @@ import (
 )
 
 // letterConfigs are the configurations a run of the letter asks unless -readers names others: the
-// cheapest model, which the set tries first.
-var letterConfigs = []string{"haiku-medium"}
+// model the list admits for the letter, which a new version of its prompt is measured on again.
+var letterConfigs = []string{"opus-high"}
 
 // letterJudgeCap is the cap of a run of the judge of the letter by default, in US dollars: the
 // letters of a run of the set, at about a cent and a half each by Sonnet at low, the dearest judge
