@@ -16,6 +16,7 @@ import (
 	"github.com/altnovatrail/tutor/internal/finding"
 	"github.com/altnovatrail/tutor/internal/grownup"
 	"github.com/altnovatrail/tutor/internal/hint"
+	"github.com/altnovatrail/tutor/internal/letter"
 	"github.com/altnovatrail/tutor/internal/paperwords"
 	"github.com/altnovatrail/tutor/internal/reading"
 	"github.com/altnovatrail/tutor/internal/render"
@@ -55,7 +56,7 @@ type tokens struct{ in, out int64 }
 // the assessment of an essay by its rubric, the call of the words, with the work and without it, and
 // the words after a correct answer, the finding of the tasks on the photo of a page from paper, and
 // of a task from paper the reading of its statement, the Check of the work on it, the tutor's
-// words beyond it and the drawing of grown-up mode.
+// words beyond it and the drawing of grown-up mode, and the portrait's letter.
 // Each serves a capability with a prompt of its own, and an entry of the list admits it only when it
 // measured that prompt.
 type Call string
@@ -77,6 +78,8 @@ const (
 	CallPaperHint Call = "paper_hint"
 	// The drawing of grown-up mode on a task from paper: the tutor's act on the sheet.
 	CallDrawing Call = "drawing"
+	// The portrait's letter: three paragraphs from the aggregates of a learner's evidence log.
+	CallLetter Call = "letter"
 )
 
 // kind is a kind of call of the library: the capability it serves and the fingerprint of its
@@ -110,8 +113,11 @@ type kind struct {
 // statement, the solution and the reading of the work that it takes the place of, its words beside,
 // and the words put another way those of the words without their picture. The drawing's, an
 // estimate too, are those of the calls of a probe on a synthetic sheet, a 2 mm grid under a curve
-// among them, with the task's crop beside. A model without them has no expected price, and api
-// takes the value of its own config then. The words serve the analysis of the steps with the work,
+// among them, with the task's crop beside. The letter's, which no model is admitted for yet, are
+// an estimate without a call for each model its eval tries: the input the text of its rich golden
+// request, 8.9 KB, at about three bytes a token, and the output three paragraphs of pieces and
+// three books in JSON, about 700 tokens, with each model's thinking beside. A model without them
+// has no expected price, and api takes the value of its own config then. The words serve the analysis of the steps with the work,
 // CallWords, and the hint without it, CallHint, by one prompt; the hint was measured with the work,
 // so the hint without it has no expected tokens. The words after a correct answer are one
 // kind with the work and without it, and their worst is with it. The input of each is the whole
@@ -230,6 +236,15 @@ var kinds = map[Call]kind{
 		models:     2,
 		cascade:    true,
 		expected:   map[string]tokens{"claude-haiku-5-5": {in: 6500, out: 25000}, "claude-sonnet-5-5": {in: 6500, out: 5500}},
+	},
+	// The letter takes no picture: its most input is the bound of the text.
+	CallLetter: {
+		capability: admissionv0.CapabilityLearnerSummary,
+		prompt:     letter.Fingerprint(),
+		maxIn:      maxTextBytes,
+		maxOut:     wordsMaxOutput,
+		models:     1,
+		expected:   map[string]tokens{"claude-haiku-5-5": {in: 3000, out: 2000}, "claude-sonnet-5-5": {in: 3000, out: 1400}, "claude-opus-5-5": {in: 3000, out: 1200}},
 	},
 }
 

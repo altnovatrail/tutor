@@ -1,0 +1,223 @@
+package tutor
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"strings"
+
+	"github.com/altnovatrail/tutor/internal/letter"
+	"github.com/altnovatrail/tutor/provider"
+)
+
+// LetterRequest is a call of the portrait's letter: three paragraphs on a learner's last 28 days, for
+// the adult who reads it, from aggregates alone, as WritePortraitLetter of spec's contract asks
+// them. It holds no work of the learner, no pseudonym, no identifier of the learner, the profile or
+// the account and nothing of the adult.
+//   - Window are the indicators of the 28 days, and Previous those of the 28 days before them, nil
+//     when the profile was created within the window;
+//   - Skills are the skills the letter may name, each with its state, its counts of the 28 days and
+//     the traps seen in them: those with answers in the window, those due for review, those of the
+//     goal and those the books serve. Hard is the hardest of them by api's count, with its traps,
+//     or empty when none stands out;
+//   - Areas are the areas the letter may name, each with its words in the letter's language, else
+//     English; a skill's area and the goal's and the books' areas are among them;
+//   - Goal is the goal for the tutor, in its order, at most three items;
+//   - Essays are the essays with feedback of the window;
+//   - Books are the books the letter may offer, at most twelve, of the reading lists of the
+//     profile's modules, which serve skills or areas of the request;
+//   - Language is the letter's language, by its tag: English or Russian; Style only what of the
+//     presentation style changes the words.
+type LetterRequest struct {
+	Route    Route
+	Window   LetterCounts
+	Previous *LetterCounts
+	Skills   []LetterSkill
+	Hard     string
+	Areas    []LetterArea
+	Goal     []LetterGoal
+	Essays   int
+	Books    []BookCandidate
+	Language string
+	Style    string
+}
+
+// LetterCounts are the indicators of a period, as IndicatorCounts of the contract counts them: the
+// skills mastered at its end and of them those due for review, the tasks answered — the attempts
+// answered_attempts counts —, of them those right at the first try and those that needed a hint,
+// and the days and the minutes of practice.
+type LetterCounts struct {
+	Mastered, DueForReview        int
+	Answered, FirstTry, Hinted    int
+	PracticeDays, PracticeMinutes int
+}
+
+// SkillState is the state of a skill at the end of the window, as the cognitive map shows it.
+type SkillState = letter.State
+
+// The states of a skill of a letter: mastered, mastered with its review due, and with answers but
+// not mastered.
+const (
+	SkillMastered = letter.Mastered
+	SkillDue      = letter.Due
+	SkillLearning = letter.Learning
+)
+
+// LetterSkill is a skill a letter may name: its full ID; its title from the skill graph of its
+// module's current version, which the letter writes for its name; its area's code, or empty; its
+// state; whether it was mastered within the window; the attempts of its tasks the window's
+// Answered counts, with those right at the first try and those that needed a hint; and the traps
+// seen in them.
+type LetterSkill struct {
+	ID, Title, Area            string
+	State                      SkillState
+	MasteredInWindow           bool
+	Answered, FirstTry, Hinted int
+	Traps                      []LetterTrap
+}
+
+// LetterTrap is a trap of a skill, with its description and advice from its module's trap catalog,
+// and how many attempts of the window it was found in.
+type LetterTrap struct {
+	Description, Advice string
+	Seen                int
+}
+
+// LetterArea is an area a letter may name: its code of the closed list of areas, and its words in
+// the letter's language, else English, which the letter writes for its name.
+type LetterArea struct{ Code, Words string }
+
+// LetterGoal is an item of the goal for the tutor: the full ID of a skill or the code of an area,
+// the other empty.
+type LetterGoal struct{ Skill, Area string }
+
+// BookCandidate is a book a letter may offer: the ID of the module whose reading list holds it, its
+// title and author as the list writes them, what it helps with, its helps, and the full IDs of the
+// skills and the codes of the areas of the request it serves, at least one.
+type BookCandidate struct {
+	Module, Title, Author, Helps string
+	Skills, Areas                []string
+}
+
+// LetterAnswer is what the call of the letter gives, when Outcome is Answered: the three paragraphs
+// in order — what goes best, where it is hard, one piece of advice —, each of pieces, as the
+// contract's LetterParagraph; the books it offers, none to three; and the hardest skill, which the
+// second paragraph names, the request's Hard. A letter that breaks its form is Failed, with no
+// paragraphs.
+type LetterAnswer struct {
+	Paragraphs [][]LetterPiece
+	Books      []LetterBook
+	HardSkill  string
+	Outcome    Outcome
+}
+
+// LetterPiece is a piece of a paragraph, as the contract's LetterPiece: words, or the name of a skill,
+// by its full ID, or of an area, by its code, with Text its title or words of the request.
+type LetterPiece struct{ Text, Skill, Area string }
+
+// LetterBook is a book the letter offers, as the contract's LetterBook: of the request's candidates,
+// with why, one line in the letter's language.
+type LetterBook struct{ Module, Title, Author, Why string }
+
+// prompt is the request as its prompt takes it.
+func (r LetterRequest) prompt() letter.Prompt {
+	p := letter.Prompt{Window: letter.Counts(r.Window), Hard: r.Hard, Essays: r.Essays, Language: r.Language, Style: r.Style}
+	if r.Previous != nil {
+		c := letter.Counts(*r.Previous)
+		p.Previous = &c
+	}
+	for _, s := range r.Skills {
+		ls := letter.Skill{ID: s.ID, Title: s.Title, Area: s.Area, State: s.State, MasteredInWindow: s.MasteredInWindow, Answered: s.Answered, FirstTry: s.FirstTry, Hinted: s.Hinted}
+		for _, t := range s.Traps {
+			ls.Traps = append(ls.Traps, letter.Trap(t))
+		}
+		p.Skills = append(p.Skills, ls)
+	}
+	for _, a := range r.Areas {
+		p.Areas = append(p.Areas, letter.Area(a))
+	}
+	for _, g := range r.Goal {
+		p.Goal = append(p.Goal, letter.Goal(g))
+	}
+	for _, b := range r.Books {
+		p.Books = append(p.Books, letter.Book(b))
+	}
+	return p
+}
+
+// LetterLanguages are the languages a letter is written in, by their tags: those whose words its
+// form knows. A request in another fails before any call.
+func LetterLanguages() []string { return letter.Languages() }
+
+// Check is why the call of the letter would refuse the request before any call, nil when it would
+// not: no style, a language not of LetterLanguages, no skill, more than twelve candidates, a name or
+// a book empty or given twice, a hardest skill, an item of the goal or what a book serves that is
+// not of the request, a count below zero, or a text over the bound of the library, which fewer
+// skills or books bring under it. api asks it before it reserves the quota of a call.
+func (r LetterRequest) Check() error {
+	_, err := r.request()
+	return err
+}
+
+// request is the request of the model the letter asks, or why it would refuse it before any call.
+func (r LetterRequest) request() (provider.Request, error) {
+	req, err := letter.RequestOf(r.prompt())
+	if err != nil {
+		return provider.Request{}, fmt.Errorf("tutor: %w", err)
+	}
+	req.MaxOutputTokens = wordsMaxOutput
+	return req, checkText(req)
+}
+
+// WriteLetter asks the admitted model of the portrait's letter (CallLetter) for it, and checks its
+// form (letter.Check). A request Check refuses fails before any call; an answer off the schema and a
+// letter that breaks its form fail the call, with what it took, and give no letter: api keeps the
+// last one.
+func (t *Tutor) WriteLetter(ctx context.Context, r LetterRequest) LetterAnswer {
+	req, err := r.request()
+	if err != nil {
+		return LetterAnswer{Outcome: Outcome{Kind: Failed, Err: err}}
+	}
+	p := r.prompt()
+	calls, a, refused := t.prepare(CallLetter, r.Route)
+	if refused != nil {
+		return LetterAnswer{Outcome: *refused}
+	}
+	resps, out := ask(ctx, a, calls, []provider.Request{req}, kinds[CallLetter].maxIn)
+	if out.Kind != Answered {
+		return LetterAnswer{Outcome: out}
+	}
+	ans, err := letter.Read(resps[0].JSON)
+	if err == nil {
+		var l letter.Letter
+		var breaches []string
+		if l, breaches = letter.Check(ans, p); len(breaches) == 0 {
+			return LetterAnswer{Paragraphs: piecesOf(l), Books: booksOf(l), HardSkill: l.Hard, Outcome: out}
+		}
+		err = errors.New("letter: the letter breaks its form: " + strings.Join(breaches, "; "))
+	}
+	out.Kind, out.Err = Failed, fmt.Errorf("tutor: %s: %w", calls[0].model.Name(), err)
+	return LetterAnswer{Outcome: out}
+}
+
+// piecesOf are the paragraphs of a letter as the answer gives them.
+func piecesOf(l letter.Letter) [][]LetterPiece {
+	out := make([][]LetterPiece, 0, len(l.Paragraphs))
+	for _, para := range l.Paragraphs {
+		ps := make([]LetterPiece, 0, len(para))
+		for _, n := range para {
+			ps = append(ps, LetterPiece(n))
+		}
+		out = append(out, ps)
+	}
+	return out
+}
+
+// booksOf are the books a letter offers as the answer gives them.
+func booksOf(l letter.Letter) []LetterBook {
+	var out []LetterBook
+	for _, o := range l.Books {
+		out = append(out, LetterBook{Module: o.Book.Module, Title: o.Book.Title, Author: o.Book.Author, Why: o.Why})
+	}
+	return out
+}
