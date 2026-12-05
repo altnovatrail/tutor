@@ -16,6 +16,7 @@ import (
 	"github.com/altnovatrail/tutor/internal/finding"
 	"github.com/altnovatrail/tutor/internal/grownup"
 	"github.com/altnovatrail/tutor/internal/hint"
+	"github.com/altnovatrail/tutor/internal/letter"
 	"github.com/altnovatrail/tutor/internal/paperwords"
 	"github.com/altnovatrail/tutor/internal/reading"
 	"github.com/altnovatrail/tutor/internal/statement"
@@ -229,6 +230,21 @@ func TestAdmitted(t *testing.T) {
 			t.Errorf("the drawing, %s: no fault", name)
 		}
 	}
+	// The letter is one model's, admitted with its prompt now.
+	summary := Entry{Capability: admissionv0.CapabilityLearnerSummary, Models: []Model{haiku}, Stage: StageAuthor, Report: evidence, Prompt: letter.Fingerprint()}
+	if f := listFaults([]Entry{summary}); len(f) != 0 {
+		t.Errorf("a good entry of the letter has faults: %v", f)
+	}
+	for name, change := range map[string]func(*Entry){
+		"two models":     func(e *Entry) { e.Models = []Model{haiku, opus} },
+		"another prompt": func(e *Entry) { e.Prompt = correct.Fingerprint() },
+	} {
+		e := summary
+		change(&e)
+		if len(listFaults([]Entry{e})) == 0 {
+			t.Errorf("the letter, %s: no fault", name)
+		}
+	}
 	// An entry by the author's word has no report but the word, its day and its last day, holds the
 	// stage author alone, and is a fault once that day has passed.
 	word := Evidence{Word: "the author's word", Date: "2026-11-17", Until: "2027-01-17"}
@@ -354,6 +370,9 @@ func listFaultsOn(list []Entry, today string) []string {
 		}
 		if e.Capability == admissionv0.CapabilityCorrectAnswerWords && (len(e.Models) != 1 || e.Prompt != correct.Fingerprint()) {
 			out = append(out, fmt.Sprintf("entry %d of the words after a correct answer: %d models, prompt %s, theirs now %s", i, len(e.Models), e.Prompt, correct.Fingerprint()))
+		}
+		if e.Capability == admissionv0.CapabilityLearnerSummary && (len(e.Models) != 1 || e.Prompt != letter.Fingerprint()) {
+			out = append(out, fmt.Sprintf("entry %d of the letter: %d models, prompt %s, theirs now %s", i, len(e.Models), e.Prompt, letter.Fingerprint()))
 		}
 		// A reading is of a sheet or of a workbook page, by a pair, or of an essay, by one reader, each
 		// with its prompt now; the assessment by a rubric is one model's. A call of a task from paper

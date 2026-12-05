@@ -1401,6 +1401,32 @@ Each run checked that the prompt the library asks reads no worse than the eval p
 - **The expected tokens** of `price.go`: the input 6,500, the probe's with a photo of the task's crop beside; the output Haiku `medium`'s 25,000 and Sonnet's 5,500.
 - **What it does not say:** one sheet and two requests, a call each; the effort of a call the table names none of is not in its file; the prompt of `internal/grownup` differs from the probe's — the crop's pixels for the sheet's units, no `path`, the task's crop —, so its own share of precise acts is not measured (Д26).
 
+### 3.27. The admission of the portrait's letter, 2026-12-04
+
+**What and why** (2026-12-04). Which model writes the portrait's letter, `learner_summary`, by its rule of admission, `report.AdmitLetter`: the set `eval/letter-cases.json` (36 synthetic cases, seed 537, 12 of each presentation style, 18 in each language), one repeat, the judge of the letter on its 25 control letters first. Prices checked on Anthropic's Pricing page the same day (sources 1.14). Only numbers came here; the logs lie in `synthetic/letter-admission/`, outside git.
+
+**The judge.** Haiku 5.5 · `medium` on version 1 of the judge's prompt: 25 of 25 control letters right, 21 of them with exactly the questions expected; it judged every run below.
+
+**The runs of the set**, by version of the letter's prompt; "flagged" are the judge's verdicts on the letters shown:
+
+| Prompt | Tutor | Failed | Form broken | Shown | Unfit book | Flagged | Letters, $ | Judge, $ |
+|---|---|---|---|---|---|---|---|---|
+| v1 | Haiku 5.5 · `medium` | 0 | 6 | 30 | 4 | advice 12, addresses 4, book 3, invents 2, judges 2 | 0.0521 | 0.0156 |
+| v1 | Sonnet 5.5 · `medium` | 1 | 13 | 22 | 0 | advice 13, invents 1, judges 1, addresses 1 | 0.4204 | 0.0100 |
+| v2 | Haiku 5.5 · `medium` | 0 | 5 | 31 | 0 | none | 0.0512 | 0.0132 |
+| v2 | Sonnet 5.5 · `medium` | 0 | 6 | 30 | 0 | invents 3, tone 2, judges 1 | 0.2645 | 0.0127 |
+| v3 | Haiku 5.5 · `medium` | 0 | 3 | 33 | 0 | invents 2 | 0.0459 | 0.0134 |
+| v3 | Sonnet 5.5 · `medium` | 0 | 3 | 33 | 0 | invents 1 | 0.3078 | 0.0129 |
+| v3 | Opus 5.5 · `high` | 0 | 1 | 35 | 0 | book 1 | 0.9632 | 0.0149 |
+| v4 | Opus 5.5 · `high` | 0 | 0 | 36 | 0 | book 1 | 0.9624 | 0.0152 |
+| v5 | Opus 5.5 · `high` | 0 | 1 | 35 | 0 | none | 0.9818 | 0.0140 |
+
+- **What broke the form:** on Haiku and Sonnet the Russian singular pronouns of the third person, «он», «она», «его», «оно», said of a skill, a trap or a task, and "average" or «среднее» retold from a trap or a title of the set that holds it; on Haiku also "you" and a paragraph of 74 words of 70. On Opus at v3 "behind" in "the idea behind" of a book's why, and at v5 an empty paragraph "hard" with `hard_skill` given. The Sonnet call that failed at v1 spent its 16,000 tokens of output on thinking.
+- **What the judge flagged** at v1 was mostly advice of two things — the hardest skill and the goal, or a rhythm of practice besides; the later versions ask one action on one skill. At v3 and v4 on Opus it was one case, a book of an area offered with a why that ties it to the hardest skill of the same area, which the book does not serve.
+- **The edits between versions** ran on cases of other seeds, never of the set, each by Haiku 5.5 · `medium` and its judge: v2 on seeds 544 and 545 — 1 and 2 forms broken, 1 and 2 letters flagged; v3 on 546 — 3 broken, 1 flagged; v4 on 547 — 2 broken, 1 flagged; v5 on 548 — 2 broken, 3 flagged.
+- **Opus 5.5 · `high` at v5**, the run that admitted it: input 4,367 tokens a call on average, 3,486 of them read from the cache and 100 written to it, output 1,148, 685 of them thinking; $0.0273 a letter on average, from $0.0146 to $0.0477; p50 10.1 s, p95 16.6 s. By style and language the means lie between $0.024 and $0.029.
+- **Money:** Anthropic, 984 calls, $4.5005 — the set 324 calls and $4.0494, its judge 285 calls and $0.1219, the cases of other seeds 180 calls and $0.2470 with their judge 170 calls and $0.0715, the control letters 25 calls and $0.0106.
+
 ## 4. Claude Code sessions
 
 ### 4.1. The spending of tutor's sessions

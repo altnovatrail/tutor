@@ -32,7 +32,7 @@ var generators = map[string]struct {
 // own seed and prefix. Of a bank and a plan it writes both files or neither.
 func runGen(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
-		_, _ = fmt.Fprintln(stderr, "tutor-eval gen: give sheets, near, workbook, essays, paper, words, words-cases or correct")
+		_, _ = fmt.Fprintln(stderr, "tutor-eval gen: give sheets, near, workbook, essays, paper, words, words-cases, correct or letter")
 		return exitUsage
 	}
 	switch args[0] {
@@ -54,13 +54,15 @@ func runGen(args []string, stdout, stderr io.Writer) int {
 		})
 	case "words-cases":
 		return runGenWordsCases(args[1:], stdout, stderr)
+	case "letter":
+		return runGenLetter(args[1:], stdout, stderr)
 	}
 	if f, ok := fileGenerators[args[0]]; ok {
 		return runGenFile(args[0], f, args[1:], stdout, stderr)
 	}
 	g, ok := generators[args[0]]
 	if !ok {
-		_, _ = fmt.Fprintf(stderr, "tutor-eval gen: %q is nothing gen makes: give sheets, near, workbook, essays, paper, words, words-cases or correct\n", args[0])
+		_, _ = fmt.Fprintf(stderr, "tutor-eval gen: %q is nothing gen makes: give sheets, near, workbook, essays, paper, words, words-cases, correct or letter\n", args[0])
 		return exitUsage
 	}
 	flags := flag.NewFlagSet("tutor-eval gen "+args[0], flag.ContinueOnError)
