@@ -1,5 +1,6 @@
 // Package letter is the call of the portrait's letter, learner_summary: a model writes, for the
-// adult who reads it, three paragraphs on a learner's last 28 days from what a program counted —
+// learner who reads it at any age and the adult of a child's account, three paragraphs on the
+// learner's last 28 days from what a program counted —
 // the indicators, the skills by their state with their counts and traps, the hardest skill, the
 // goal for the tutor and the books of the reading lists that api offers — and names skills and
 // areas by their IDs, which the program turns into their names. It never sees the learner's work,

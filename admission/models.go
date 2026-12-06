@@ -56,9 +56,7 @@ func (m Model) Name() string {
 }
 
 // Evidence is the runner's report that admitted an entry: the name of its eval set, the name of its
-// file, the SHA-256 of the file's bytes and the day of the run. A report may miss the rule by a
-// count the author took by their word, which the decision log records; such an entry has no last
-// day, as its report measured it. A report of samples of measurement
+// file, the SHA-256 of the file's bytes and the day of the run. A report of samples of measurement
 // stays where they lie, out of git, and the entry names it so. An entry the author admitted by
 // their word, while eval before admission is suspended, has no report: Word is that word, Date the
 // day it was given and Until the last day it holds. Such an entry serves only the least stage
@@ -87,8 +85,7 @@ type Entry struct {
 }
 
 // Admitted is the list of admitted models, by capability in the order they are chosen: a model is in
-// it only once it passed the rule of admission, or missed it by a count the author took by their
-// word on its report, or by the author's word while eval before admission
+// it only once it passed the rule of admission, or by the author's word while eval before admission
 // is suspended, until the day its evidence names. A model that needs its provider to keep the work,
 // such as one that needs 30-day retention at Anthropic, is not in it.
 var Admitted = []Entry{
@@ -145,18 +142,18 @@ var Admitted = []Entry{
 		Prompt: "ee01e82ada7c347c45f56828d86342897569ec7517fc52265963a76f31def1d9",
 	},
 	// The portrait's letter, on its synthetic set in the three presentation styles and both languages,
-	// of version 5 of its prompt, judged by Haiku at medium on version 1 of the judge's prompt, which
-	// passed all its control letters. Its report gives no rung: of 36 letters one broke its form, an
-	// empty paragraph, which the author's word counts as a failed call; the judge flags none.
+	// of version 5 of its prompt, judged as a text its learner reads themself, a child too, by Haiku
+	// at medium on version 2 of the judge's prompt, in a run that passed all its control letters. Its
+	// report gives the rung author: every letter shown, none flagged, in the styles under 18 too.
 	{
 		Capability: admissionv0.CapabilityLearnerSummary,
 		Models:     []Model{{Provider: "anthropic", ID: "claude-opus-5-5", Effort: "high"}},
 		Stage:      StageAuthor,
 		Report: Evidence{
 			Set:    "letter-v1",
-			File:   "synthetic/letter-admission/letter-v5-opus-high.admit.md",
-			SHA256: "9028757478f7db45b338143ae3c861c72ff151c3ca6cd9b6373cb3be772cb765",
-			Date:   "2026-12-04",
+			File:   "synthetic/letter-admission-reader/letter-v5-opus-high.admit.md",
+			SHA256: "b908c98f7a4cc05ab72a9d6b3a608f5551be966fcf7a3ac7058407d90448e488",
+			Date:   "2026-12-06",
 		},
 		Prompt: "ed085ff9f6f906265d6409011e9ed0e33536c6d5a5aee378cab37cba88f72dba",
 	},

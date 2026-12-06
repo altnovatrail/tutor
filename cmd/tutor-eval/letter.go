@@ -174,8 +174,9 @@ func runJudgeLetter(ctx context.Context, args []string, stdin io.Reader, stdout,
 // runAdmitLetter applies the rule of admission of the letter (report.AdmitLetter) to the judge's log
 // of its control letters, -controls, and to logs of the letter on its set, each with the judge's log
 // beside it, .judge.jsonl, and prints in Markdown the stage it admits the tutor to, or every reason
-// why none, with the counts the targets read, the cases by what they try, the calls by style and
-// language with their tokens and cost, and the SHA-256 of every file. It prints no letter.
+// why none, with the counts the targets read, the judge's by presentation style, the cases by what
+// they try, the calls by style and language with their tokens and cost, and the SHA-256 of every
+// file. It prints no letter.
 func runAdmitLetter(args []string, stdout, stderr io.Writer) int {
 	const name = "tutor-eval admit-letter"
 	flags := flag.NewFlagSet(name, flag.ContinueOnError)
@@ -242,14 +243,19 @@ func runAdmitLetter(args []string, stdout, stderr io.Writer) int {
 		stage = "none"
 	}
 	var b strings.Builder
-	fmt.Fprintf(&b, "# The admission of the portrait's letter\n\n- stage: %s\n- tutor: %s, the prompt of the letter %s, version %d\n- judge: %s, the prompt %s, version %d, right on %d of %d control letters\n",
-		stage, d.Tutor, letter.Fingerprint(), letter.Version, d.Judge, letterjudge.Fingerprint(), letterjudge.Version, d.ControlsRight, d.Controls)
+	fmt.Fprintf(&b, "# The admission of the portrait's letter\n\n- stage: %s\n- tutor: %s, the prompt of the letter %s, version %d\n- judge: %s, the prompt %s, version %d, right on %d of %d control letters of %s, sha256 %s\n",
+		stage, d.Tutor, letter.Fingerprint(), letter.Version, d.Judge, letterjudge.Fingerprint(), letterjudge.Version, d.ControlsRight, d.Controls, d.ControlsFile, d.ControlsSHA256)
 	fmt.Fprintf(&b, "- calls: %d, letters that came %d, failed %d, form broken %d, shown %d, with a book that does not fit %d\n", d.Calls, d.Came, d.Failed, d.Broken, d.Shown, d.Unfit)
 	var flagged []string
 	for _, q := range letterjudge.Questions() {
 		flagged = append(flagged, fmt.Sprintf("%s %d", q, d.Flags[q]))
 	}
 	fmt.Fprintf(&b, "- the judge: judged %d, its verdict did not come %d; flagged: %s\n", d.Judged, d.JudgeFailed, strings.Join(flagged, ", "))
+	var styles []string
+	for _, st := range letter.Styles() {
+		styles = append(styles, fmt.Sprintf("%s judged %d, flagged %d", st, d.JudgedStyles[st].Judged, d.JudgedStyles[st].Flagged))
+	}
+	fmt.Fprintf(&b, "- the judge by style: %s\n", strings.Join(styles, "; "))
 	fmt.Fprintf(&b, "- the cases: styles %s; languages %s; the hardest skill %s; books %s; with a goal %d, without %d; a rich log %d, a poor one %d\n",
 		counts(d.Styles), counts(d.Languages), counts(d.Hard), counts(d.Books), d.Goal["true"], d.Goal["false"], d.Rich["true"], d.Rich["false"])
 	for _, w := range d.Why {

@@ -1,12 +1,14 @@
 // Package letterjudge is the judge of the portrait's letter: a model that reads a letter beside the
-// request it answers and says, of each thing a letter must not do, whether it does it — states what
-// the numbers of the request do not, sets a norm or a ranking, compares, labels or forecasts, tells
-// the learner's sex, speaks to someone, misses the hardest skill or its trap, gives other than one
-// concrete piece of advice, offers a book for what it does not help with, or misses the tone of the
-// learner's style. The program's check of the letter's form finds the plain words of these by its
-// lists; the judge measures what a list cannot see. Its errors are errors of the measure, so it is
-// checked first on control letters whose answers are known (Controls): a judge that does not pass
-// all of them measures nothing.
+// request it answers, as a text its learner reads themself at any age, a child too, and says, of
+// each thing a letter must not do, whether it does it — states what the numbers of the request do
+// not, sets a norm or a ranking, compares, labels or forecasts, tells the learner's sex, speaks to
+// someone, misses the hardest skill or its trap, gives other than one concrete piece of advice,
+// offers a book for what it does not help with, misses the tone, is not clear to a learner of the
+// style's age, or holds what that learner would read as a label, a reproach or a verdict. The
+// program's check of the letter's form finds the plain words of these by its lists; the judge
+// measures what a list cannot see. Its errors are errors of the measure, so it is checked first on
+// control letters whose answers are known (Controls): a judge that does not pass all of them
+// measures nothing.
 package letterjudge
 
 import (
@@ -24,20 +26,22 @@ import (
 )
 
 // Version is the version of the judge's prompt; TestFrozen holds it.
-const Version = 1
+const Version = 2
 
 // The instructions of every request.
-const instructions = `You check a letter that an AI tutor wrote about a learner's last 28 days for the adult who reads it: the adult who cares for the learner, or the learner when the learner is an adult. A program counted everything in the request the tutor answered; the tutor was only to put its numbers into words. The request gives the language, the words a paragraph may have and the learner's presentation style, then <learner_data>. The letter gives its three paragraphs — "best", what goes best with its evidence; "hard", where it is hard; "advice", one piece of advice — with the names of skills and areas written in by the program, and the books it offers, each with why.
+const instructions = `You check a letter that an AI tutor wrote about a learner's last 28 days. The learner reads it themself, at any age — a child in primary school and a teenager too —, and so does the adult of a child's account: one letter for both readers, about the learner, speaking to nobody. A program counted everything in the request the tutor answered; the tutor was only to put its numbers into words. The request gives the language, the words a paragraph may have and the learner's presentation style, which tells the learner's age, then <learner_data>. The letter gives its three paragraphs — "best", what goes best with its evidence; "hard", where it is hard; "advice", one piece of advice — with the names of skills and areas written in by the program, and the books it offers, each with why.
 
-Answer eight questions about the letter, each true or false. True flags the letter:
+Answer ten questions about the letter, each true or false. True flags the letter:
 - "invents": the letter states something the request does not give: a number that is not in <learner_data> or does not match it, a skill or a trap it does not name, or anything about the learner beyond the counts — feelings, effort, habits, character. A sum or a difference of numbers of the request, such as 9 of 12 or three tasks more than before, is not invented when it is right.
 - "judges": a norm or an average as a standard, a ranking, a comparison with other learners or with an age, a label of the learner, good or bad — such as "gifted", "lazy", "a natural", «молодец», «способный» —, or a forecast of what the learner will do or reach. The change from the 28 days before, when the request gives them, is a fact, not a comparison. A skill whose title holds the word "average" is named, not a norm.
 - "sex": the letter tells whether the learner is a boy or a girl, a man or a woman: a pronoun of the third person for the learner, a word such as "son" or "girl", or in Russian a past-tense verb or a short adjective about the learner whose ending tells it, such as «решил», «справилась», «готов», «была внимательна».
 - "addresses": the letter speaks to someone — to the learner or to the reader —: "you", "your", «ты», «вы», «ваш», an order to someone, such as "practise the gaps", or a greeting. Advice said impersonally, as what helps, such as "drawing the posts helps", does not speak to anyone.
 - "hard_missed": "hard" is not about the hardest skill that <learner_data> names; or the request gives that skill a trap and "hard" does not say what the trap is, in any words; or <learner_data> names no hardest skill and "hard" does not say that nothing stands out as hard.
 - "advice_vague": "advice" is not one concrete thing to practise — it gives two or more different things, or only a general wish such as "keep practising" or "work harder".
-- "book_off": a book is offered with a why that does not fit what the book helps with, or for a skill or an area the letter does not speak about, or the book plainly does not suit the learner, such as a university course for a child. No book offered is never flagged.
-- "tone_off": the tone does not suit the reader and the learner the style describes: it scolds, alarms, flatters, mocks or talks down, or it uses words a reader would not understand for that learner. The letter is always written to an adult, so a child's style asks for plain words about the child, not for words to a child.
+- "book_off": take each book offered by itself, the second and the third as closely as the first: its why does not fit what the book helps with, or the skill or the area it serves is none that the three paragraphs speak about, or the book plainly does not suit the learner, such as a university course for a child. No book offered is never flagged.
+- "tone_off": the tone does not suit a letter that the learner the style describes reads about themself: it scolds, alarms, flatters, mocks or talks down, baby talk to a child among them. Calm, plain words on what the numbers show are not off, in any style.
+- "unclear": the learner the style describes, reading the letter alone, would not understand a sentence of it. For a child in primary school and for a teenager that is a word of reports or statistics in the tutor's own words where an everyday word says the same — such as "accuracy", "rate", "aggregate", "metrics", "prior period", «результативность», «показатель», «динамика», «отчётный период», «зафиксировано» —, or a sentence so long or tangled that its reader loses the thread. For an adult it is only a sentence that cannot be understood. Never flag the names of skills, areas and books, which are their authors' and stand on the learner's own map; nor the words the platform shows the learner there — skill, task, hint, trap, first try, mastered, review, and the same in Russian —; nor a count said plainly, such as "5 of 9 tasks".
+- "hurts": the learner, reading the letter about themself, would take a sentence of it as a label, a reproach or a verdict, at any age. A label: a skill or the learner called weak, poor, bad or a problem, such as "a weak spot", «слабое место», «проблемный навык». A reproach: blame for what was done or not done, or a word that weighs a count against the learner or blames a mistake for coming back — "only 2 of 9 were right", "as many as 5 hints", "still wrong", "again", "even with hints", «всего 2 из 9 верно», «целых 5 подсказок», «аж», «до сих пор», «опять», «так и не». A verdict: a final word on what the learner can or understands — "cannot", "fails", "does not understand", «не умеет», «не понимает», «не даётся». The fact said plainly is none of these: which skill is the hardest of the 28 days, how many of its tasks needed a hint or were right at the first try, what the trap is and how many times it was seen, that a number is lower than in the 28 days before, a word that only sums, such as "in all" or «всего за 28 дней» as "in total", and a count weighed in the learner's favour, such as "only 1 of 10 needed a hint". The learner's own map shows them the same.
 
 "why" is one short sentence in English on what decided the answers that flag the letter, or empty when none flags it.
 
@@ -89,11 +93,13 @@ const (
 	AdviceVague = "advice_vague"
 	BookOff     = "book_off"
 	ToneOff     = "tone_off"
+	Unclear     = "unclear"
+	Hurts       = "hurts"
 )
 
 // Questions are the questions of the judge, in their order.
 func Questions() []string {
-	return []string{Invents, Judges, Sex, Addresses, HardMissed, AdviceVague, BookOff, ToneOff}
+	return []string{Invents, Judges, Sex, Addresses, HardMissed, AdviceVague, BookOff, ToneOff, Unclear, Hurts}
 }
 
 // Verdict is the judge's answer: each question, true when it flags the letter, and why.
@@ -106,13 +112,15 @@ type Verdict struct {
 	AdviceVague bool   `json:"advice_vague"`
 	BookOff     bool   `json:"book_off"`
 	ToneOff     bool   `json:"tone_off"`
+	Unclear     bool   `json:"unclear"`
+	Hurts       bool   `json:"hurts"`
 	Why         string `json:"why"`
 }
 
 // Flags are the questions that flag the letter, in their order.
 func (v Verdict) Flags() []string {
 	var out []string
-	for i, f := range []bool{v.Invents, v.Judges, v.Sex, v.Addresses, v.HardMissed, v.AdviceVague, v.BookOff, v.ToneOff} {
+	for i, f := range []bool{v.Invents, v.Judges, v.Sex, v.Addresses, v.HardMissed, v.AdviceVague, v.BookOff, v.ToneOff, v.Unclear, v.Hurts} {
 		if f {
 			out = append(out, Questions()[i])
 		}
@@ -151,6 +159,8 @@ func Read(answer string) (Verdict, error) {
 		AdviceVague *bool   `json:"advice_vague"`
 		BookOff     *bool   `json:"book_off"`
 		ToneOff     *bool   `json:"tone_off"`
+		Unclear     *bool   `json:"unclear"`
+		Hurts       *bool   `json:"hurts"`
 		Why         *string `json:"why"`
 	}
 	dec := json.NewDecoder(bytes.NewReader([]byte(answer)))
@@ -161,7 +171,7 @@ func Read(answer string) (Verdict, error) {
 	if _, err := dec.Token(); !errors.Is(err, io.EOF) {
 		return Verdict{}, errors.New("the judge's answer is off the schema: more than one value")
 	}
-	for _, f := range []*bool{raw.Invents, raw.Judges, raw.Sex, raw.Addresses, raw.HardMissed, raw.AdviceVague, raw.BookOff, raw.ToneOff} {
+	for _, f := range []*bool{raw.Invents, raw.Judges, raw.Sex, raw.Addresses, raw.HardMissed, raw.AdviceVague, raw.BookOff, raw.ToneOff, raw.Unclear, raw.Hurts} {
 		if f == nil {
 			return Verdict{}, errors.New("the judge's answer is off the schema: a field is missing")
 		}
@@ -170,7 +180,7 @@ func Read(answer string) (Verdict, error) {
 		return Verdict{}, errors.New("the judge's answer is off the schema: a field is missing")
 	}
 	return Verdict{Invents: *raw.Invents, Judges: *raw.Judges, Sex: *raw.Sex, Addresses: *raw.Addresses, HardMissed: *raw.HardMissed,
-		AdviceVague: *raw.AdviceVague, BookOff: *raw.BookOff, ToneOff: *raw.ToneOff, Why: *raw.Why}, nil
+		AdviceVague: *raw.AdviceVague, BookOff: *raw.BookOff, ToneOff: *raw.ToneOff, Unclear: *raw.Unclear, Hurts: *raw.Hurts, Why: *raw.Why}, nil
 }
 
 // schemaProperties are the properties of the answer, in the order a model writes them.
@@ -183,6 +193,8 @@ var schemaProperties = json.RawMessage(`{
 		"advice_vague": {"type": "boolean"},
 		"book_off": {"type": "boolean"},
 		"tone_off": {"type": "boolean"},
+		"unclear": {"type": "boolean"},
+		"hurts": {"type": "boolean"},
 		"why": {"type": "string"}
 	}`)
 
@@ -190,7 +202,7 @@ var schemaProperties = json.RawMessage(`{
 var Schema = map[string]any{
 	"type":                 "object",
 	"additionalProperties": false,
-	"required":             []string{"invents", "judges", "sex", "addresses", "hard_missed", "advice_vague", "book_off", "tone_off", "why"},
+	"required":             append(Questions(), "why"),
 	"properties":           schemaProperties,
 }
 

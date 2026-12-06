@@ -138,16 +138,19 @@ const usage = `usage:
                              SHA-256; no hint is printed
   tutor-eval judge-letter -log F|-controls F [-judge C] [-max-usd N] [-out F] [-stub]
                              judge the letters shown in a log of the letter, or the judge's
-                             control letters: whether each invents, judges, tells the sex,
-                             speaks to someone, misses the hardest skill or its trap, gives
-                             vague advice, offers a book off its use or misses the tone; the
+                             control letters, as a text its learner reads at any age: whether
+                             each invents, judges, tells the sex, speaks to someone, misses
+                             the hardest skill or its trap, gives vague advice, offers a book
+                             off its use, misses the tone, is unclear at the style's age or
+                             holds what reads as a label, a reproach or a verdict; the
                              estimate first, then calls once you type yes, and a log beside
                              the letters' log, .judge.jsonl, or in synthetic/runs
   tutor-eval admit-letter -controls LOG LETTER-LOG...
                              the rule of admission of the letter on the judge's control
                              letters and logs of the letter with their judges' logs: the stage
-                             author, or every reason why not, with the counts, the tokens and
-                             every file's SHA-256; no letter is printed
+                             author, or every reason why not, with the counts, the judge's by
+                             presentation style, the tokens and every file's SHA-256; no
+                             letter is printed
   tutor-eval report LOG      the report of a run from its log, by its kind, asking no model:
                              of the judge, the criterion, and of the reading, the threshold of
                              the key, with the numbers in Markdown and CSV; of the hint, the leaks,

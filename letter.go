@@ -10,10 +10,10 @@ import (
 	"github.com/altnovatrail/tutor/provider"
 )
 
-// LetterRequest is a call of the portrait's letter: three paragraphs on a learner's last 28 days, for
-// the adult who reads it, from aggregates alone, as WritePortraitLetter of spec's contract asks
-// them. It holds no work of the learner, no pseudonym, no identifier of the learner, the profile or
-// the account and nothing of the adult.
+// LetterRequest is a call of the portrait's letter: three paragraphs on a learner's last 28 days,
+// which the learner reads at any age and the adult of a child's account too, from aggregates alone,
+// as WritePortraitLetter of spec's contract asks them. It holds no work of the learner, no
+// pseudonym, no identifier of the learner, the profile or the account and nothing of the adult.
 //   - Window are the indicators of the 28 days, and Previous those of the 28 days before them, nil
 //     when the profile was created within the window;
 //   - Skills are the skills the letter may name, each with its state, its counts of the 28 days and

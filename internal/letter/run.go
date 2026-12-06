@@ -95,7 +95,7 @@ func stubOf(k *Case) stubAnswer {
 	return a
 }
 
-// The causes for which the adult reads no letter: the call failed or its answer is off the schema,
+// The causes for which the reader reads no letter: the call failed or its answer is off the schema,
 // or the letter breaks its form (Check). api then keeps the last letter.
 const (
 	WithheldFailed = "failed"
@@ -103,7 +103,7 @@ const (
 )
 
 // Record is the call's record: the answer as the model gave it; what the letter breaks of its form,
-// as the library checks it before it gives the letter back (Check); and what the adult reads — the
+// as the library checks it before it gives the letter back (Check); and what its reader reads — the
 // letter with its names written in, or none and why. An answer off the schema is a failure of the
 // call, logged with the reader's error. A call not asked has none.
 func (s *step) Record(o runner.Outcome) any {
@@ -202,8 +202,8 @@ type (
 		Cases         []Case             `json:"cases"`
 	}
 	// CallRecord tells a call: the answer as the model gave it, the failure if it failed, and what it
-	// took; what the letter breaks of its form, why the adult reads none, if so, and the letter the
-	// adult reads. A call whose request could not be built was not asked, and says so.
+	// took; what the letter breaks of its form, why its reader reads none, if so, and the letter the
+	// reader reads. A call whose request could not be built was not asked, and says so.
 	CallRecord struct {
 		Kind string `json:"kind"`
 		Call

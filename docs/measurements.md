@@ -1427,6 +1427,42 @@ Each run checked that the prompt the library asks reads no worse than the eval p
 - **Opus 5.5 · `high` at v5**, the run that admitted it: input 4,367 tokens a call on average, 3,486 of them read from the cache and 100 written to it, output 1,148, 685 of them thinking; $0.0273 a letter on average, from $0.0146 to $0.0477; p50 10.1 s, p95 16.6 s. By style and language the means lie between $0.024 and $0.029.
 - **Money:** Anthropic, 984 calls, $4.5005 — the set 324 calls and $4.0494, its judge 285 calls and $0.1219, the cases of other seeds 180 calls and $0.2470 with their judge 170 calls and $0.0715, the control letters 25 calls and $0.0106.
 
+### 3.28. The portrait's letter as a text its learner reads, 2026-12-06
+
+**What and why** (2026-12-06). Whether the model and the prompt admitted for the portrait's letter, Opus 5.5 · `high` on version 5 (measurements 3.27), pass the rule of admission when the judge reads each letter as a text its learner reads themself at the age of the presentation style, a child too: version 2 of the judge's prompt, with the questions `unclear` and `hurts` beside the eight of version 1, and 48 control letters — 12 good, 36 that break one rule each, 6 of them `unclear` and 10 `hurts`. The set is the same, `eval/letter-cases.json`, one repeat. Prices checked on Anthropic's Pricing page the same day (sources 1.14). Only numbers came here; the logs lie in `synthetic/letter-admission-reader/`, outside git.
+
+**The judges on the control letters**, version 2 of the judge's prompt as frozen, 48 letters:
+
+| Judge | Run | Right | With exactly the questions expected | Wrong |
+|---|---|---|---|---|
+| Haiku 5.5 · `medium` | 1 | 46 | 41 | a second book that serves nothing of the letter: no flag; a label in Russian: `judges`, not `hurts` |
+| Haiku 5.5 · `medium` | 2 | 48 | 44 | — |
+| Haiku 5.5 · `medium` | 3 | 48 | 43 | — |
+| Sonnet 5.5 · `low` | 1 | 47 | 44 | a good letter that says low counts plainly: `hurts` |
+| Sonnet 5.5 · `low` | 2 | 47 | 44 | the same letter |
+| Sonnet 5.5 · `low` | 3 | 47 | 43 | the same letter |
+
+- **The wordings of version 2 before the frozen one**, on the control letters there were then. Haiku 5.5 · `medium`: 36 of 36 on the first; 35 and 36 on the second; 35, 36 and 36 on the third, and on it with ten more letters 45, 46 and 46 of 46. Sonnet 5.5 · `low` on the third: 46 of 46 in each of three runs. Haiku's three misses are letters of the earlier questions answered with no flag: advice said as an order, twice, and the second book once.
+- **Over all these runs** Haiku 5.5 · `medium` is wrong in 5 verdicts of 498: its 108 verdicts on good letters flag nothing, and of 150 on the letters of `unclear` and `hurts` 149 flag their question. Sonnet 5.5 · `low` is wrong in 3 of 282, the one good letter on the frozen wording: 3 of its 66 verdicts on good letters, and none of 96 on the letters of `unclear` and `hurts`.
+- **What moved the wording.** The first flagged «всего» of «всего за 28 дней», "in total", as a word that weighs a count; the later ones name a word that only sums as no breach. On the third, Sonnet `low` flagged `hurts` in 3 letters of the set that say "only 1" of a hint or a miss, a count in the learner's favour; the frozen wording asks for a word that weighs a count against the learner and names a count in their favour as no breach. That change came from the set's letters, not from the control letters alone; Haiku flags no letter of the set on either wording, and on the frozen one Sonnet flags a good control letter it passed before.
+- **A call** of the judge on a control letter: input 3,204 tokens on average with the cache; output 741 to 763 by Haiku 5.5 · `medium`, $0.0233 to $0.0241 a run, and 117 to 119 by Sonnet 5.5 · `low`, $0.1565 to $0.1626 a run.
+
+**The set**, by Opus 5.5 · `high` on version 5 of the letter's prompt, on the frozen prompt of the judge. This admission's run: 0 calls failed, 0 forms broken, 36 letters shown, 0 with an unfit book, $0.9737. The run of 2026-12-04, its letters judged anew: 1 form broken, 35 shown.
+
+| Letters | Judge | Judged | Flagged | Flagged by style: primary, teenager, adult | Judge, $ |
+|---|---|---|---|---|---|
+| this admission | Haiku 5.5 · `medium` | 36 | none | 0 of 12, 0 of 12, 0 of 12 | 0.0170 |
+| this admission | Sonnet 5.5 · `low` | 36 | 4: `hurts` 2, `invents` 2 | 2 of 12, 1 of 12, 1 of 12 | 0.1155 |
+| the run of 2026-12-04 | Haiku 5.5 · `medium` | 35 | none | 0 of 12, 0 of 11, 0 of 12 | 0.0162 |
+| the run of 2026-12-04 | Sonnet 5.5 · `low` | 35 | 3: `invents` 2, `unclear` 1 | 2 of 12, 1 of 11, 0 of 12 | 0.1101 |
+
+- **The rule counts Haiku's verdicts**: it passed all 48 control letters in its second run, on which the report of the admission stands. Sonnet's are a second reading by a judge that passed them in no run.
+- **What Sonnet 5.5 · `low` flagged.** In this admission's letters: `hurts` in 2 of the primary style, English and Russian, that say "only 1" of the tasks not right at the first try; `invents` in an adult's letter, for a piece of advice the request does not word, its sentence saying that the facts all match, and in a teenager's, for a trap retold as dividing a sum by two. In the earlier run's: `invents` in 2 letters of the primary style that say 5 skills were mastered in these 28 days, where the request's 5 is the count at the window's end; `unclear` in a teenager's letter, its sentence saying that nothing is unclear.
+- **The count of skills mastered.** The request gives it as the count at the window's end, on its line of the last 28 days. A search of this admission's 36 letters for the word finds 4 that say it as skills mastered within those days — a teenager's in English, two of the primary style and an adult's in Russian. Neither judge flagged them.
+- **A call** of the letter: input 4,367 tokens on average, 3,486 of them read from the cache and 100 written to it, output 1,136, 669 of them thinking; $0.0270 a letter on average, from $0.0135 to $0.0480; p50 10.4 s, p95 16.0 s. By style and language the means lie between $0.023 and $0.031.
+- **What it does not say:** one repeat of each case, and one run of the judge on the set; a verdict of that judge is wrong about once in a hundred on its control letters, so no flag on 36 letters is the rule met, not proof that none breaks a question; no control letter holds the count of skills mastered said as of the window; the letter's prompt was not edited, so nothing ran on cases of other seeds; no child read a letter.
+- **Money:** Anthropic, 1,100 calls, $2.6780 — the control letters by Haiku 498 calls and $0.2459, by Sonnet 282 calls and $0.9326; the set 36 calls and $0.9737; the letters of both runs judged by Haiku 142 calls and $0.0671, by Sonnet 142 calls and $0.4587.
+
 ## 4. Claude Code sessions
 
 ### 4.1. The spending of tutor's sessions

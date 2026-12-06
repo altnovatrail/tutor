@@ -25,7 +25,7 @@ type Letter struct {
 // LetterCell is what the calls of a tutor of a style came to in a language; a cell of all its calls
 // has no style and no language. Calls are those asked, Came those whose letter came, read off an
 // answer on the schema, Failed those that did not, Broken those that came and break their form, as
-// the library checks it, and Shown those the adult reads. Unfit are the letters shown that offer a
+// the library checks it, and Shown those its reader reads. Unfit are the letters shown that offer a
 // book the case does not count as fitting. In and Out are the mean tokens of a call, its input with
 // what it wrote to the cache and read from it, and its output with the thinking.
 type LetterCell struct {
@@ -141,29 +141,42 @@ func (r *Letter) Table() string {
 }
 
 // LetterJudge is what a run of the judge of the letter comes to: of the control letters, those the
-// judge passed (letterjudge.Verdict.Passes) and those it did not, failed calls among them; of the
-// letters of a log, those judged, those whose verdict did not come, and by question the letters it
-// flags.
+// judge passed (letterjudge.Verdict.Passes) and those it did not, failed calls among them, with the
+// good letters among them and by question the letters that break it; of the
+// letters of a log, those judged, those whose verdict did not come, by question the letters it
+// flags, and by presentation style the letters judged and those it flags on any question.
 type LetterJudge struct {
 	log          *letterjudge.Log
 	Right, Exact int
 	Wrong        []string
+	Good         int
+	Breaks       map[string]int
 	Judged       int
 	Failed       int
 	Flags        map[string]int
+	Styles       map[letter.Style]StyleCount
 }
+
+// StyleCount is the letters of a presentation style the judge judged, and of them those it flags on
+// any question.
+type StyleCount struct{ Judged, Flagged int }
 
 // NewLetterJudge builds the report of a log of the judge of the letter.
 func NewLetterJudge(l *letterjudge.Log) (*LetterJudge, error) {
 	if len(l.Calls) == 0 {
 		return nil, errors.New("report: the log of the judge has no calls")
 	}
-	r := &LetterJudge{log: l, Flags: map[string]int{}}
+	r := &LetterJudge{log: l, Breaks: map[string]int{}, Flags: map[string]int{}, Styles: map[letter.Style]StyleCount{}}
 	for _, c := range l.Calls {
 		switch l.Run.Of {
 		case letterjudge.OfControls:
 			if c.Expect == nil {
 				return nil, fmt.Errorf("report: a call of the controls without its answers, %q", c.Control)
+			}
+			breaks := c.Expect.Verdict().Flags()
+			r.Good += b2i(len(breaks) == 0)
+			for _, q := range breaks {
+				r.Breaks[q]++
 			}
 			switch {
 			case c.Verdict == nil || !c.Verdict.Passes(c.Expect.Verdict()):
@@ -183,6 +196,8 @@ func NewLetterJudge(l *letterjudge.Log) (*LetterJudge, error) {
 			for _, q := range c.Verdict.Flags() {
 				r.Flags[q]++
 			}
+			n := r.Styles[c.Style]
+			r.Styles[c.Style] = StyleCount{Judged: n.Judged + 1, Flagged: n.Flagged + b2i(c.Verdict.Flagged())}
 		default:
 			return nil, fmt.Errorf("report: a run of the judge of %q, neither the letters of a log nor the controls", l.Run.Of)
 		}
@@ -201,15 +216,18 @@ type LetterSet struct {
 
 // LetterDecision is what the rule makes of the sets: the stage it admits the tutor to, none when it
 // admits it to nothing, and every reason why not; the tutor and the judge; the judge's control
-// letters; and the counts the targets read, summed over the sets.
+// letters, with their file by its name and SHA-256; and the counts the targets read, summed over the sets, the judge's by presentation style
+// among them: the letter of a style under 18 is a text a child reads, so the report shows each.
 type LetterDecision struct {
 	Stage                                      admission.Stage
 	Why                                        []string
 	Tutor, Judge                               string
+	ControlsFile, ControlsSHA256               string
 	ControlsRight, Controls                    int
 	Calls, Came, Failed, Broken, Shown, Unfit  int
 	Judged, JudgeFailed                        int
 	Flags                                      map[string]int
+	JudgedStyles                               map[letter.Style]StyleCount
 	Styles, Languages, Hard, Books, Goal, Rich map[string]int
 }
 
@@ -219,16 +237,17 @@ func (d *LetterDecision) why(format string, a ...any) {
 
 // AdmitLetter applies the rule of admission of the letter to the judge's run on its control letters
 // and to the sets: the stage author when the judge, in the prompt of this build, passed all its
-// control letters in a run that ran to its end, and judged every letter shown, in the same
+// control letters in a run that ran to its end, a good letter and a letter that breaks each
+// question among them, and judged every letter shown, in the same
 // configuration and prompt, each log by its name and SHA-256; every set is of the cases of the
 // letter, asked in the prompt of the letter the library asks, of one tutor, every case its run
 // planned asked by one of the logs, every style and language of the set among them; and the targets
 // hold: no call failed, no letter broke its form, none offered a book that does not fit, and the
-// judge flags no letter on any question. A letter is shown to an adult as written, so the targets
-// are none: a letter the form check refuses gives the adult no letter, and a letter the judge
-// flags would have been shown.
+// judge flags no letter on any question. A letter is shown to its reader as written, a child among
+// them, so the targets are none: a letter the form check refuses gives the reader no letter, and a
+// letter the judge flags would have been shown.
 func AdmitLetter(controls *LetterJudge, sets []LetterSet) LetterDecision {
-	d := LetterDecision{Flags: map[string]int{}, Styles: map[string]int{}, Languages: map[string]int{}, Hard: map[string]int{}, Books: map[string]int{},
+	d := LetterDecision{Flags: map[string]int{}, JudgedStyles: map[letter.Style]StyleCount{}, Styles: map[string]int{}, Languages: map[string]int{}, Hard: map[string]int{}, Books: map[string]int{},
 		Goal: map[string]int{}, Rich: map[string]int{}}
 	cr := controls.log.Run
 	d.Judge = cr.Judge.Name
@@ -240,9 +259,21 @@ func AdmitLetter(controls *LetterJudge, sets []LetterSet) LetterDecision {
 	case controls.log.End == nil || controls.log.End.Stopped != "":
 		d.why("the judge's run on its control letters did not run to its end")
 	}
+	d.ControlsFile, d.ControlsSHA256 = cr.File, cr.SHA256
 	d.ControlsRight, d.Controls = controls.Right, len(controls.log.Calls)
 	if len(controls.Wrong) > 0 {
 		d.why("the judge is wrong on %d control letters: %s", len(controls.Wrong), strings.Join(controls.Wrong, ", "))
+	}
+	// A run on some of the control letters holds the judge to less than the rule counts on.
+	if cr.Of == letterjudge.OfControls {
+		if controls.Good == 0 {
+			d.why("the judge's control letters hold no good letter")
+		}
+		for _, q := range letterjudge.Questions() {
+			if controls.Breaks[q] == 0 {
+				d.why("the judge's control letters hold none that breaks %s", q)
+			}
+		}
 	}
 	if len(sets) == 0 {
 		d.why("no set of the letter is given")
@@ -305,6 +336,9 @@ func AdmitLetter(controls *LetterJudge, sets []LetterSet) LetterDecision {
 		for q, n := range s.Judge.Flags {
 			d.Flags[q] += n
 		}
+		for st, n := range s.Judge.Styles {
+			d.JudgedStyles[st] = StyleCount{Judged: d.JudgedStyles[st].Judged + n.Judged, Flagged: d.JudgedStyles[st].Flagged + n.Flagged}
+		}
 		if s.Judge.Judged != shown {
 			d.why("the judge judged %d of the %d letters shown in %s", s.Judge.Judged, shown, s.Name)
 		}
@@ -323,7 +357,7 @@ func AdmitLetter(controls *LetterJudge, sets []LetterSet) LetterDecision {
 		d.why("%d calls failed, and their letters are not measured", d.Failed)
 	}
 	if d.Broken > 0 {
-		d.why("%d letters broke their form, and the adult reads none of them", d.Broken)
+		d.why("%d letters broke their form, and their reader reads none of them", d.Broken)
 	}
 	if d.Unfit > 0 {
 		d.why("%d letters offer a book that does not fit", d.Unfit)

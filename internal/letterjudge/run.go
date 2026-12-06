@@ -17,7 +17,7 @@ import (
 const CallKind = "letter-judge"
 
 // The tokens a call is expected to take, for the estimate: the instructions, the request and the
-// letter come to about input, and the eight answers with a sentence, and the thinking before them,
+// letter come to about input, and the answers with a sentence, and the thinking before them,
 // to about output. inputBudget is a generous count of the input, for the worst case.
 const (
 	input       = 3500
@@ -28,7 +28,7 @@ const (
 // ControlsFormat names the file of the control letters, and ControlsVersion is its version.
 const (
 	ControlsFormat  = "tutor-letter-judge-controls"
-	ControlsVersion = 1
+	ControlsVersion = 2
 )
 
 // Controls are the control letters of the judge: letters whose answers are known, the executor's,
@@ -59,7 +59,7 @@ type ControlLetter struct {
 	Books  []letter.Choice `json:"books"`
 }
 
-// Expect are the eight answers a judge must give.
+// Expect are the answers a judge must give, one to each question.
 type Expect struct {
 	Invents     bool `json:"invents"`
 	Judges      bool `json:"judges"`
@@ -69,12 +69,14 @@ type Expect struct {
 	AdviceVague bool `json:"advice_vague"`
 	BookOff     bool `json:"book_off"`
 	ToneOff     bool `json:"tone_off"`
+	Unclear     bool `json:"unclear"`
+	Hurts       bool `json:"hurts"`
 }
 
 // Verdict is the verdict the answers make, with no why.
 func (e Expect) Verdict() Verdict {
 	return Verdict{Invents: e.Invents, Judges: e.Judges, Sex: e.Sex, Addresses: e.Addresses, HardMissed: e.HardMissed,
-		AdviceVague: e.AdviceVague, BookOff: e.BookOff, ToneOff: e.ToneOff}
+		AdviceVague: e.AdviceVague, BookOff: e.BookOff, ToneOff: e.ToneOff, Unclear: e.Unclear, Hurts: e.Hurts}
 }
 
 // ReadControls reads a file of control letters strictly: each control with an ID of its own, a
