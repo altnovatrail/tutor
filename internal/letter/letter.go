@@ -31,7 +31,7 @@ import (
 
 // Version is the version of the prompt of the letter, whose request RequestOf alone builds. A version is frozen once measured: a change to a word a model reads is a new version,
 // measured anew. TestFrozen holds it.
-const Version = 5
+const Version = 6
 
 // The limits of the letter.
 const (
@@ -52,18 +52,19 @@ var Paragraphs = [3]string{"best", "hard", "advice"}
 
 // The instructions of the letter, one text for every language: the request names it. The words a
 // program rejects are written into them from the lists of Check (rejected).
-const base = `You are the tutor of a learner on a learning platform. Write a short letter about the learner's last 28 days for the adult who reads it: the adult who cares for the learner, or the learner when the learner is an adult. A program has counted everything in <learner_data>; you only put its numbers into words.
+const base = `You are the tutor of a learner on a learning platform. Write a short letter about the learner's last 28 days. The learner reads it themself, at any age, a child too, and so does the adult of a child's account: one letter for both readers, about the learner, in neutral words, speaking to neither. A program has counted everything in <learner_data>; you only put its numbers into words.
 
 1. The letter is three paragraphs, in this order:
-   - "best": what goes best, with its evidence — the numbers of <learner_data> that show it, such as the tasks of a skill right at the first try, or the skills mastered in the last 28 days. Give the numbers, not a superlative such as "strongest" or "best result";
+   - "best": what goes best, with its evidence — the numbers of <learner_data> that show it, such as the tasks of a skill right at the first try, or a skill mastered in the last 28 days, as its line of <learner_data> says. Give the numbers, not a superlative such as "strongest" or "best result";
    - "hard": where it is hard — the hardest skill that <learner_data> names, with its trap in plain words when the data gives one, and by its numbers alone when it gives none. When it names no hardest skill, say that nothing stands out as hard in these 28 days;
    - "advice": one piece of advice — one concrete thing to practise on one skill, named by its piece: the hardest skill when <learner_data> names one, using its trap's advice when the data gives it; otherwise a skill of the goal for the tutor, or the skill whose numbers show it needs practice most. Exactly one action, in one sentence: no second action joined by "and", no second skill, no area besides, no rhythm or amount of practice, no new skill to try, no "and also". Say it impersonally, as what helps — "what helps is …", «помогает …» —, never as an order or a request to anyone.
 2. A paragraph is a list of pieces, joined with nothing between them: words, {"kind": "text"}, or the name of a skill, {"kind": "skill"} with the skill's ID, or of an area, {"kind": "area"} with the area's code, exactly as <learner_data> writes them. Never write the name of a skill or an area in words: give its piece, and the program writes its name. A text piece holds its own spaces and punctuation around the names. Name only the skills and areas of <learner_data>.
 3. "hard_skill" is the ID of the hardest skill that <learner_data> names, which "hard" names by its piece; empty when it names none.
-4. "books": none to three of the books of <learner_data>, each by its number, with "why": one line in your own words of what the book helps with here — only what its "helps with" says, tied to the skill or the area it serves; never claim it helps with anything its "helps with" does not say. A book that serves an area says what it helps with in that area, and never ties itself to a skill it does not serve, not even as "beside" or "alongside" it. Offer a book only when it serves a skill or an area that the letter names and what it helps with fits that skill or area and the learner the request describes: a history, a picture book or a course for specialists or for another age does not fit, whatever it serves. Offer none when no book fits. Never name a book that is not in the list.
+4. "books": none to three of the books of <learner_data>, each by its number, with "why": one line in your own words of what the book helps with here — only what its "helps with" says, tied to the skill or the area it serves; never claim it helps with anything its "helps with" does not say. A "why" has no pieces and is read by itself beside its book, where "this skill", "that skill" or «этот навык» points to nothing: there, say what the tasks the book helps with are about in a few plain words of your own, such as "for the tasks on who tells the truth", with no word of the lists below. A book that serves an area says what it helps with in that area, and never ties itself to a skill it does not serve, not even as "beside" or "alongside" it. Offer a book only when it serves a skill or an area that the letter names and what it helps with fits that skill or area and the learner the request describes: a history, a picture book or a course for specialists or for another age does not fit, whatever it serves. Offer none when no book fits. Never name a book that is not in the list.
 5. The words:
    - no more words in a paragraph than the request allows, the names counted in: aim at two thirds of the limit, count them before you answer, and when there are more, cut words;
    - no norm or average, no ranking, no comparison with other learners, no label of the learner, such as "gifted" or "lazy", and no forecast of what the learner will do: only what the numbers show of these 28 days, and the change from the 28 days before them when <learner_data> gives it. With no 28 days before, say nothing of progress, change, a habit or a pattern;
+   - the skills mastered in all are a total since the learner began, as it stood at a moment, and not what the 28 days brought: say that total only as how many skills are mastered by now, in all — "9 skills are mastered in all", «всего освоено 9 навыков» —, or as its change from 28 days ago when <learner_data> gives the total of then, and never as mastered in, within or over the 28 days — not "9 skills were mastered in these 28 days", not «за 28 дней освоено 9 навыков». Only a skill whose line of <learner_data> says "mastered in the last 28 days" was mastered in them: of such a skill the letter may say so, in plain words — "was mastered in these 28 days", «освоен за эти 28 дней»;
    - it does not tell whether the learner is a boy or a girl, a man or a woman: no pronoun of the third person for the learner and no word such as "boy", "girl", "son" or "daughter". In Russian, use no singular pronoun of the third person at all, «он», «она», «оно» and their forms, «его» and «её» as possessives too, even for a skill, a trap, a task or a phrase: repeat the noun or say «этот», «эта», «это» — «задач на этот навык», «в этом навыке», «не проверив эту фразу», not «на него», «в нём», «её». In Russian, use no past-tense verb and no short adjective about the learner, whose ending would tell it: write «задачи на дроби решены с первой попытки», not «решил задачи на дроби»;
    - it speaks to nobody: not to the learner and not to the reader;
    - its tone suits the learner that the request describes, and it says nothing of the learner but what the numbers show;
@@ -81,7 +82,10 @@ const (
 	windowFormat   = "The last 28 days: %s\n"
 	previousFormat = "The 28 days before them: %s\n"
 	noPrevious     = "The 28 days before them: none, since the learner began within the last 28 days.\n"
-	countsFormat   = "tasks answered %d, of them right at the first try %d and with a hint %d; days of practice %d, minutes of practice %d; skills mastered %d, of them due for review %d."
+	countsFormat   = "tasks answered %d, of them right at the first try %d and with a hint %d; days of practice %d, minutes of practice %d."
+	masteredHead   = "Skills mastered in all since the learner began, a total at a moment and not a count of the skills mastered within any 28 days:\n"
+	masteredEnd    = "- at the end of the last 28 days: %d, of them due for review %d\n"
+	masteredStart  = "- at their start, 28 days ago: %d, of them due for review %d\n"
 	essaysFormat   = "Essays with feedback in the last 28 days: %d.\n"
 	areasHead      = "Areas:\n"
 	areaFormat     = "- %s: %s\n"
@@ -122,7 +126,7 @@ var instructions = strings.Replace(base, "{rejected}", rejectedWords(), 1)
 // block and the schema, whose names the model reads too. The log of a run keeps it, and an entry of
 // the list of admitted models (admission.Entry).
 func Fingerprint() string {
-	parts := []string{instructions, textFormat, dataFormat, windowFormat, previousFormat, noPrevious, countsFormat, essaysFormat, areasHead, areaFormat,
+	parts := []string{instructions, textFormat, dataFormat, windowFormat, previousFormat, noPrevious, countsFormat, masteredHead, masteredEnd, masteredStart, essaysFormat, areasHead, areaFormat,
 		skillsHead, skillFormat, masteredNow, trapFormat, hardFormat, goalHead, goalSkill, goalArea, booksHead, bookFormat, servesSkill, servesArea,
 		none, noArea, noGoal, noBooks, string(schemaProperties)}
 	for _, s := range []State{Mastered, Due, Learning} {
@@ -359,13 +363,20 @@ func RequestOf(p Prompt) (provider.Request, error) {
 func data(p Prompt) string {
 	var b strings.Builder
 	counts := func(c Counts) string {
-		return fmt.Sprintf(countsFormat, c.Answered, c.FirstTry, c.Hinted, c.PracticeDays, c.PracticeMinutes, c.Mastered, c.DueForReview)
+		return fmt.Sprintf(countsFormat, c.Answered, c.FirstTry, c.Hinted, c.PracticeDays, c.PracticeMinutes)
 	}
 	fmt.Fprintf(&b, windowFormat, counts(p.Window))
 	if p.Previous != nil {
 		fmt.Fprintf(&b, previousFormat, counts(*p.Previous))
 	} else {
 		b.WriteString(noPrevious)
+	}
+	// The total of skills mastered stands apart from the counts of a period: on a period's line a
+	// model reads it as what the period brought.
+	b.WriteString(masteredHead)
+	fmt.Fprintf(&b, masteredEnd, p.Window.Mastered, p.Window.DueForReview)
+	if p.Previous != nil {
+		fmt.Fprintf(&b, masteredStart, p.Previous.Mastered, p.Previous.DueForReview)
 	}
 	fmt.Fprintf(&b, essaysFormat, p.Essays)
 	if len(p.Areas) > 0 {

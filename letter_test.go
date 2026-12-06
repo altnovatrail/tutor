@@ -173,7 +173,7 @@ func TestWriteLetterCall(t *testing.T) {
 	if e, a, err := lib.ChooseCall(CallLetter, platform); err != nil || !a.Admitted || e.Prompt != letter.Fingerprint() || len(e.Models) != 1 {
 		t.Errorf("ChooseCall(CallLetter) = %+v, %+v, %v", e, a, err)
 	}
-	if p, a, err := lib.Price(CallLetter, platform); err != nil || !a.Admitted || !p.Expected || !near(p.ExpectedUSD, (4367*4+1148*20)/1e6) || !p.Worst || !near(p.WorstUSD, (24000*5+16000*20)/1e6) {
+	if p, a, err := lib.Price(CallLetter, platform); err != nil || !a.Admitted || !p.Expected || !near(p.ExpectedUSD, (4788*4+1080*20)/1e6) || !p.Worst || !near(p.WorstUSD, (24000*5+16000*20)/1e6) {
 		t.Errorf("Price(CallLetter) = %+v, %+v, %v", p, a, err)
 	}
 }

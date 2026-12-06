@@ -142,20 +142,21 @@ var Admitted = []Entry{
 		Prompt: "ee01e82ada7c347c45f56828d86342897569ec7517fc52265963a76f31def1d9",
 	},
 	// The portrait's letter, on its synthetic set in the three presentation styles and both languages,
-	// of version 5 of its prompt, judged as a text its learner reads themself, a child too, by Haiku
-	// at medium on version 2 of the judge's prompt, in a run that passed all its control letters. Its
-	// report gives the rung author: every letter shown, none flagged, in the styles under 18 too.
+	// of version 6 of its prompt, which gives the total of skills mastered apart from the counts of the
+	// 28 days, judged as a text its learner reads themself, a child too, by Haiku at medium on version
+	// 3 of the judge's prompt, in a run that passed all its control letters. Its report gives the rung
+	// author: every letter shown, none flagged, in the styles under 18 too.
 	{
 		Capability: admissionv0.CapabilityLearnerSummary,
 		Models:     []Model{{Provider: "anthropic", ID: "claude-opus-5-5", Effort: "high"}},
 		Stage:      StageAuthor,
 		Report: Evidence{
 			Set:    "letter-v1",
-			File:   "synthetic/letter-admission-reader/letter-v5-opus-high.admit.md",
-			SHA256: "b908c98f7a4cc05ab72a9d6b3a608f5551be966fcf7a3ac7058407d90448e488",
+			File:   "synthetic/letter-admission-count/letter-v6-opus-high.admit.md",
+			SHA256: "032caf8b8e194d729bb73618134e278a861be4b2f2a9b69f726181bb0a1a9cb5",
 			Date:   "2026-12-06",
 		},
-		Prompt: "ed085ff9f6f906265d6409011e9ed0e33536c6d5a5aee378cab37cba88f72dba",
+		Prompt: "7bbc6d32bde9e668d6257130aa5141a52a2f2c401097f4423b9431a226be24e6",
 	},
 	// The reading of a workbook page, by the sheet's pair on version 3 of the workbook's prompt,
 	// and in the mode of one reader by Haiku at medium alone, as a sheet; the reading of an essay, one

@@ -122,7 +122,7 @@ func TestAdmitLetter(t *testing.T) {
 	good := letterSet(t, letterLog(t, "haiku-medium", runner.Stub), runner.Stub)
 	d := AdmitLetter(controls, []LetterSet{good})
 	if d.Stage != admission.StageAuthor || len(d.Why) > 0 || d.Tutor != "haiku-medium" || d.Judge != "sonnet-low" || d.Calls != 36 || d.Shown != 36 || d.Judged != 36 ||
-		d.ControlsRight != 48 || d.ControlsFile != "letter-judge.json" || d.ControlsSHA256 != "controls" || d.JudgedStyles[letter.StylePrimary] != (StyleCount{Judged: 12}) || d.JudgedStyles[letter.StyleAdult] != (StyleCount{Judged: 12}) || d.Styles["primary"] != 12 || d.Languages["ru"] != 18 || d.Books["all unfit"] != 6 {
+		d.ControlsRight != 54 || d.ControlsFile != "letter-judge.json" || d.ControlsSHA256 != "controls" || d.JudgedStyles[letter.StylePrimary] != (StyleCount{Judged: 12}) || d.JudgedStyles[letter.StyleAdult] != (StyleCount{Judged: 12}) || d.Styles["primary"] != 12 || d.Languages["ru"] != 18 || d.Books["all unfit"] != 6 {
 		t.Fatalf("the decision: %+v", d)
 	}
 	if table := good.Letter.Table(); !strings.Contains(table, "| haiku-medium | all | all | 36 | 36 | 0 | 0 | 36 | 0 |") {
@@ -172,7 +172,7 @@ func TestAdmitLetter(t *testing.T) {
 		"no set": {controls, func() []LetterSet { return nil }, "no set of the letter"},
 		"the judge wrong": {controlsJudge(t, answering(func(runner.Step, provider.Request) (string, bool) {
 			return `{"invents": false, "judges": false, "sex": false, "addresses": false, "hard_missed": false, "advice_vague": false, "book_off": false, "tone_off": false, "unclear": false, "hurts": false, "why": ""}`, true
-		})), func() []LetterSet { return []LetterSet{good} }, "the judge is wrong on 36 control letters"},
+		})), func() []LetterSet { return []LetterSet{good} }, "the judge is wrong on 40 control letters"},
 		"some of the control letters": {func() *LetterJudge {
 			// The first control letter alone, a good one.
 			j := controlsJudge(t, runner.Stub)

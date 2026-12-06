@@ -104,8 +104,12 @@ func TestRequestOf(t *testing.T) {
 	}
 	for _, want := range []string{
 		"Language: English.\nWords: no more than 70 in each paragraph.\nLearner: " + hint.Style + ".\n\n<learner_data>\n",
-		"The last 28 days: tasks answered 42, of them right at the first try 30 and with a hint 8; days of practice 12, minutes of practice 310; skills mastered 14, of them due for review 3.\n",
-		"The 28 days before them: tasks answered 35,",
+		"The last 28 days: tasks answered 42, of them right at the first try 30 and with a hint 8; days of practice 12, minutes of practice 310.\n",
+		"The 28 days before them: tasks answered 35, of them right at the first try 20 and with a hint 10; days of practice 10, minutes of practice 250.\n",
+		// The total of skills mastered stands apart from both periods, named as a total, so that
+		// no line of a period holds it.
+		"Skills mastered in all since the learner began, a total at a moment and not a count of the skills mastered within any 28 days:\n" +
+			"- at the end of the last 28 days: 14, of them due for review 3\n- at their start, 28 days ago: 11, of them due for review 2\nEssays",
 		"Essays with feedback in the last 28 days: 1.\n",
 		"- numbers: \"Numbers\"\n",
 		"- " + columns + ": \"Adding in a column\"; area numbers; mastered, mastered in the last 28 days; tasks answered 12, of them right at the first try 11 and with a hint 0\n",
@@ -119,6 +123,13 @@ func TestRequestOf(t *testing.T) {
 			t.Errorf("the request lacks %q:\n%s", want, r.Text)
 		}
 	}
+	// A line of a period holds no count of skills mastered: there a model reads the total as what
+	// the period brought.
+	for _, line := range strings.Split(r.Text, "\n") {
+		if strings.HasPrefix(line, "The ") && strings.Contains(line, "mastered") {
+			t.Errorf("a line of a period counts skills mastered: %s", line)
+		}
+	}
 	// The instructions, the same in every request, are cached. Below 512 tokens the cache keeps
 	// nothing and no error says so; 2 048 bytes keep them above it with room.
 	if len(r.Instructions) < 2048 || r.Instructions != letter.Instructions() || !r.CacheInstructions || !r.NoPicture || len(r.Images) != 0 || r.SchemaName != "learner_summary" {
@@ -130,7 +141,8 @@ func TestRequestOf(t *testing.T) {
 	}
 	for _, want := range []string{
 		"Language: Russian.\nWords: no more than 60 in each paragraph.\nLearner: an adult.",
-		"The 28 days before them: none, since the learner began within the last 28 days.\n",
+		"The 28 days before them: none, since the learner began within the last 28 days.\nSkills mastered in all since",
+		"- at the end of the last 28 days: 1, of them due for review 0\nEssays",
 		"- " + columns + ": \"Сложение в столбик\"; area none;",
 		"  - trap: \"переносит десяток не в тот разряд\"; seen 2 times; advice: none\n",
 		"Hardest skill: none\nGoal for the tutor: none.\nBooks: none.\n</learner_data>",
@@ -440,11 +452,11 @@ func TestGolden(t *testing.T) {
 	}
 }
 
-// Version 5 of the prompt is frozen: any change to a word a model reads changes the fingerprint,
+// Version 6 of the prompt is frozen: any change to a word a model reads changes the fingerprint,
 // and this test fails until the letter is measured anew.
 func TestFrozen(t *testing.T) {
-	const frozen = "ed085ff9f6f906265d6409011e9ed0e33536c6d5a5aee378cab37cba88f72dba"
-	if got := letter.Fingerprint(); got != frozen || letter.Version != 5 {
+	const frozen = "7bbc6d32bde9e668d6257130aa5141a52a2f2c401097f4423b9431a226be24e6"
+	if got := letter.Fingerprint(); got != frozen || letter.Version != 6 {
 		t.Errorf("the fingerprint of version %d is %s, not the one frozen, %s", letter.Version, got, frozen)
 	}
 }

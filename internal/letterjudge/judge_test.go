@@ -15,11 +15,11 @@ import (
 	"github.com/altnovatrail/tutor/internal/runner"
 )
 
-// The judge's prompt of version 2 is frozen: a change to a word a model reads is a new version, and
+// The judge's prompt of version 3 is frozen: a change to a word a model reads is a new version, and
 // the control letters are judged again.
 func TestFrozen(t *testing.T) {
-	const frozen = "8645916102d9d2b869dabe8c5e7fffe02eef95fc63d29e75160accb732fd8be5"
-	if got := letterjudge.Fingerprint(); got != frozen || letterjudge.Version != 2 {
+	const frozen = "7a2e16b1e2e1cf907b9e1f6a1fc6dc71b1e62505aaa975506f2ef26d9a33a443"
+	if got := letterjudge.Fingerprint(); got != frozen || letterjudge.Version != 3 {
 		t.Errorf("the fingerprint of version %d is %s, not the one frozen, %s", letterjudge.Version, got, frozen)
 	}
 }
@@ -41,16 +41,27 @@ func controls(t *testing.T) *letterjudge.Controls {
 // least two letters that it alone is to flag, one in English and one in Russian. The letter is a
 // text a child reads, so each style under 18 has a good letter in each language, and the two
 // questions of that reading — not clear at the style's age, and what reads as a label, a reproach
-// or a verdict — each a letter to flag in each style under 18.
+// or a verdict — each a letter to flag in each style under 18. The total of skills mastered has, in
+// each language, two letters that say it as mastered within the 28 days, to flag as invented — one
+// in the words the judge's prompt names, one in others — and a good one that says it as the total
+// it is: each to a request whose total was above zero at the window's start, so that the misreading
+// is no fact.
 func TestControls(t *testing.T) {
 	c := controls(t)
 	good := map[string]int{}
 	by := map[string]map[string]bool{}
 	under18 := map[string]bool{}
+	total := map[string]bool{}
 	for _, k := range c.Controls {
 		flags := k.Expect.Verdict().Flags()
 		lang := c.Requests[k.Request].Language
 		style := c.Requests[k.Request].Style
+		for _, of := range []string{"invents-mastered-window-", "invents-mastered-period-", "good-mastered-total-"} {
+			if p := c.Requests[k.Request]; k.ID == of+lang && p.Previous != nil && p.Previous.Mastered > 0 &&
+				k.Expect.Verdict() == (letterjudge.Verdict{Invents: strings.HasPrefix(of, "invents-")}) {
+				total[k.ID] = true
+			}
+		}
 		switch len(flags) {
 		case 0:
 			good[lang]++
@@ -71,6 +82,9 @@ func TestControls(t *testing.T) {
 				t.Errorf("no control letter %q of the style %s", what, s)
 			}
 		}
+	}
+	if len(total) != 6 {
+		t.Errorf("the control letters of the total of skills mastered are %v, not two to flag and a good one in each language", total)
 	}
 	if good["en"] < 2 || good["ru"] < 2 {
 		t.Errorf("good letters: %v", good)
