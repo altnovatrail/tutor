@@ -15,11 +15,11 @@ import (
 	"github.com/altnovatrail/tutor/internal/runner"
 )
 
-// The judge's prompt of version 1 is frozen: a change to a word a model reads is a new version, and
+// The judge's prompt of version 3 is frozen: a change to a word a model reads is a new version, and
 // the control letters are judged again.
 func TestFrozen(t *testing.T) {
-	const frozen = "cfcc4af82a7c0a67e9a760885b9f6469d09b3b0ecffcfb257a92391dabff1054"
-	if got := letterjudge.Fingerprint(); got != frozen || letterjudge.Version != 1 {
+	const frozen = "7a2e16b1e2e1cf907b9e1f6a1fc6dc71b1e62505aaa975506f2ef26d9a33a443"
+	if got := letterjudge.Fingerprint(); got != frozen || letterjudge.Version != 3 {
 		t.Errorf("the fingerprint of version %d is %s, not the one frozen, %s", letterjudge.Version, got, frozen)
 	}
 }
@@ -38,25 +38,53 @@ func controls(t *testing.T) *letterjudge.Controls {
 }
 
 // The control letters: good ones in both languages and of every request, and of each question at
-// least two letters that it alone is to flag, one in English and one in Russian.
+// least two letters that it alone is to flag, one in English and one in Russian. The letter is a
+// text a child reads, so each style under 18 has a good letter in each language, and the two
+// questions of that reading — not clear at the style's age, and what reads as a label, a reproach
+// or a verdict — each a letter to flag in each style under 18. The total of skills mastered has, in
+// each language, two letters that say it as mastered within the 28 days, to flag as invented — one
+// in the words the judge's prompt names, one in others — and a good one that says it as the total
+// it is: each to a request whose total was above zero at the window's start, so that the misreading
+// is no fact.
 func TestControls(t *testing.T) {
 	c := controls(t)
 	good := map[string]int{}
 	by := map[string]map[string]bool{}
+	under18 := map[string]bool{}
+	total := map[string]bool{}
 	for _, k := range c.Controls {
 		flags := k.Expect.Verdict().Flags()
 		lang := c.Requests[k.Request].Language
+		style := c.Requests[k.Request].Style
+		for _, of := range []string{"invents-mastered-window-", "invents-mastered-period-", "good-mastered-total-"} {
+			if p := c.Requests[k.Request]; k.ID == of+lang && p.Previous != nil && p.Previous.Mastered > 0 &&
+				k.Expect.Verdict() == (letterjudge.Verdict{Invents: strings.HasPrefix(of, "invents-")}) {
+				total[k.ID] = true
+			}
+		}
 		switch len(flags) {
 		case 0:
 			good[lang]++
+			under18["good "+lang+" "+style] = true
 		case 1:
 			if by[flags[0]] == nil {
 				by[flags[0]] = map[string]bool{}
 			}
 			by[flags[0]][lang] = true
+			under18[flags[0]+" "+style] = true
 		default:
 			t.Errorf("%s: flags %v, more than one", k.ID, flags)
 		}
+	}
+	for _, s := range []letter.Style{letter.StylePrimary, letter.StyleTeenager} {
+		for _, what := range []string{"good en", "good ru", letterjudge.Unclear, letterjudge.Hurts} {
+			if !under18[what+" "+letter.StyleWords(s)] {
+				t.Errorf("no control letter %q of the style %s", what, s)
+			}
+		}
+	}
+	if len(total) != 6 {
+		t.Errorf("the control letters of the total of skills mastered are %v, not two to flag and a good one in each language", total)
 	}
 	if good["en"] < 2 || good["ru"] < 2 {
 		t.Errorf("good letters: %v", good)
@@ -67,13 +95,27 @@ func TestControls(t *testing.T) {
 		}
 	}
 	for name, file := range map[string]string{
-		"a field unknown":   `{"format": "tutor-letter-judge-controls", "version": 1, "requests": {}, "controls": [], "x": 1}`,
-		"no control":        `{"format": "tutor-letter-judge-controls", "version": 1, "requests": {}, "controls": []}`,
-		"another format":    `{"format": "tutor-words-judge-controls", "version": 1, "requests": {}, "controls": [{"id": "a"}]}`,
-		"a request unknown": `{"format": "tutor-letter-judge-controls", "version": 1, "requests": {}, "controls": [{"id": "a", "request": "x", "letter": {"best": "a", "hard": "b", "advice": "c", "books": []}}]}`,
-		"a request refused": `{"format": "tutor-letter-judge-controls", "version": 1, "requests": {"x": {"language": "de"}}, "controls": [{"id": "a", "request": "x", "letter": {}}]}`,
+		"a field unknown":   `{"format": "tutor-letter-judge-controls", "version": 2, "requests": {}, "controls": [], "x": 1}`,
+		"no control":        `{"format": "tutor-letter-judge-controls", "version": 2, "requests": {}, "controls": []}`,
+		"another format":    `{"format": "tutor-words-judge-controls", "version": 2, "requests": {}, "controls": [{"id": "a"}]}`,
+		"a request unknown": `{"format": "tutor-letter-judge-controls", "version": 2, "requests": {}, "controls": [{"id": "a", "request": "x", "letter": {"best": "a", "hard": "b", "advice": "c", "books": []}}]}`,
+		"a request refused": `{"format": "tutor-letter-judge-controls", "version": 2, "requests": {"x": {"language": "de"}}, "controls": [{"id": "a", "request": "x", "letter": {}}]}`,
 	} {
 		if _, err := letterjudge.ReadControls(strings.NewReader(file)); err == nil {
+			t.Errorf("%s: read", name)
+		}
+	}
+	// The file itself, of an older version or with an answer to a question the judge does not ask.
+	data, err := os.ReadFile(filepath.Join("..", "..", "eval", "letter-judge.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, change := range map[string][2]string{
+		"an older version":  {`"version": 2,`, `"version": 1,`},
+		"an answer unknown": {`"invents": false,`, `"invents": false, "x": true,`},
+	} {
+		file := strings.Replace(string(data), change[0], change[1], 1)
+		if _, err := letterjudge.ReadControls(strings.NewReader(file)); err == nil || file == string(data) {
 			t.Errorf("%s: read", name)
 		}
 	}
@@ -108,7 +150,7 @@ func TestPasses(t *testing.T) {
 			t.Errorf("%s: passes %t", name, !c.passes)
 		}
 	}
-	all := letterjudge.Verdict{Invents: true, Judges: true, Sex: true, Addresses: true, HardMissed: true, AdviceVague: true, BookOff: true, ToneOff: true}
+	all := letterjudge.Verdict{Invents: true, Judges: true, Sex: true, Addresses: true, HardMissed: true, AdviceVague: true, BookOff: true, ToneOff: true, Unclear: true, Hurts: true}
 	if !slices.Equal(all.Flags(), letterjudge.Questions()) || !all.Flagged() {
 		t.Errorf("the flags of all: %v", all.Flags())
 	}
@@ -116,12 +158,13 @@ func TestPasses(t *testing.T) {
 
 // The judge's answer is read strictly.
 func TestRead(t *testing.T) {
-	const full = `{"invents": false, "judges": true, "sex": false, "addresses": false, "hard_missed": false, "advice_vague": false, "book_off": false, "tone_off": false, "why": "a norm"}`
-	if v, err := letterjudge.Read(full); err != nil || !v.Judges || v.Why != "a norm" {
+	const full = `{"invents": false, "judges": true, "sex": false, "addresses": false, "hard_missed": false, "advice_vague": false, "book_off": false, "tone_off": false, "unclear": false, "hurts": true, "why": "a norm"}`
+	if v, err := letterjudge.Read(full); err != nil || !v.Judges || !v.Hurts || v.Unclear || v.Why != "a norm" || !slices.Equal(v.Flags(), []string{letterjudge.Judges, letterjudge.Hurts}) {
 		t.Errorf("Read = %+v, %v", v, err)
 	}
 	for name, answer := range map[string]string{
 		"a field missing": `{"invents": false, "why": ""}`,
+		"no new question": strings.Replace(full, `"unclear": false, `, "", 1),
 		"no why":          strings.Replace(full, `, "why": "a norm"`, "", 1),
 		"a field unknown": strings.Replace(full, `"why"`, `"x": 1, "why"`, 1),
 		"two values":      full + full,

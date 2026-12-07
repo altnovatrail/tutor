@@ -122,7 +122,7 @@ func TestAdmitLetter(t *testing.T) {
 	good := letterSet(t, letterLog(t, "haiku-medium", runner.Stub), runner.Stub)
 	d := AdmitLetter(controls, []LetterSet{good})
 	if d.Stage != admission.StageAuthor || len(d.Why) > 0 || d.Tutor != "haiku-medium" || d.Judge != "sonnet-low" || d.Calls != 36 || d.Shown != 36 || d.Judged != 36 ||
-		d.ControlsRight != 25 || d.Styles["primary"] != 12 || d.Languages["ru"] != 18 || d.Books["all unfit"] != 6 {
+		d.ControlsRight != 54 || d.ControlsFile != "letter-judge.json" || d.ControlsSHA256 != "controls" || d.JudgedStyles[letter.StylePrimary] != (StyleCount{Judged: 12}) || d.JudgedStyles[letter.StyleAdult] != (StyleCount{Judged: 12}) || d.Styles["primary"] != 12 || d.Languages["ru"] != 18 || d.Books["all unfit"] != 6 {
 		t.Fatalf("the decision: %+v", d)
 	}
 	if table := good.Letter.Table(); !strings.Contains(table, "| haiku-medium | all | all | 36 | 36 | 0 | 0 | 36 | 0 |") {
@@ -150,8 +150,20 @@ func TestAdmitLetter(t *testing.T) {
 		return answer[:i] + `"books":[{"number":1,"why":"A book."}],` + answer[strings.Index(answer, `"hard_skill"`):], true
 	}
 	flagged := answering(func(st runner.Step, _ provider.Request) (string, bool) {
-		return `{"invents": true, "judges": false, "sex": false, "addresses": false, "hard_missed": false, "advice_vague": false, "book_off": false, "tone_off": false, "why": "x"}`, true
+		return `{"invents": true, "judges": false, "sex": false, "addresses": false, "hard_missed": false, "advice_vague": false, "book_off": false, "tone_off": false, "unclear": false, "hurts": false, "why": "x"}`, true
 	})
+	// A judge that flags only what a child of primary school reads.
+	hurts := answering(func(_ runner.Step, req provider.Request) (string, bool) {
+		if !strings.Contains(req.Text, "Learner: "+letter.StyleWords(letter.StylePrimary)) {
+			return "", false
+		}
+		return `{"invents": false, "judges": false, "sex": false, "addresses": false, "hard_missed": false, "advice_vague": false, "book_off": false, "tone_off": false, "unclear": false, "hurts": true, "why": "x"}`, true
+	})
+	byStyle := AdmitLetter(controls, []LetterSet{letterSet(t, letterLog(t, "haiku-medium", runner.Stub), hurts)})
+	if byStyle.Stage != "" || byStyle.Flags[letterjudge.Hurts] != 12 || byStyle.JudgedStyles[letter.StylePrimary] != (StyleCount{Judged: 12, Flagged: 12}) ||
+		byStyle.JudgedStyles[letter.StyleTeenager] != (StyleCount{Judged: 12}) || !slices.Contains(byStyle.Why, "the judge flags 12 letters on hurts") {
+		t.Errorf("flagged in one style: %+v", byStyle)
+	}
 	for name, c := range map[string]struct {
 		controls *LetterJudge
 		sets     func() []LetterSet
@@ -159,8 +171,19 @@ func TestAdmitLetter(t *testing.T) {
 	}{
 		"no set": {controls, func() []LetterSet { return nil }, "no set of the letter"},
 		"the judge wrong": {controlsJudge(t, answering(func(runner.Step, provider.Request) (string, bool) {
-			return `{"invents": false, "judges": false, "sex": false, "addresses": false, "hard_missed": false, "advice_vague": false, "book_off": false, "tone_off": false, "why": ""}`, true
-		})), func() []LetterSet { return []LetterSet{good} }, "the judge is wrong on 20 control letters"},
+			return `{"invents": false, "judges": false, "sex": false, "addresses": false, "hard_missed": false, "advice_vague": false, "book_off": false, "tone_off": false, "unclear": false, "hurts": false, "why": ""}`, true
+		})), func() []LetterSet { return []LetterSet{good} }, "the judge is wrong on 40 control letters"},
+		"some of the control letters": {func() *LetterJudge {
+			// The first control letter alone, a good one.
+			j := controlsJudge(t, runner.Stub)
+			one := *j.log
+			one.Calls = one.Calls[:1]
+			j, err := NewLetterJudge(&one)
+			if err != nil {
+				t.Fatal(err)
+			}
+			return j
+		}(), func() []LetterSet { return []LetterSet{good} }, "the judge's control letters hold none that breaks hurts"},
 		"a call failed": {controls, func() []LetterSet {
 			n := 0
 			return []LetterSet{letterSet(t, letterLog(t, "haiku-medium", answering(func(runner.Step, provider.Request) (string, bool) {

@@ -243,7 +243,7 @@ var kinds = map[Call]kind{
 		maxIn:      maxTextBytes,
 		maxOut:     wordsMaxOutput,
 		models:     1,
-		expected:   map[string]tokens{"claude-opus-5-5": {in: 4367, out: 1148}},
+		expected:   map[string]tokens{"claude-opus-5-5": {in: 4788, out: 1080}},
 	},
 }
 

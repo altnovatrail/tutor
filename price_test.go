@@ -57,7 +57,7 @@ func TestPrice(t *testing.T) {
 	}
 	// The portrait's letter is Opus's alone, on the list's own entry: one call of it, by the tokens of
 	// the run that admitted it.
-	if p, a, err := lib.Price(CallLetter, platform); err != nil || !a.Admitted || !p.Expected || !near(p.ExpectedUSD, (4367*4+1148*20)/1e6) {
+	if p, a, err := lib.Price(CallLetter, platform); err != nil || !a.Admitted || !p.Expected || !near(p.ExpectedUSD, (4788*4+1080*20)/1e6) {
 		t.Errorf("the price of the portrait's letter: %+v, %+v, %v", p, a, err)
 	}
 	// The hint without the work is the same model with no picture, and has no expected tokens: the

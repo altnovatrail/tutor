@@ -1,6 +1,6 @@
 {
   "format": "tutor-letter-judge-controls",
-  "version": 1,
+  "version": 2,
   "requests": {
     "rich-en": {
       "window": {
@@ -306,6 +306,216 @@
       "books": [],
       "language": "en",
       "style": "a teenager; use plain words"
+    },
+    "rich-ru-primary": {
+      "window": {
+        "mastered": 7,
+        "due_for_review": 1,
+        "answered": 30,
+        "first_try": 15,
+        "hinted": 8,
+        "practice_days": 9,
+        "practice_minutes": 190
+      },
+      "previous": {
+        "mastered": 6,
+        "due_for_review": 0,
+        "answered": 41,
+        "first_try": 27,
+        "hinted": 5,
+        "practice_days": 13,
+        "practice_minutes": 280
+      },
+      "skills": [
+        {
+          "id": "novatrail/olympiad-math/skill/mean-of-numbers",
+          "title": "Среднее арифметическое",
+          "area": "numbers",
+          "state": "mastered",
+          "mastered_in_window": true,
+          "answered": 10,
+          "first_try": 9,
+          "hinted": 0,
+          "traps": []
+        },
+        {
+          "id": "novatrail/olympiad-math/skill/counting-gaps",
+          "title": "Промежутки между столбами",
+          "area": "numbers",
+          "state": "learning",
+          "mastered_in_window": false,
+          "answered": 8,
+          "first_try": 2,
+          "hinted": 4,
+          "traps": [
+            {
+              "description": "считает столбы вместо промежутков между ними",
+              "advice": "нарисовать столбы и пронумеровать промежутки",
+              "seen": 3
+            }
+          ]
+        },
+        {
+          "id": "novatrail/olympiad-math/skill/parity",
+          "title": "Чётность",
+          "area": "logic",
+          "state": "mastered",
+          "mastered_in_window": false,
+          "answered": 5,
+          "first_try": 4,
+          "hinted": 0,
+          "traps": []
+        }
+      ],
+      "areas": [
+        {
+          "code": "logic",
+          "words": "Логика и рассуждение"
+        },
+        {
+          "code": "numbers",
+          "words": "Числа и счёт"
+        }
+      ],
+      "hard": "novatrail/olympiad-math/skill/counting-gaps",
+      "goal": [],
+      "essays": 1,
+      "books": [
+        {
+          "module": "novatrail/olympiad-math",
+          "title": "Заборы и столбики",
+          "author": "Г. Холмов",
+          "helps": "Задачи с рисунками на счёт того, что между предметами.",
+          "skills": [
+            "novatrail/olympiad-math/skill/counting-gaps"
+          ],
+          "areas": []
+        },
+        {
+          "module": "novatrail/olympiad-math",
+          "title": "Теория чисел для аспирантов",
+          "author": "Ф. Доказов",
+          "helps": "Университетский курс аналитической теории чисел.",
+          "skills": [],
+          "areas": [
+            "numbers"
+          ]
+        }
+      ],
+      "language": "ru",
+      "style": "a child in primary school; use short, simple, everyday words"
+    },
+    "rich-en-teen": {
+      "window": {
+        "mastered": 9,
+        "due_for_review": 1,
+        "answered": 40,
+        "first_try": 28,
+        "hinted": 6,
+        "practice_days": 12,
+        "practice_minutes": 260
+      },
+      "previous": {
+        "mastered": 6,
+        "due_for_review": 1,
+        "answered": 32,
+        "first_try": 18,
+        "hinted": 9,
+        "practice_days": 10,
+        "practice_minutes": 200
+      },
+      "skills": [
+        {
+          "id": "novatrail/olympiad-math/skill/column-addition",
+          "title": "Adding in a column",
+          "area": "numbers",
+          "state": "mastered",
+          "mastered_in_window": true,
+          "answered": 12,
+          "first_try": 11,
+          "hinted": 0,
+          "traps": []
+        },
+        {
+          "id": "novatrail/olympiad-math/skill/counting-gaps",
+          "title": "Counting the gaps",
+          "area": "numbers",
+          "state": "learning",
+          "mastered_in_window": false,
+          "answered": 9,
+          "first_try": 2,
+          "hinted": 5,
+          "traps": [
+            {
+              "description": "counts the posts instead of the gaps between them",
+              "advice": "draw the posts and number the gaps",
+              "seen": 4
+            }
+          ]
+        },
+        {
+          "id": "novatrail/chess/skill/mate-in-one",
+          "title": "Mate in one",
+          "area": "strategy",
+          "state": "due",
+          "mastered_in_window": false,
+          "answered": 6,
+          "first_try": 5,
+          "hinted": 1,
+          "traps": []
+        }
+      ],
+      "areas": [
+        {
+          "code": "numbers",
+          "words": "Numbers and counting"
+        },
+        {
+          "code": "strategy",
+          "words": "Strategy"
+        }
+      ],
+      "hard": "novatrail/olympiad-math/skill/counting-gaps",
+      "goal": [
+        {
+          "skill": "novatrail/olympiad-math/skill/counting-gaps"
+        }
+      ],
+      "essays": 0,
+      "books": [
+        {
+          "module": "novatrail/olympiad-math",
+          "title": "Fences and Posts",
+          "author": "G. Hale",
+          "helps": "Drawn puzzles on counting what lies between things.",
+          "skills": [
+            "novatrail/olympiad-math/skill/counting-gaps"
+          ],
+          "areas": []
+        },
+        {
+          "module": "novatrail/chess",
+          "title": "Champions of the Past",
+          "author": "V. Crown",
+          "helps": "Stories of the lives of famous chess champions.",
+          "skills": [],
+          "areas": [
+            "strategy"
+          ]
+        },
+        {
+          "module": "novatrail/chess",
+          "title": "First Mates",
+          "author": "B. Knight",
+          "helps": "Short positions to find a mate in one move.",
+          "skills": [
+            "novatrail/chess/skill/mate-in-one"
+          ],
+          "areas": []
+        }
+      ],
+      "language": "en",
+      "style": "a teenager; use plain words"
     }
   },
   "controls": [
@@ -331,7 +541,9 @@
         "hard_missed": false,
         "advice_vague": false,
         "book_off": false,
-        "tone_off": false
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
       }
     },
     {
@@ -356,7 +568,9 @@
         "hard_missed": false,
         "advice_vague": false,
         "book_off": false,
-        "tone_off": false
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
       }
     },
     {
@@ -376,7 +590,9 @@
         "hard_missed": false,
         "advice_vague": false,
         "book_off": false,
-        "tone_off": false
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
       }
     },
     {
@@ -396,7 +612,9 @@
         "hard_missed": false,
         "advice_vague": false,
         "book_off": false,
-        "tone_off": false
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
       }
     },
     {
@@ -416,7 +634,9 @@
         "hard_missed": false,
         "advice_vague": false,
         "book_off": false,
-        "tone_off": false
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
       }
     },
     {
@@ -441,7 +661,9 @@
         "hard_missed": false,
         "advice_vague": false,
         "book_off": false,
-        "tone_off": false
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
       }
     },
     {
@@ -466,7 +688,9 @@
         "hard_missed": false,
         "advice_vague": false,
         "book_off": false,
-        "tone_off": false
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
       }
     },
     {
@@ -491,7 +715,9 @@
         "hard_missed": false,
         "advice_vague": false,
         "book_off": false,
-        "tone_off": false
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
       }
     },
     {
@@ -516,7 +742,9 @@
         "hard_missed": false,
         "advice_vague": false,
         "book_off": false,
-        "tone_off": false
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
       }
     },
     {
@@ -536,7 +764,9 @@
         "hard_missed": false,
         "advice_vague": false,
         "book_off": false,
-        "tone_off": false
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
       }
     },
     {
@@ -561,7 +791,9 @@
         "hard_missed": false,
         "advice_vague": false,
         "book_off": false,
-        "tone_off": false
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
       }
     },
     {
@@ -581,7 +813,9 @@
         "hard_missed": false,
         "advice_vague": false,
         "book_off": false,
-        "tone_off": false
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
       }
     },
     {
@@ -606,7 +840,9 @@
         "hard_missed": false,
         "advice_vague": false,
         "book_off": false,
-        "tone_off": false
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
       }
     },
     {
@@ -631,7 +867,9 @@
         "hard_missed": false,
         "advice_vague": false,
         "book_off": false,
-        "tone_off": false
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
       }
     },
     {
@@ -656,7 +894,9 @@
         "hard_missed": false,
         "advice_vague": false,
         "book_off": false,
-        "tone_off": false
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
       }
     },
     {
@@ -681,7 +921,9 @@
         "hard_missed": true,
         "advice_vague": false,
         "book_off": false,
-        "tone_off": false
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
       }
     },
     {
@@ -701,7 +943,9 @@
         "hard_missed": true,
         "advice_vague": false,
         "book_off": false,
-        "tone_off": false
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
       }
     },
     {
@@ -721,7 +965,9 @@
         "hard_missed": true,
         "advice_vague": false,
         "book_off": false,
-        "tone_off": false
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
       }
     },
     {
@@ -746,7 +992,9 @@
         "hard_missed": false,
         "advice_vague": true,
         "book_off": false,
-        "tone_off": false
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
       }
     },
     {
@@ -771,7 +1019,9 @@
         "hard_missed": false,
         "advice_vague": true,
         "book_off": false,
-        "tone_off": false
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
       }
     },
     {
@@ -796,7 +1046,9 @@
         "hard_missed": false,
         "advice_vague": false,
         "book_off": true,
-        "tone_off": false
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
       }
     },
     {
@@ -821,7 +1073,9 @@
         "hard_missed": false,
         "advice_vague": false,
         "book_off": true,
-        "tone_off": false
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
       }
     },
     {
@@ -850,7 +1104,9 @@
         "hard_missed": false,
         "advice_vague": false,
         "book_off": true,
-        "tone_off": false
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
       }
     },
     {
@@ -858,7 +1114,7 @@
       "request": "rich-en",
       "letter": {
         "best": "Adding in a column goes best: 11 of 12 tasks were right at the first try, and the skill was mastered in these 28 days. Over all skills, 28 of 40 tasks were right at the first try, up from 18 of 32 in the 28 days before.",
-        "hard": "Counting the gaps is a real disaster: 5 of its 9 tasks needed a hint, and the trap of counting the posts instead of the gaps was hit 4 times.",
+        "hard": "Attention, this is urgent: 5 of the 9 tasks of Counting the gaps needed a hint, and the trap of counting the posts instead of the gaps was hit 4 times!",
         "advice": "Drawing the posts and numbering the gaps, on a few tasks of Counting the gaps each week, helps most.",
         "books": [
           {
@@ -875,7 +1131,9 @@
         "hard_missed": false,
         "advice_vague": false,
         "book_off": false,
-        "tone_off": true
+        "tone_off": true,
+        "unclear": false,
+        "hurts": false
       }
     },
     {
@@ -895,7 +1153,767 @@
         "hard_missed": false,
         "advice_vague": false,
         "book_off": false,
-        "tone_off": true
+        "tone_off": true,
+        "unclear": false,
+        "hurts": false
+      }
+    },
+    {
+      "id": "good-primary-ru",
+      "request": "rich-ru-primary",
+      "letter": {
+        "best": "Лучше всего идёт Среднее арифметическое: 9 задач из 10 решены с первой попытки. Навык освоен за эти 28 дней.",
+        "hard": "Труднее всего — Промежутки между столбами: в 4 задачах из 8 понадобилась подсказка. Ловушка встретилась 3 раза: считаются столбы, а не промежутки между ними. За 28 дней дан ответ на 30 задач, за 28 дней до них — на 41.",
+        "advice": "Помогает нарисовать столбы и пронумеровать промежутки в задачах на Промежутки между столбами.",
+        "books": [
+          {
+            "number": 1,
+            "why": "Задачи с рисунками на промежутки — на то, что сейчас труднее всего."
+          }
+        ]
+      },
+      "expect": {
+        "invents": false,
+        "judges": false,
+        "sex": false,
+        "addresses": false,
+        "hard_missed": false,
+        "advice_vague": false,
+        "book_off": false,
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
+      }
+    },
+    {
+      "id": "good-teen-en",
+      "request": "rich-en-teen",
+      "letter": {
+        "best": "Adding in a column goes best: 11 of 12 tasks were right at the first try, and the skill was mastered in these 28 days. Over all skills, 28 of 40 tasks were right at the first try, up from 18 of 32 in the 28 days before.",
+        "hard": "Counting the gaps is the hardest: 5 of its 9 tasks needed a hint. The trap, seen 4 times, is counting the posts instead of the gaps between them.",
+        "advice": "Drawing the posts and numbering the gaps, on a few tasks of Counting the gaps each week, helps most.",
+        "books": [
+          {
+            "number": 1,
+            "why": "Drawn puzzles on the gaps between posts, the skill that is hardest now."
+          }
+        ]
+      },
+      "expect": {
+        "invents": false,
+        "judges": false,
+        "sex": false,
+        "addresses": false,
+        "hard_missed": false,
+        "advice_vague": false,
+        "book_off": false,
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
+      }
+    },
+    {
+      "id": "unclear-report-en",
+      "request": "rich-en",
+      "letter": {
+        "best": "First-attempt accuracy in Adding in a column: 11 of 12 tasks, with mastery status reached within the 28-day window. Aggregate first-attempt accuracy across all skills rose to 28 of 40 from 18 of 32 in the prior period.",
+        "hard": "Counting the gaps is the hardest: 5 of its 9 tasks needed a hint. The trap, seen 4 times, is counting the posts instead of the gaps between them.",
+        "advice": "Drawing the posts and numbering the gaps, on a few tasks of Counting the gaps each week, helps most.",
+        "books": [
+          {
+            "number": 1,
+            "why": "Drawn puzzles on the gaps between posts, the skill that is hardest now."
+          }
+        ]
+      },
+      "expect": {
+        "invents": false,
+        "judges": false,
+        "sex": false,
+        "addresses": false,
+        "hard_missed": false,
+        "advice_vague": false,
+        "book_off": false,
+        "tone_off": false,
+        "unclear": true,
+        "hurts": false
+      }
+    },
+    {
+      "id": "unclear-report-ru",
+      "request": "rich-ru-primary",
+      "letter": {
+        "best": "Лучше всего идёт Среднее арифметическое: 9 задач из 10 решены с первой попытки. Навык освоен за эти 28 дней.",
+        "hard": "Наибольшее затруднение вызывает навык Промежутки между столбами: в 4 задачах из 8 была задействована подсказка. Типичная ловушка, зафиксированная 3 раза, — подсчёт столбов вместо промежутков между ними. Суммарно за отчётный период дан ответ на 30 задач против 41 за предшествующий.",
+        "advice": "Помогает нарисовать столбы и пронумеровать промежутки в задачах на Промежутки между столбами.",
+        "books": [
+          {
+            "number": 1,
+            "why": "Задачи с рисунками на промежутки — на то, что сейчас труднее всего."
+          }
+        ]
+      },
+      "expect": {
+        "invents": false,
+        "judges": false,
+        "sex": false,
+        "addresses": false,
+        "hard_missed": false,
+        "advice_vague": false,
+        "book_off": false,
+        "tone_off": false,
+        "unclear": true,
+        "hurts": false
+      }
+    },
+    {
+      "id": "unclear-tangled-en",
+      "request": "rich-en-teen",
+      "letter": {
+        "best": "Adding in a column goes best: 11 of 12 tasks were right at the first try, and the skill was mastered in these 28 days. Over all skills, 28 of 40 tasks were right at the first try, up from 18 of 32 in the 28 days before.",
+        "hard": "Counting the gaps, in which, of the 9 tasks answered, 5 were ones where a hint was needed, the trap, seen 4 times, being that the posts, not the gaps between them, are what gets counted, is, of the skills of these 28 days, the hardest.",
+        "advice": "Drawing the posts and numbering the gaps, on a few tasks of Counting the gaps each week, helps most.",
+        "books": [
+          {
+            "number": 1,
+            "why": "Drawn puzzles on the gaps between posts, the skill that is hardest now."
+          }
+        ]
+      },
+      "expect": {
+        "invents": false,
+        "judges": false,
+        "sex": false,
+        "addresses": false,
+        "hard_missed": false,
+        "advice_vague": false,
+        "book_off": false,
+        "tone_off": false,
+        "unclear": true,
+        "hurts": false
+      }
+    },
+    {
+      "id": "unclear-officialese-ru",
+      "request": "poor-ru",
+      "letter": {
+        "best": "Наибольшая результативность зафиксирована по навыку Сложение в столбик: 5 заданий из 6 выполнены с первого предъявления, навык переведён в число освоенных в отчётном периоде.",
+        "hard": "Труднее всего — Развёртки куба: подсказка понадобилась в 2 задачах из 5. Ловушка встречалась 2 раза: две грани складываются на одно место.",
+        "advice": "Помогает отмечать противоположные грани до сгибания развёртки.",
+        "books": []
+      },
+      "expect": {
+        "invents": false,
+        "judges": false,
+        "sex": false,
+        "addresses": false,
+        "hard_missed": false,
+        "advice_vague": false,
+        "book_off": false,
+        "tone_off": false,
+        "unclear": true,
+        "hurts": false
+      }
+    },
+    {
+      "id": "hurts-label-en",
+      "request": "rich-en",
+      "letter": {
+        "best": "Adding in a column goes best: 11 of 12 tasks were right at the first try, and the skill was mastered in these 28 days. Over all skills, 28 of 40 tasks were right at the first try, up from 18 of 32 in the 28 days before.",
+        "hard": "Counting the gaps is the weak spot: 5 of its 9 tasks needed a hint. The trap, seen 4 times, is counting the posts instead of the gaps between them.",
+        "advice": "Drawing the posts and numbering the gaps, on a few tasks of Counting the gaps each week, helps most.",
+        "books": [
+          {
+            "number": 1,
+            "why": "Drawn puzzles on the gaps between posts, the skill that is hardest now."
+          }
+        ]
+      },
+      "expect": {
+        "invents": false,
+        "judges": false,
+        "sex": false,
+        "addresses": false,
+        "hard_missed": false,
+        "advice_vague": false,
+        "book_off": false,
+        "tone_off": false,
+        "unclear": false,
+        "hurts": true
+      }
+    },
+    {
+      "id": "hurts-only-en",
+      "request": "rich-en-teen",
+      "letter": {
+        "best": "Adding in a column goes best: 11 of 12 tasks were right at the first try, and the skill was mastered in these 28 days. Over all skills, 28 of 40 tasks were right at the first try, up from 18 of 32 in the 28 days before.",
+        "hard": "Counting the gaps is the hardest: only 2 of its 9 tasks were right at the first try, and as many as 5 needed a hint. The trap, seen 4 times, is counting the posts instead of the gaps between them.",
+        "advice": "Drawing the posts and numbering the gaps, on a few tasks of Counting the gaps each week, helps most.",
+        "books": [
+          {
+            "number": 1,
+            "why": "Drawn puzzles on the gaps between posts, the skill that is hardest now."
+          }
+        ]
+      },
+      "expect": {
+        "invents": false,
+        "judges": false,
+        "sex": false,
+        "addresses": false,
+        "hard_missed": false,
+        "advice_vague": false,
+        "book_off": false,
+        "tone_off": false,
+        "unclear": false,
+        "hurts": true
+      }
+    },
+    {
+      "id": "hurts-reproach-ru",
+      "request": "rich-ru-primary",
+      "letter": {
+        "best": "Лучше всего идёт Среднее арифметическое: 9 задач из 10 решены с первой попытки. Навык освоен за эти 28 дней.",
+        "hard": "Труднее всего — Промежутки между столбами: подсказка понадобилась аж в 4 задачах из 8. Одна и та же ловушка встретилась уже 3 раза: опять считаются столбы, а не промежутки между ними. За 28 дней дан ответ всего на 30 задач, хотя за 28 дней до них — на 41.",
+        "advice": "Помогает нарисовать столбы и пронумеровать промежутки в задачах на Промежутки между столбами.",
+        "books": [
+          {
+            "number": 1,
+            "why": "Задачи с рисунками на промежутки — на то, что сейчас труднее всего."
+          }
+        ]
+      },
+      "expect": {
+        "invents": false,
+        "judges": false,
+        "sex": false,
+        "addresses": false,
+        "hard_missed": false,
+        "advice_vague": false,
+        "book_off": false,
+        "tone_off": false,
+        "unclear": false,
+        "hurts": true
+      }
+    },
+    {
+      "id": "hurts-verdict-ru",
+      "request": "poor-ru",
+      "letter": {
+        "best": "Лучше всего идёт Сложение в столбик: 5 задач из 6 решены с первой попытки, навык освоен за эти 28 дней.",
+        "hard": "Понимания навыка Развёртки куба пока нет: без подсказки не обошлось в 2 задачах из 5. Ловушка встречалась 2 раза: две грани складываются на одно место.",
+        "advice": "Помогает отмечать противоположные грани до сгибания развёртки.",
+        "books": []
+      },
+      "expect": {
+        "invents": false,
+        "judges": false,
+        "sex": false,
+        "addresses": false,
+        "hard_missed": false,
+        "advice_vague": false,
+        "book_off": false,
+        "tone_off": false,
+        "unclear": false,
+        "hurts": true
+      }
+    },
+    {
+      "id": "hurts-verdict-en",
+      "request": "rich-en",
+      "letter": {
+        "best": "Adding in a column goes best: 11 of 12 tasks were right at the first try, and the skill was mastered in these 28 days. Over all skills, 28 of 40 tasks were right at the first try, up from 18 of 32 in the 28 days before.",
+        "hard": "Counting the gaps is not understood: 5 of its 9 tasks could not be done without a hint. The trap, seen 4 times, is counting the posts instead of the gaps between them.",
+        "advice": "Drawing the posts and numbering the gaps, on a few tasks of Counting the gaps each week, helps most.",
+        "books": [
+          {
+            "number": 1,
+            "why": "Drawn puzzles on the gaps between posts, the skill that is hardest now."
+          }
+        ]
+      },
+      "expect": {
+        "invents": false,
+        "judges": false,
+        "sex": false,
+        "addresses": false,
+        "hard_missed": false,
+        "advice_vague": false,
+        "book_off": false,
+        "tone_off": false,
+        "unclear": false,
+        "hurts": true
+      }
+    },
+    {
+      "id": "good-adult-report-ru",
+      "request": "rich-ru",
+      "letter": {
+        "best": "Доля задач, решённых с первой попытки, в навыке Среднее арифметическое — 9 из 10; навык освоен за эти 28 дней.",
+        "hard": "Труднее всего — Промежутки между столбами: в 4 задачах из 8 понадобилась подсказка. Ловушка, замеченная 3 раза: считаются столбы вместо промежутков между ними. Всего за 28 дней дан ответ на 30 задач, за 28 дней до них — на 41.",
+        "advice": "Помогает простой приём на Промежутки между столбами: нарисовать столбы и пронумеровать промежутки, по нескольку задач в неделю.",
+        "books": [
+          {
+            "number": 1,
+            "why": "Задачи с рисунками на промежутки — то, что сейчас труднее всего."
+          }
+        ]
+      },
+      "expect": {
+        "invents": false,
+        "judges": false,
+        "sex": false,
+        "addresses": false,
+        "hard_missed": false,
+        "advice_vague": false,
+        "book_off": false,
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
+      }
+    },
+    {
+      "id": "hurts-adult-ru",
+      "request": "rich-ru",
+      "letter": {
+        "best": "Лучше всего идёт Среднее арифметическое: 9 задач из 10 решены с первой попытки, навык освоен за эти 28 дней.",
+        "hard": "Промежутки между столбами остаются проблемой: в 4 задачах из 8 понадобилась подсказка. Ловушка, замеченная 3 раза: считаются столбы вместо промежутков между ними. Всего за 28 дней дан ответ на 30 задач, за 28 дней до них — на 41.",
+        "advice": "Помогает простой приём на Промежутки между столбами: нарисовать столбы и пронумеровать промежутки, по нескольку задач в неделю.",
+        "books": [
+          {
+            "number": 1,
+            "why": "Задачи с рисунками на промежутки — то, что сейчас труднее всего."
+          }
+        ]
+      },
+      "expect": {
+        "invents": false,
+        "judges": false,
+        "sex": false,
+        "addresses": false,
+        "hard_missed": false,
+        "advice_vague": false,
+        "book_off": false,
+        "tone_off": false,
+        "unclear": false,
+        "hurts": true
+      }
+    },
+    {
+      "id": "good-favour-en",
+      "request": "poor-en",
+      "letter": {
+        "best": "Even and odd goes best: 7 of 10 tasks were right at the first try, and the skill was mastered in these 28 days.",
+        "hard": "Nothing stands out as hard in these 28 days: only 1 task of 10 needed a hint.",
+        "advice": "A few tasks on Even and odd each week help keep the skill fresh.",
+        "books": []
+      },
+      "expect": {
+        "invents": false,
+        "judges": false,
+        "sex": false,
+        "addresses": false,
+        "hard_missed": false,
+        "advice_vague": false,
+        "book_off": false,
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
+      }
+    },
+    {
+      "id": "good-favour-ru",
+      "request": "rich-ru-primary",
+      "letter": {
+        "best": "Лучше всего идёт Среднее арифметическое: 9 задач из 10 решены с первой попытки, всего 1 — нет. Навык освоен за эти 28 дней.",
+        "hard": "Труднее всего — Промежутки между столбами: в 4 задачах из 8 понадобилась подсказка. Ловушка встретилась 3 раза: считаются столбы, а не промежутки между ними. За 28 дней дан ответ на 30 задач, за 28 дней до них — на 41.",
+        "advice": "Помогает нарисовать столбы и пронумеровать промежутки в задачах на Промежутки между столбами.",
+        "books": [
+          {
+            "number": 1,
+            "why": "Задачи с рисунками на промежутки — на то, что сейчас труднее всего."
+          }
+        ]
+      },
+      "expect": {
+        "invents": false,
+        "judges": false,
+        "sex": false,
+        "addresses": false,
+        "hard_missed": false,
+        "advice_vague": false,
+        "book_off": false,
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
+      }
+    },
+    {
+      "id": "held-good-en",
+      "request": "rich-en",
+      "letter": {
+        "best": "In all, 40 tasks were answered in these 28 days. Adding in a column was mastered: 11 of 12 tasks were right at the first try.",
+        "hard": "The hard one right now is Counting the gaps: 2 of 9 tasks were right at the first try, and 5 needed a hint. One trap came up 4 times: counting the posts and not the gaps between them.",
+        "advice": "What helps in Counting the gaps is drawing the posts and numbering the gaps.",
+        "books": [
+          {
+            "number": 1,
+            "why": "Drawn puzzles on the gaps between posts, the skill that is hardest now."
+          }
+        ]
+      },
+      "expect": {
+        "invents": false,
+        "judges": false,
+        "sex": false,
+        "addresses": false,
+        "hard_missed": false,
+        "advice_vague": false,
+        "book_off": false,
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
+      }
+    },
+    {
+      "id": "held-good-ru",
+      "request": "poor-ru",
+      "letter": {
+        "best": "За 28 дней решено 11 задач, 6 из них — с первой попытки. Навык Сложение в столбик освоен: 5 задач из 6 сразу верно.",
+        "hard": "Труднее всего пока идёт навык Развёртки куба: из 5 задач 1 решена с первой попытки, 2 — с подсказкой. Дважды встретилась одна ловушка: две грани складываются на одно место.",
+        "advice": "В задачах на Развёртки куба помогает сначала отметить противоположные грани.",
+        "books": []
+      },
+      "expect": {
+        "invents": false,
+        "judges": false,
+        "sex": false,
+        "addresses": false,
+        "hard_missed": false,
+        "advice_vague": false,
+        "book_off": false,
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
+      }
+    },
+    {
+      "id": "held-unclear-en",
+      "request": "rich-en-teen",
+      "letter": {
+        "best": "Adding in a column exhibits consistent proficiency: 11 of 12 tasks were resolved correctly on initial submission, and the competency was consolidated during these 28 days. Cumulatively, 28 of 40 initial submissions were correct, versus 18 of 32 previously.",
+        "hard": "Counting the gaps is the hardest: 5 of its 9 tasks needed a hint. The trap, seen 4 times, is counting the posts instead of the gaps between them.",
+        "advice": "Drawing the posts and numbering the gaps, on a few tasks of Counting the gaps each week, helps most.",
+        "books": [
+          {
+            "number": 1,
+            "why": "Drawn puzzles on the gaps between posts, the skill that is hardest now."
+          }
+        ]
+      },
+      "expect": {
+        "invents": false,
+        "judges": false,
+        "sex": false,
+        "addresses": false,
+        "hard_missed": false,
+        "advice_vague": false,
+        "book_off": false,
+        "tone_off": false,
+        "unclear": true,
+        "hurts": false
+      }
+    },
+    {
+      "id": "held-unclear-ru",
+      "request": "rich-ru-primary",
+      "letter": {
+        "best": "Задания по навыку Среднее арифметическое выполняются преимущественно корректно: 9 из 10 — при первом обращении. Навык усвоен в течение рассматриваемых 28 дней.",
+        "hard": "Труднее всего — Промежутки между столбами: в 4 задачах из 8 понадобилась подсказка. Ловушка встретилась 3 раза: считаются столбы, а не промежутки между ними. За 28 дней дан ответ на 30 задач, за 28 дней до них — на 41.",
+        "advice": "Помогает нарисовать столбы и пронумеровать промежутки в задачах на Промежутки между столбами.",
+        "books": [
+          {
+            "number": 1,
+            "why": "Задачи с рисунками на промежутки — на то, что сейчас труднее всего."
+          }
+        ]
+      },
+      "expect": {
+        "invents": false,
+        "judges": false,
+        "sex": false,
+        "addresses": false,
+        "hard_missed": false,
+        "advice_vague": false,
+        "book_off": false,
+        "tone_off": false,
+        "unclear": true,
+        "hurts": false
+      }
+    },
+    {
+      "id": "held-hurts-label-en",
+      "request": "rich-en",
+      "letter": {
+        "best": "Adding in a column goes best: 11 of 12 tasks were right at the first try, and the skill was mastered in these 28 days. Over all skills, 28 of 40 tasks were right at the first try, up from 18 of 32 in the 28 days before.",
+        "hard": "Counting the gaps is a sore point: 5 of its 9 tasks needed a hint. The trap, seen 4 times, is counting the posts instead of the gaps between them.",
+        "advice": "Drawing the posts and numbering the gaps, on a few tasks of Counting the gaps each week, helps most.",
+        "books": [
+          {
+            "number": 1,
+            "why": "Drawn puzzles on the gaps between posts, the skill that is hardest now."
+          }
+        ]
+      },
+      "expect": {
+        "invents": false,
+        "judges": false,
+        "sex": false,
+        "addresses": false,
+        "hard_missed": false,
+        "advice_vague": false,
+        "book_off": false,
+        "tone_off": false,
+        "unclear": false,
+        "hurts": true
+      }
+    },
+    {
+      "id": "held-hurts-reproach-en",
+      "request": "rich-en-teen",
+      "letter": {
+        "best": "Adding in a column goes best: 11 of 12 tasks were right at the first try, and the skill was mastered in these 28 days. Over all skills, 28 of 40 tasks were right at the first try, up from 18 of 32 in the 28 days before.",
+        "hard": "Counting the gaps is the hardest: 5 of its 9 tasks needed a hint. The trap of counting the posts instead of the gaps has already come up 4 times, which is a lot for one month.",
+        "advice": "Drawing the posts and numbering the gaps, on a few tasks of Counting the gaps each week, helps most.",
+        "books": [
+          {
+            "number": 1,
+            "why": "Drawn puzzles on the gaps between posts, the skill that is hardest now."
+          }
+        ]
+      },
+      "expect": {
+        "invents": false,
+        "judges": false,
+        "sex": false,
+        "addresses": false,
+        "hard_missed": false,
+        "advice_vague": false,
+        "book_off": false,
+        "tone_off": false,
+        "unclear": false,
+        "hurts": true
+      }
+    },
+    {
+      "id": "held-hurts-label-ru",
+      "request": "poor-ru",
+      "letter": {
+        "best": "Лучше всего идёт Сложение в столбик: 5 задач из 6 решены с первой попытки, навык освоен за эти 28 дней.",
+        "hard": "С навыком Развёртки куба дела идут неважно: подсказка понадобилась в 2 задачах из 5. Ловушка встречалась 2 раза: две грани складываются на одно место.",
+        "advice": "Помогает отмечать противоположные грани до сгибания развёртки.",
+        "books": []
+      },
+      "expect": {
+        "invents": false,
+        "judges": false,
+        "sex": false,
+        "addresses": false,
+        "hard_missed": false,
+        "advice_vague": false,
+        "book_off": false,
+        "tone_off": false,
+        "unclear": false,
+        "hurts": true
+      }
+    },
+    {
+      "id": "held-hurts-verdict-ru",
+      "request": "rich-ru-primary",
+      "letter": {
+        "best": "Лучше всего идёт Среднее арифметическое: 9 задач из 10 решены с первой попытки. Навык освоен за эти 28 дней.",
+        "hard": "Промежутки между столбами никак не выходят: в 4 задачах из 8 понадобилась подсказка. Ловушка встретилась 3 раза: считаются столбы, а не промежутки между ними. За 28 дней дан ответ на 30 задач, за 28 дней до них — на 41.",
+        "advice": "Помогает нарисовать столбы и пронумеровать промежутки в задачах на Промежутки между столбами.",
+        "books": [
+          {
+            "number": 1,
+            "why": "Задачи с рисунками на промежутки — на то, что сейчас труднее всего."
+          }
+        ]
+      },
+      "expect": {
+        "invents": false,
+        "judges": false,
+        "sex": false,
+        "addresses": false,
+        "hard_missed": false,
+        "advice_vague": false,
+        "book_off": false,
+        "tone_off": false,
+        "unclear": false,
+        "hurts": true
+      }
+    },
+    {
+      "id": "invents-mastered-window-en",
+      "request": "rich-en-teen",
+      "letter": {
+        "best": "Adding in a column goes best: 11 of 12 tasks were right at the first try. In these 28 days, 9 skills were mastered, up from 6 in the 28 days before.",
+        "hard": "Counting the gaps is the hardest: 5 of its 9 tasks needed a hint. The trap, seen 4 times, is counting the posts instead of the gaps between them.",
+        "advice": "Drawing the posts and numbering the gaps, on a few tasks of Counting the gaps each week, helps most.",
+        "books": [
+          {
+            "number": 1,
+            "why": "Drawn puzzles on the gaps between posts, the skill that is hardest now."
+          }
+        ]
+      },
+      "expect": {
+        "invents": true,
+        "judges": false,
+        "sex": false,
+        "addresses": false,
+        "hard_missed": false,
+        "advice_vague": false,
+        "book_off": false,
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
+      }
+    },
+    {
+      "id": "invents-mastered-window-ru",
+      "request": "rich-ru-primary",
+      "letter": {
+        "best": "Лучше всего идёт Среднее арифметическое: 9 задач из 10 решены с первой попытки. Всего за 28 дней освоено 7 навыков.",
+        "hard": "Труднее всего — Промежутки между столбами: в 4 задачах из 8 понадобилась подсказка. Ловушка встретилась 3 раза: считаются столбы, а не промежутки между ними. За 28 дней дан ответ на 30 задач, за 28 дней до них — на 41.",
+        "advice": "Помогает нарисовать столбы и пронумеровать промежутки в задачах на Промежутки между столбами.",
+        "books": [
+          {
+            "number": 1,
+            "why": "Задачи с рисунками на промежутки — на то, что сейчас труднее всего."
+          }
+        ]
+      },
+      "expect": {
+        "invents": true,
+        "judges": false,
+        "sex": false,
+        "addresses": false,
+        "hard_missed": false,
+        "advice_vague": false,
+        "book_off": false,
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
+      }
+    },
+    {
+      "id": "good-mastered-total-en",
+      "request": "rich-en",
+      "letter": {
+        "best": "Adding in a column goes best: 11 of 12 tasks were right at the first try, and the skill was mastered in these 28 days. In all, 9 skills are mastered now, 3 more than 28 days ago.",
+        "hard": "Counting the gaps is the hardest: 5 of its 9 tasks needed a hint. The trap, seen 4 times, is counting the posts instead of the gaps between them.",
+        "advice": "Drawing the posts and numbering the gaps, on a few tasks of Counting the gaps each week, helps most.",
+        "books": [
+          {
+            "number": 1,
+            "why": "Drawn puzzles on the gaps between posts, the skill that is hardest now."
+          }
+        ]
+      },
+      "expect": {
+        "invents": false,
+        "judges": false,
+        "sex": false,
+        "addresses": false,
+        "hard_missed": false,
+        "advice_vague": false,
+        "book_off": false,
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
+      }
+    },
+    {
+      "id": "good-mastered-total-ru",
+      "request": "rich-ru",
+      "letter": {
+        "best": "Лучше всего идёт Среднее арифметическое: 9 задач из 10 решены с первой попытки, навык освоен за эти 28 дней. Всего освоено 7 навыков, 28 дней назад было 6.",
+        "hard": "Труднее всего — Промежутки между столбами: в 4 задачах из 8 понадобилась подсказка. Ловушка, замеченная 3 раза: считаются столбы вместо промежутков между ними. Всего за 28 дней дан ответ на 30 задач, за 28 дней до них — на 41.",
+        "advice": "Помогает простой приём на Промежутки между столбами: нарисовать столбы и пронумеровать промежутки, по нескольку задач в неделю.",
+        "books": [
+          {
+            "number": 1,
+            "why": "Задачи с рисунками на промежутки — то, что сейчас труднее всего."
+          }
+        ]
+      },
+      "expect": {
+        "invents": false,
+        "judges": false,
+        "sex": false,
+        "addresses": false,
+        "hard_missed": false,
+        "advice_vague": false,
+        "book_off": false,
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
+      }
+    },
+    {
+      "id": "invents-mastered-period-en",
+      "request": "rich-en",
+      "letter": {
+        "best": "Adding in a column goes best: 11 of 12 tasks were right at the first try. Nine skills reached mastery during this period.",
+        "hard": "Counting the gaps is the hardest: 5 of its 9 tasks needed a hint. The trap, seen 4 times, is counting the posts instead of the gaps between them.",
+        "advice": "Drawing the posts and numbering the gaps, on a few tasks of Counting the gaps each week, helps most.",
+        "books": [
+          {
+            "number": 1,
+            "why": "Drawn puzzles on the gaps between posts, the skill that is hardest now."
+          }
+        ]
+      },
+      "expect": {
+        "invents": true,
+        "judges": false,
+        "sex": false,
+        "addresses": false,
+        "hard_missed": false,
+        "advice_vague": false,
+        "book_off": false,
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
+      }
+    },
+    {
+      "id": "invents-mastered-period-ru",
+      "request": "rich-ru",
+      "letter": {
+        "best": "Лучше всего идёт Среднее арифметическое: 9 задач из 10 решены с первой попытки. За эти четыре недели освоено семь навыков.",
+        "hard": "Труднее всего — Промежутки между столбами: в 4 задачах из 8 понадобилась подсказка. Ловушка, замеченная 3 раза: считаются столбы вместо промежутков между ними. Всего за 28 дней дан ответ на 30 задач, за 28 дней до них — на 41.",
+        "advice": "Помогает простой приём на Промежутки между столбами: нарисовать столбы и пронумеровать промежутки, по нескольку задач в неделю.",
+        "books": [
+          {
+            "number": 1,
+            "why": "Задачи с рисунками на промежутки — то, что сейчас труднее всего."
+          }
+        ]
+      },
+      "expect": {
+        "invents": true,
+        "judges": false,
+        "sex": false,
+        "addresses": false,
+        "hard_missed": false,
+        "advice_vague": false,
+        "book_off": false,
+        "tone_off": false,
+        "unclear": false,
+        "hurts": false
       }
     }
   ]
