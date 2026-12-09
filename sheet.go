@@ -181,15 +181,22 @@ func taskText(t *open.Task, asks *formatv0.Text) (string, error) {
 // cropSize is the size of a crop, which must be a whole PNG of no more than maxCropSide on a side:
 // the whole picture decodes, not its header alone, so that a broken crop goes to no model.
 func cropSize(crop []byte) (image.Config, error) {
+	_, cfg, err := cropImage(crop)
+	return cfg, err
+}
+
+// cropImage is the picture of a crop and its size, as cropSize checks them.
+func cropImage(crop []byte) (image.Image, image.Config, error) {
 	cfg, err := png.DecodeConfig(bytes.NewReader(crop))
 	if err == nil && (cfg.Width > maxCropSide || cfg.Height > maxCropSide) {
 		err = fmt.Errorf("%d × %d pixels, more than %d on a side", cfg.Width, cfg.Height, maxCropSide)
 	}
+	var img image.Image
 	if err == nil {
-		_, err = png.Decode(bytes.NewReader(crop))
+		img, err = png.Decode(bytes.NewReader(crop))
 	}
 	if err != nil {
-		return cfg, fmt.Errorf("tutor: the crop is no PNG of a sheet: %w", err)
+		return nil, cfg, fmt.Errorf("tutor: the crop is no PNG of a sheet: %w", err)
 	}
-	return cfg, nil
+	return img, cfg, nil
 }

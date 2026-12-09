@@ -85,7 +85,7 @@ func (t *Tutor) GrownUp(ctx context.Context, g GrownUpRequest) GrownUpAnswer {
 	if len(g.Statement) == 0 {
 		return fail(errors.New("tutor: the drawing has no crop of the task"))
 	}
-	work, err := cropSize(g.Work)
+	img, work, err := cropImage(g.Work)
 	if err != nil {
 		return fail(err)
 	}
@@ -108,6 +108,7 @@ func (t *Tutor) GrownUp(ctx context.Context, g GrownUpRequest) GrownUpAnswer {
 	if refused != nil {
 		return GrownUpAnswer{Outcome: *refused}
 	}
+	p.Blank = grownup.BlankBands(img)
 	statements := provider.NewPhotos(g.Statement)
 	got, out := cascade(ctx, calls, func(cl call) (grownup.Drawn, Outcome) {
 		return drawBy(ctx, a, cl, p, statements, named)

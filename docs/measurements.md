@@ -1510,6 +1510,25 @@ Each run checked that the prompt the library asks reads no worse than the eval p
 - **What it does not say:** one repeat of each case and one run of the judge on the set, by a judge whose verdict on a run of the set was once plainly wrong, so the rule met is no proof that none of 36 letters breaks a question; the run before it, on a wording that differs by the rule of the why alone, did not meet the rule; how often a why breaks the form, 1 of 62 letters on the cases of other seeds, is not measured on so few; in 6 cases of the set the total is the same at the window's start and end while a skill is marked as mastered within it, since the set draws the two apart, and a letter there may say both; no child read a letter.
 - **Money:** Anthropic, 673 calls, $4.0646 — the control letters 370 calls and $0.1889; the cases of other seeds 62 calls and $1.8755, their judge 61 calls and $0.0331; the set 72 calls and $1.9137; the letters of the set judged, three logs, 108 calls and $0.0534. With measurements 3.28, 1,773 calls and $6.7426 of the ceiling of $10.
 
+### 3.30. Where the drawing writes on a blank work, 2026-12-09
+
+**What and why** (2026-12-09). On a sheet with nothing but the task's picture at its top, the drawing asked to solve the task wrote its lines below the work, past its bottom edge, and `canvas` moved the view to show them just above the bar of buttons, with the work blank under the picture. One synthetic work of 940 × 1250 px, the picture of an olympiad task in grey across its rows 6 to 147 and nothing else, no strokes, the free sheet below from 1250 to 3000; the request «Реши задачу» in Russian; each model at `medium`, the call as `drawBy` makes it, by a program outside the repository. "Below" is an act whose first line of text has its baseline past 1250; "under the picture", one whose first baseline is between 180 and 260.
+
+| Prompt | Model | Calls | Under the picture | Below the work | Nothing drawn |
+|---|---|---|---|---|---|
+| version 3 | Haiku 5.5 | 6 | 0 | 6 | 0 |
+| first wording of version 4: the blank bands named | Haiku 5.5 | 6 | 3 | 3 | 0 |
+| second: the free sheet for writing no band holds | Haiku 5.5 | 6 | 6 | 0 | 0 |
+| second | Sonnet 5.5 | 6 | 4 | 2 | 0 |
+| third: the free sheet below only when no band holds it | Haiku 5.5 | 4 | 4 | 0 | 0 |
+| third | Sonnet 5.5 | 10 | 7 | 1 | 2 |
+| frozen: the bands hold over the look, a band between parts of the picture is the picture's, a note beside something stays there | Haiku 5.5 | 6 | 6 | 0 | 0 |
+| frozen | Sonnet 5.5 | 4 | 3 | 0 | 1 |
+
+- **The full work**, the same with a black bar 6 px high every 30 rows from 170 to 1230, so that only rows 147 to 180 and 1206 to 1250 are blank: Haiku wrote below the work in 2 calls of 2 on the second wording and on the frozen prompt, and on the third below it once of 2 and once one line at the baseline 1230, in the band at the bottom.
+- **What it does not say:** one work, one task and one request, a few calls each; the work has no strokes, so the size of the learner's digits is the model's own guess; Sonnet is asked only when Haiku's act will not do; its act with nothing drawn on the frozen prompt says it could not find the signs it trusts, a failure to solve, not to place.
+- **Money:** Anthropic, 54 calls, ≈ $0.3: Haiku 34 calls ≈ $0.04, Sonnet 20 calls ≈ $0.26, by the catalogue's prices and the tokens of each run.
+
 ## 4. Claude Code sessions
 
 ### 4.1. The spending of tutor's sessions
