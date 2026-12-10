@@ -20,7 +20,7 @@ import (
 const OpenTasks = "eval/open-tasks.json"
 
 // ErrOtherFile is the error of a sample whose task's file at its tag is neither a bank of sheets nor
-// the workbook: the essays, or a file of no tasks, whose samples the check of canvas's synthetic
+// the workbook: a file of tasks of another kind, or of no tasks, whose samples the check of canvas's synthetic
 // samples does not read.
 var ErrOtherFile = errors.New("evalsample: the file of its task is neither a bank of sheets nor the workbook, and the runner reads samples of tutor's releases of only those")
 

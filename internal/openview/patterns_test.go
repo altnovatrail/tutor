@@ -93,7 +93,7 @@ func TestPatterns(t *testing.T) {
 		}
 	}
 	bindings := enum(t, at(t, task, "$defs", "answer_slot", "properties", "binding", "enum"))
-	for _, b := range []string{"anywhere", "sheet"} {
+	for _, b := range []string{"anywhere"} {
 		if !slices.Contains(bindings, b) {
 			t.Errorf("binding %s is not among spec's, %v", b, bindings)
 		}

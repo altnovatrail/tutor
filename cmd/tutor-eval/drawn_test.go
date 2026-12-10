@@ -11,9 +11,8 @@ import (
 	"testing"
 )
 
-// drawnOnce is a directory out of the work tree where the pages of the workbook and the essays of
-// eval/ are drawn once with the seed 1, for every test that reads them: drawing the essays takes
-// seconds.
+// drawnOnce is a directory out of the work tree where the pages of the workbook of eval/ are drawn
+// once with the seed 1, for every test that reads them.
 var drawnOnce struct {
 	sync.Once
 	dir string
@@ -28,8 +27,8 @@ func TestMain(m *testing.M) {
 	os.Exit(code)
 }
 
-// drawnOf is the directory of the samples of the workbook or the essays of eval/, drawn with the
-// seed 1: theWorkbook's or theEssays'. A test that changes them changes a copy (copied).
+// drawnOf is the directory of the samples of the workbook of eval/, drawn with the seed 1:
+// theWorkbook's. A test that changes them changes a copy (copied).
 func drawnOf(t *testing.T, file string) string {
 	t.Helper()
 	drawnOnce.Do(func() {
@@ -38,7 +37,6 @@ func drawnOf(t *testing.T, file string) string {
 		}
 		for _, args := range [][]string{
 			{"draw", "-workbook", theWorkbook, "-dir", filepath.Join(drawnOnce.dir, "workbook")},
-			{"draw", "-essays", theEssays, "-dir", filepath.Join(drawnOnce.dir, "essays")},
 		} {
 			if code, _, errs := runIt(args...); code != exitOK {
 				drawnOnce.err = errors.New(errs)
@@ -123,29 +121,7 @@ func TestDrawPages(t *testing.T) {
 	}
 }
 
-// draw -essays draws every essay as a sample of the protocol, essay-NN.json, and with -png the crop
-// of each at 32 px.
-func TestDrawEssays(t *testing.T) {
-	t.Parallel()
-	dir := drawnOf(t, theEssays)
-	if files, _ := filepath.Glob(filepath.Join(dir, "essay-*.json")); len(files) != 20 {
-		t.Errorf("%d samples of essays", len(files))
-	}
-	to := copied(t, dir)
-	if err := os.Remove(filepath.Join(to, "essay-03.json")); err != nil {
-		t.Fatal(err)
-	}
-	pics := filepath.Join(t.TempDir(), "png")
-	code, out, errs := runIt("draw", "-essays", theEssays, "-dir", to, "-png", pics)
-	if code != exitOK || out != "Drawn by code with the seed 1: 1 essay, essays 3, into "+to+".\nKept as they were: 19 essays, essays 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20.\nCrops of the essays at 32 px: 1 file, into "+pics+".\n" {
-		t.Fatalf("draw -essays = %d %q %q", code, out, errs)
-	}
-	if _, err := os.Stat(filepath.Join(pics, "essay-03.png")); err != nil {
-		t.Error(err)
-	}
-}
-
-// draw refuses the flags of the sheets with a file of its own, two files at once, a directory of the
+// draw refuses the flags of the sheets with a file of its own, a directory of the
 // samples or the crops outside synthetic in the work tree, and the crops among the samples.
 func TestDrawOwnRefuses(t *testing.T) {
 	dir := filepath.Join(t.TempDir(), "workbook")
@@ -155,8 +131,7 @@ func TestDrawOwnRefuses(t *testing.T) {
 		says string
 	}{
 		{"a bank", []string{"-workbook", theWorkbook, "-dir", dir, "-bank", measurementBank}, "-bank is for the sheets"},
-		{"a share of the shift", []string{"-essays", theEssays, "-dir", dir, "-shift", "0.5"}, "-shift is for the sheets"},
-		{"two files", []string{"-workbook", theWorkbook, "-essays", theEssays, "-dir", dir}, "give -workbook or -essays"},
+		{"a share of the shift", []string{"-workbook", theWorkbook, "-dir", dir, "-shift", "0.5"}, "-shift is for the sheets"},
 		{"no file", []string{"-workbook", "", "-dir", dir}, "name the file to draw"},
 		{"no directory", []string{"-workbook", theWorkbook, "-dir", ""}, "-dir is empty"},
 		// The tests run in cmd/tutor-eval, where synthetic is a folder git does not ignore.
@@ -178,8 +153,8 @@ func TestDrawOwnRefuses(t *testing.T) {
 			t.Errorf("a refused draw made %s: %v", made, err)
 		}
 	}
-	if code, _, errs := runIt("draw", "-essays", measurementPlan, "-dir", dir); code != exitFail || !strings.Contains(errs, `unknown field "sheets"`) {
-		t.Errorf("draw -essays on a sheet plan = %d %q", code, errs)
+	if code, _, errs := runIt("draw", "-workbook", measurementPlan, "-dir", dir); code != exitFail || !strings.Contains(errs, `unknown field "sheets"`) {
+		t.Errorf("draw -workbook on a sheet plan = %d %q", code, errs)
 	}
 }
 
@@ -241,44 +216,24 @@ func TestDrawnRefusals(t *testing.T) {
 	}
 
 	checking(t, func([]string) (map[string][]int, error) { return nil, errors.New("buf fails") })
-	if code, _, errs := runIt("essays", "-file", theEssays, "-dir", drawnOf(t, theEssays)); code != exitFail || !strings.Contains(errs, "buf fails") {
-		t.Errorf("essays with a check that cannot run = %d %q", code, errs)
-	}
-}
-
-// An essay refused is named, and the run asks of the others.
-func TestDrawnEssayRefused(t *testing.T) {
-	dir := copied(t, drawnOf(t, theEssays))
-	edit(t, filepath.Join(dir, "essay-02.json"), func(o map[string]any) { o["task"].(map[string]any)["task"] = "essay-99" })
-	code, out, errs := runMeasure("yes\n", "-kind", "essay", "-essays", theEssays, "-dir", dir, "-part", "dev", "-stub", "-repeats", "1", "-readers", "haiku-low", "-log", filepath.Join(t.TempDir(), "e.jsonl"))
-	if code != exitOK || !strings.HasPrefix(out, "Refused, and nothing of them goes to AI: essay 2 (another task: the essays eval/essays.json have no essay of the task essay-99).\nThe dev part: 4 essays of") {
-		t.Errorf("run = %d %s%s", code, out, errs)
-	}
-	if code, out, _ := runIt("essays", "-file", theEssays, "-dir", t.TempDir()); code != exitOK || !strings.Contains(out, "; no sample drawn.\n") || strings.Contains(out, "Words") {
-		t.Errorf("essays on an empty directory = %d %q", code, out)
+	if code, _, errs := runIt("workbook", "-file", theWorkbook, "-dir", drawnOf(t, theWorkbook)); code != exitFail || !strings.Contains(errs, "buf fails") {
+		t.Errorf("workbook with a check that cannot run = %d %q", code, errs)
 	}
 }
 
 // draw, the summaries and the runs stop on what they cannot read or write: a directory of samples
-// that is not there, one that cannot be made, a file whose name gives no ID of a sample, and a crop
-// of an essay that cannot be saved.
+// that is not there, one that cannot be made, and a file whose name gives no ID of a sample.
 func TestDrawnFails(t *testing.T) {
 	none := filepath.Join(t.TempDir(), "none")
 	for _, args := range [][]string{
 		{"workbook", "-file", theWorkbook, "-dir", none},
-		{"essays", "-file", theEssays, "-dir", none},
 	} {
 		if code, _, errs := runIt(args...); code != exitFail || !strings.Contains(errs, "no such file") {
 			t.Errorf("%s on no directory = %d %q", args[0], code, errs)
 		}
 	}
-	for _, kind := range []string{"workbook", "essay"} {
-		if code, _, errs := runMeasure("yes\n", "-kind", kind, "-dir", none, "-part", "dev", "-stub", "-log", filepath.Join(t.TempDir(), "x.jsonl")); code != exitFail || !strings.Contains(errs, "no such file") {
-			t.Errorf("run -kind %s on no directory = %d %q", kind, code, errs)
-		}
-	}
-	if code, _, errs := runIt("essays"); code != exitUsage || !strings.Contains(errs, "cmd/tutor-eval/synthetic/essays is in the git work tree") {
-		t.Errorf("essays in its default directory here = %d %q", code, errs)
+	if code, _, errs := runMeasure("yes\n", "-kind", "workbook", "-dir", none, "-part", "dev", "-stub", "-log", filepath.Join(t.TempDir(), "x.jsonl")); code != exitFail || !strings.Contains(errs, "no such file") {
+		t.Errorf("run -kind workbook on no directory = %d %q", code, errs)
 	}
 	file := filepath.Join(t.TempDir(), "file")
 	if err := os.WriteFile(file, nil, 0o600); err != nil {
@@ -286,28 +241,18 @@ func TestDrawnFails(t *testing.T) {
 	}
 	for _, args := range [][]string{
 		{"-workbook", theWorkbook, "-dir", filepath.Join(file, "workbook")},
-		{"-essays", theEssays, "-dir", t.TempDir(), "-png", filepath.Join(file, "png")},
+		{"-workbook", theWorkbook, "-dir", t.TempDir(), "-png", filepath.Join(file, "png")},
 	} {
 		if code, _, errs := runIt(append([]string{"draw"}, args...)...); code != exitFail || !strings.Contains(errs, "not a directory") {
 			t.Errorf("draw %v = %d %q", args, code, errs)
 		}
 	}
-	long := strings.Repeat("long-", 12)
-	for flag, src := range map[string]string{"-workbook": theWorkbook, "-essays": theEssays} {
-		named := filepath.Join(t.TempDir(), long+filepath.Base(src))
-		if err := os.WriteFile(named, []byte(readDoc(t, src)), 0o600); err != nil {
-			t.Fatal(err)
-		}
-		if code, _, errs := runIt("draw", flag, named, "-dir", t.TempDir()); code != exitFail || !strings.Contains(errs, "give the plan a shorter name") {
-			t.Errorf("draw %s of a long name = %d %q", flag, code, errs)
-		}
-	}
-	crops := filepath.Join(t.TempDir(), "crops")
-	if err := os.MkdirAll(filepath.Join(crops, "essay-01.png"), 0o700); err != nil {
+	named := filepath.Join(t.TempDir(), strings.Repeat("long-", 12)+filepath.Base(theWorkbook))
+	if err := os.WriteFile(named, []byte(readDoc(t, theWorkbook)), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if code, _, errs := runIt("draw", "-essays", theEssays, "-dir", t.TempDir(), "-png", crops); code != exitFail || !strings.Contains(errs, "essay 1 is not saved") {
-		t.Errorf("draw -essays where a crop cannot go = %d %q", code, errs)
+	if code, _, errs := runIt("draw", "-workbook", named, "-dir", t.TempDir()); code != exitFail || !strings.Contains(errs, "give the plan a shorter name") {
+		t.Errorf("draw -workbook of a long name = %d %q", code, errs)
 	}
 }
 
@@ -324,22 +269,25 @@ func TestDrawKeeps(t *testing.T) {
 		t.Errorf("draw on samples of a file since changed = %d %q %q", code, out, errs)
 	}
 
-	to := copied(t, drawnOf(t, theEssays))
-	if err := os.Remove(filepath.Join(to, "essay-03.json")); err != nil {
+	to := copied(t, drawnOf(t, theWorkbook))
+	if err := os.Remove(filepath.Join(to, "page-01.json")); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.Mkdir(filepath.Join(to, "essay-03.json"), 0o700); err != nil {
+	if err := os.Mkdir(filepath.Join(to, "page-01.json"), 0o700); err != nil {
 		t.Fatal(err)
 	}
 	pics := t.TempDir()
-	before := filepath.Join(pics, "essay-03.png")
+	before := filepath.Join(pics, "page-01-item-05-box-2.png")
 	if err := os.WriteFile(before, []byte("before"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if code, _, errs := runIt("draw", "-essays", theEssays, "-dir", to, "-png", pics); code != exitFail || !strings.Contains(errs, "essay 3 is not saved") {
+	if code, _, errs := runIt("draw", "-workbook", theWorkbook, "-dir", to, "-png", pics); code != exitFail || !strings.Contains(errs, "page 1 is not saved") {
 		t.Errorf("draw where the sample cannot go = %d %q", code, errs)
 	}
 	if _, err := os.Stat(before); err != nil {
 		t.Errorf("a crop that was there before is gone: %v", err)
+	}
+	if made, _ := filepath.Glob(filepath.Join(pics, "*.png")); len(made) != 1 {
+		t.Errorf("the crops made are not taken back: %v", made)
 	}
 }

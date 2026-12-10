@@ -99,7 +99,7 @@ func TestReportRefuses(t *testing.T) {
 	// A log of a kind of call the report does not know is not read as the judge's, and one of the
 	// hint or the reading with no sheets makes no report.
 	for _, c := range []struct{ kind, says string }{
-		{"rubric", "a log of the kind of call \"rubric\""},
+		{"story", "a log of the kind of call \"story\""},
 		{"hint", "the log has no tutors or no sheets"},
 		{"reading", "the log has no readers or no sheets"},
 		{"workbook", "the log has no readers or no pages"},

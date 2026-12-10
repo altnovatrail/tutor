@@ -332,7 +332,7 @@ func (r *Run) RestEstimate(done Done) Estimate {
 // the moment and with the cap the log tells; its items, byte for byte, those of the run; and every
 // record after them that of the run's step in its place — the note itself for a note, and for a
 // call the record its call gives again for the outcome the record holds, so that a kind whose step
-// takes what an earlier one came to, as the assessment of an essay takes its reading, has it again.
+// takes what an earlier one came to has it again.
 // An end that tells the run stopped short, by its cap or an interruption, is dropped from what
 // stays; a log that ended whole, one whose last line is cut off, one that broke off before its
 // items were written and one that holds more steps than the run has are refused.

@@ -12,7 +12,6 @@ import (
 
 	evalv1 "github.com/altnovatrail/spec/contracts/novatrail/eval/v1"
 
-	"github.com/altnovatrail/tutor/internal/essay"
 	"github.com/altnovatrail/tutor/internal/evalsample"
 	"github.com/altnovatrail/tutor/internal/newfile"
 	"github.com/altnovatrail/tutor/internal/protocol"
@@ -25,14 +24,13 @@ import (
 	"github.com/altnovatrail/tutor/internal/workbook"
 )
 
-// The pages of the workbook and the essays are samples of spec's eval protocol that tutor-eval draw
-// draws, a file to a page or an essay, into a directory of their own: page-NN.json and
-// essay-NN.json, each of the task of its number. The summaries and the runs read them there, and
-// take from the file of the workbook or of the essays what the protocol does not hold: a box's
-// scenario, the values written and crossed out, how a fraction is written, the words spelled wrong
+// The pages of the workbook are samples of spec's eval protocol that tutor-eval draw draws, a file
+// to a page, into a directory of their own: page-NN.json, each of the task of its number. The
+// summary and the runs read them there, and take from the file of the workbook what the protocol
+// does not hold: a box's scenario, the values written and crossed out, how a fraction is written
 // and the part.
 
-// drawnDir is the directory of the samples of a file of the workbook or of the essays by default:
+// drawnDir is the directory of the samples of a file of the workbook by default:
 // the folder of its name in synthetic, synthetic/workbook for eval/workbook.json.
 func drawnDir(file string) string {
 	return filepath.Join(syntheticFolder, strings.TrimSuffix(filepath.Base(file), filepath.Ext(file)))
@@ -81,21 +79,6 @@ func readPages(file, dir string, check samplecheck.Check) (*evalsample.Workbook,
 	return w, d, seed, err
 }
 
-// readEssays reads the file of the essays and the directory of their samples, as readPages reads
-// the workbook's.
-func readEssays(file, dir string, check samplecheck.Check) (*evalsample.Essays, *evalsample.Dir[evalsample.Essay], uint64, error) {
-	f, err := evalsample.ReadEssays(file)
-	if err != nil {
-		return nil, nil, 0, err
-	}
-	d, err := evalsample.ReadEssaysDir(dir, f, check)
-	if err != nil {
-		return nil, nil, 0, err
-	}
-	seed, err := seedOf(d.Seeds(), dir)
-	return f, d, seed, err
-}
-
 // saveDrawn saves a sample drawn and the PNG files of its crops together or not at all: the pictures
 // first and the sample last, so that a draw cut short leaves no sample without them, and the
 // next draws again what this one did not save.
@@ -126,7 +109,7 @@ func saveDrawn(path string, data []byte, pngDir string, pics []picture) error {
 	return err
 }
 
-// drawFlags are what draw is given for the pages of the workbook or the essays: the file, the
+// drawFlags are what draw is given for the pages of the workbook: the file, the
 // directory of the samples, the seed, and the directory of the crops, or "" for none.
 type drawFlags struct {
 	file, dir string
@@ -267,63 +250,6 @@ func pagePictures(p *evalsample.Page) ([]picture, error) {
 	return pics, nil
 }
 
-// drawEssays draws, with internal/synth, every essay whose sample the directory does not hold yet,
-// from the seed, and saves it as essay-NN.json (evalsample.OfEssay), each read back as the runner
-// reads it. With a directory of crops it saves the crop of each essay drawn at 32 px, what a model
-// sees, as essay-NN.png.
-func drawEssays(f drawFlags, stdout, stderr io.Writer) int {
-	es, d, code := drawInto(f, stderr, evalsample.ReadEssays, func(dir string, es *evalsample.Essays) (*evalsample.Dir[evalsample.Essay], error) {
-		return evalsample.ReadEssaysDir(dir, es, nil)
-	})
-	if code != exitOK {
-		return code
-	}
-	var drawn []int
-	saved := 0
-	for i := range es.Essays.Essays {
-		e := &es.Essays.Essays[i]
-		if d.Drawn[i].File != "" {
-			continue
-		}
-		data, read, err := drawEssay(e, es, f)
-		var pics []picture
-		if err == nil && f.pngDir != "" {
-			var pic *essay.Picture
-			if pic, err = essay.PictureFrom(synth.EssayLinesOf(e, f.seed), read.Strokes, render.Digit); err == nil {
-				pics = []picture{{fmt.Sprintf("essay-%02d.png", e.Number), pic.PNG}}
-			}
-		}
-		if err == nil {
-			err = saveDrawn(filepath.Join(f.dir, evalsample.EssayFile(e.Number)), data, f.pngDir, pics)
-		}
-		if err != nil {
-			_, _ = fmt.Fprintf(stderr, "tutor-eval draw: essay %d is not saved, and nothing more is: %v\n", e.Number, err)
-			return exitFail
-		}
-		saved += len(pics)
-		drawn = append(drawn, e.Number)
-	}
-	return drawnSaid(stdout, "essay", drawn, d, f, saved, "Crops of the essays")
-}
-
-// drawEssay draws an essay from the seed and writes it as a sample of the protocol, as drawPage
-// draws a page.
-func drawEssay(e *sample.Essay, es *evalsample.Essays, f drawFlags) ([]byte, *evalsample.Essay, error) {
-	id, err := evalsample.ID(f.file, f.seed, synth.SimilarShift, e.Number)
-	if err != nil {
-		return nil, nil, err
-	}
-	s, err := evalsample.OfEssay(e, es, f.seed, id)
-	if err != nil {
-		return nil, nil, err
-	}
-	return drawnBack(s,
-		func(back *evalv1.Sample) (*evalsample.Essay, *evalsample.Refusal, error) {
-			return evalsample.ReadEssay(back, es)
-		},
-		func(back *evalv1.Sample) []string { return evalsample.EssayDifferences(back, es, e) })
-}
-
 // drawnSaid says what draw drew and kept, of the directory it read before, and the crops it saved.
 // A sample kept that the runner refuses, or finds off its file — one of a file since changed, whose
 // digest is another now —, draw does not draw again, and names it.
@@ -339,7 +265,7 @@ func drawnSaid[T any](stdout io.Writer, noun string, drawn []int, d *evalsample.
 	}
 	out := fmt.Sprintf("Drawn by code with the seed %d: %s, into %s.\nKept as they were: %s.\n", f.seed, listOf(noun, drawn), f.dir, listOf(noun, kept))
 	if len(unread) > 0 {
-		out += fmt.Sprintf("Of them the runner refuses, or finds off their file: %s. Remove them, and draw draws them anew; tutor-eval %s says why.\n", listOf(noun, unread), map[string]string{"page": "workbook", "essay": "essays"}[noun])
+		out += fmt.Sprintf("Of them the runner refuses, or finds off their file: %s. Remove them, and draw draws them anew; tutor-eval workbook says why.\n", listOf(noun, unread))
 	}
 	if f.pngDir != "" {
 		out += fmt.Sprintf("%s at %d px: %s, into %s.\n", crops, render.Digit, count(saved, "file"), f.pngDir)
@@ -351,7 +277,7 @@ func drawnSaid[T any](stdout io.Writer, noun string, drawn []int, d *evalsample.
 }
 
 // drawnLine says what a directory of samples holds against its file, without the handwriting: how
-// many are drawn, and which pages or essays are not drawn, are refused, with the reason, or are off
+// many are drawn, and which pages are not drawn, are refused, with the reason, or are off
 // their file, by paths.
 func drawnLine[T any](d *evalsample.Dir[T], noun, dir string) string {
 	var missing []int
@@ -411,7 +337,7 @@ func recordsOf(refused []refusal) []runner.Refused {
 	return out
 }
 
-// partDrawn are the samples read of the pages or essays of a part, by their numbers: a run asks of
+// partDrawn are the samples read of the pages of a part, by their numbers: a run asks of
 // each that is drawn and fits its file. One refused is named in refused, with its reason, and not
 // asked of, and nothing of it goes to AI; one not drawn, or off its file, stops the run before it
 // asks, as a sheet not recorded or failing its check does.

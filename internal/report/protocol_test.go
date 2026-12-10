@@ -10,10 +10,8 @@ import (
 
 	"github.com/altnovatrail/module-kit/verdict"
 	evalv1 "github.com/altnovatrail/spec/contracts/novatrail/eval/v1"
-	observationv1 "github.com/altnovatrail/spec/contracts/novatrail/observation/v1"
 	"google.golang.org/protobuf/proto"
 
-	"github.com/altnovatrail/tutor/internal/essay"
 	"github.com/altnovatrail/tutor/internal/evalsample"
 	"github.com/altnovatrail/tutor/internal/protocol"
 	"github.com/altnovatrail/tutor/internal/protocol/protocoltest"
@@ -40,16 +38,15 @@ func holds(t *testing.T, name string, r *evalv1.Report) {
 	if err != nil || !proto.Equal(back, r) {
 		fail("the report does not read back: %v", err)
 	}
-	reading := r.GetCapability() == evalv1.Capability_CAPABILITY_HANDWRITING_READING
 	switch {
 	case !tag.MatchString(r.GetRunner()), !tag.MatchString(r.GetVerdicts().GetVersion()):
 		fail("the runner %q or the version of the verdicts %q is no tag", r.GetRunner(), r.GetVerdicts().GetVersion())
 	case r.GetVerdicts().GetCode() != evalv1.VerdictCode_VERDICT_CODE_MODULE_KIT:
 		fail("the verdicts are %s", r.GetVerdicts().GetCode())
-	case reading && (len(r.GetReaders()) < 1 || len(r.GetReaders()) > 2 || r.GetAssessor() != nil):
+	case r.GetCapability() != evalv1.Capability_CAPABILITY_HANDWRITING_READING:
+		fail("the capability is %s", r.GetCapability())
+	case len(r.GetReaders()) < 1 || len(r.GetReaders()) > 2 || r.GetAssessor() != nil:
 		fail("a run of reading has %d readers, an assessor %v", len(r.GetReaders()), r.GetAssessor())
-	case !reading && (len(r.GetReaders()) != 1 || r.GetAssessor() == nil):
-		fail("a run of assessment has %d readers, an assessor %v", len(r.GetReaders()), r.GetAssessor())
 	case strings.TrimSpace(r.GetCapabilitySet().GetName()) == "", r.GetRepeats() < 1:
 		fail("the set %q, %d repeats", r.GetCapabilitySet().GetName(), r.GetRepeats())
 	}
@@ -68,9 +65,6 @@ func holds(t *testing.T, name string, r *evalv1.Report) {
 					fail("%s: the cause %s beside %s", s.GetSample(), rd.GetUnchecked(), rd.GetVerdict().GetVerdict())
 				}
 			}
-		}
-		if e := s.GetMeasured().GetEssay(); e != nil && len(e.GetReadings()) != int(r.GetRepeats()) {
-			fail("%s: %d readings of the essay in %d repeats", s.GetSample(), len(e.GetReadings()), r.GetRepeats())
 		}
 		if s.GetMeasured() == nil && s.GetRefused() == evalv1.Refusal_REFUSAL_UNSPECIFIED {
 			fail("%s is neither measured nor refused", s.GetSample())
@@ -102,25 +96,13 @@ func TestMeasuresOfSpecExamples(t *testing.T) {
 		}
 		return r
 	}
-	m := report.MeasuresOf(read("report-reading.json")).Reading
+	m := report.MeasuresOf(read("report-reading.json"))
 	all := m.All
 	if all.Readings != 8 || all.FalseAlarm != (report.Count{}) || all.FalseCorrect != (report.Count{Events: 1, Of: 7}) || all.Needless != (report.Count{Events: 1, Of: 7}) ||
 		all.Kept != (report.Count{}) || all.OtherTrap != (report.Count{Of: 5}) || all.Unchecked[evalv1.UncheckedCause_UNCHECKED_CAUSE_FAILURE] != 1 || m.Mirrored.Readings != 0 || m.CrossedOut.Readings != 0 {
 		t.Errorf("the reading of spec's example: %+v", m)
 	}
-	e := report.MeasuresOf(read("report-assessment.json")).Essay
-	if e.Readings != 3 || e.Needless != (report.Count{Events: 1, Of: 3}) || e.FalseAlarm != (report.Count{Events: 1, Of: 7}) || e.Agreement != (report.Count{Events: 8, Of: 9}) || e.None != 1 || len(e.Criteria) != 5 {
-		t.Fatalf("the assessment of spec's example: %+v", e)
-	}
-	for _, c := range e.Criteria {
-		want := c.Criterion == 5
-		if (c.Kappa != nil) != want || want && (*c.Kappa != 0 || c.FalseAlarm != (report.Count{Events: 1, Of: 2}) || c.Agreement != (report.Count{Events: 1, Of: 2})) {
-			t.Errorf("criterion %d: %+v, κ %v", c.Criterion, c, c.Kappa)
-		}
-		if c.Criterion == 3 && c.None != 1 {
-			t.Errorf("criterion 3 has %d marks of none", c.None)
-		}
-	}
+
 }
 
 func ptr[T any](v T) *T { return &v }
@@ -285,7 +267,7 @@ func TestWorkbookReports(t *testing.T) {
 	if got := read(rs[2].Report); !slices.Equal(got, []string{"not_yet//off-by-one/UNCHECKED_CAUSE_UNSPECIFIED", "unreadable/ambiguous//UNCHECKED_CAUSE_UNSPECIFIED"}) {
 		t.Errorf("the pair reads %q", got)
 	}
-	m := report.MeasuresOf(rs[1].Report).Reading
+	m := report.MeasuresOf(rs[1].Report)
 	if m.Mirrored.Readings != 2 || m.Mirrored.Kept != (report.Count{Of: 1}) || m.All.Unchecked[evalv1.UncheckedCause_UNCHECKED_CAUSE_INVALID] != 2 {
 		t.Errorf("haiku-low's measures: %+v", m)
 	}
@@ -306,66 +288,6 @@ func TestWorkbookReports(t *testing.T) {
 }
 
 func verdictOf(v string) verdict.Verdict { return verdict.Verdict(v) }
-
-// A log of the essays tells a report for each reader, which reads and assesses: each essay with the
-// people's marks; an assessment marks each criterion the people marked, none where AI gave no
-// mark; no mark of any criterion is NO_MARK; in two calls, an assessment not asked after a reading
-// off the schema is invalid; a repeat not reached is the limit.
-func TestEssayReports(t *testing.T) {
-	rubric := []sample.Criterion{{ID: sample.Criteria[0], Text: "a"}, {ID: sample.Criteria[1], Text: "b"}}
-	l := &essay.Log{Run: essay.RunRecord{Kind: "run", CallKind: essay.CallKind, Part: "all", File: "eval/essays.json", Rubric: rubric, Readers: readers[1:], Repeats: 4, Path: "two"}, End: capped,
-		Sheets: []essay.EssayRecord{{Kind: "essay", Essay: 1, Sample: "synthetic-1-essays-01", People: []evalsample.Mark{{Criterion: 1, Met: true}, {Criterion: 2, Met: false}}}}}
-	call := func(rep int, step string, marks ...essay.Mark) *essay.CallRecord {
-		l.Calls = append(l.Calls, essay.CallRecord{Kind: "call", Call: essay.Call{Essay: 1, Reader: "haiku-low", Repeat: rep, Step: step}, Marks: marks})
-		return &l.Calls[len(l.Calls)-1]
-	}
-	call(1, essay.StepRead)
-	call(1, essay.StepAssess, essay.Mark{ID: sample.Criteria[0], Met: ptr(false)}, essay.Mark{ID: sample.Criteria[1], Reason: essay.ReasonMissing})
-	call(2, essay.StepRead)
-	call(2, essay.StepAssess, essay.Mark{ID: sample.Criteria[0], Reason: essay.ReasonMissing}, essay.Mark{ID: sample.Criteria[1], Reason: essay.ReasonMissing})
-	r := call(3, essay.StepRead)
-	r.Error, r.Invalid = "essay: off the schema", true
-	call(3, essay.StepAssess).NotAsked = true
-	rs := report.EssayReports(l)
-	if len(rs) != 1 {
-		t.Fatalf("%d reports", len(rs))
-	}
-	holds(t, rs[0].Name, rs[0].Report)
-	e := rs[0].Report.GetSamples()[0].GetMeasured().GetEssay()
-	var got []string
-	for _, rd := range e.GetReadings() {
-		switch o := rd.GetOutcome().(type) {
-		case *evalv1.EssayReading_Assessment:
-			for _, c := range o.Assessment.GetCriteria() {
-				got = append(got, c.GetAssessment().String())
-			}
-		case *evalv1.EssayReading_Unchecked:
-			got = append(got, o.Unchecked.String())
-		}
-	}
-	want := []string{"CRITERION_ASSESSMENT_NOT_MET", "CRITERION_ASSESSMENT_NONE", "UNCHECKED_CAUSE_NO_MARK", "UNCHECKED_CAUSE_INVALID", "UNCHECKED_CAUSE_LIMIT"}
-	if !slices.Equal(got, want) || len(e.GetPeople()) != 2 || e.Truth != nil || rs[0].Report.GetAssessor().GetModel() != "claude-haiku-5-5 low no-thinking" {
-		t.Errorf("the essay reads %q, people %v", got, e.GetPeople())
-	}
-	m := report.MeasuresOf(rs[0].Report).Essay
-	if m.FalseAlarm != (report.Count{Events: 1, Of: 1}) || m.None != 1 || m.Needless != (report.Count{Of: 1}) || m.Criteria[0].Kappa == nil || *m.Criteria[0].Kappa != 0 || m.Criteria[1].Kappa != nil {
-		t.Errorf("the measures: %+v", m)
-	}
-	es, err := report.NewEssays(l)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var md bytes.Buffer
-	if err := es.Markdown(&md, "e.jsonl"); err != nil || !strings.Contains(md.String(), "| haiku-low | 2 | 0 of 0 | 0 of 0 | 1 | — |") || len(es.Reports()) != 1 {
-		t.Errorf("the essays' section of the reports, %v:\n%s", err, md.String())
-	}
-	if err := es.ProtocolCSV(&md); err != nil {
-		t.Error(err)
-	}
-	if rs := report.EssayReports(&essay.Log{Run: l.Run}); rs != nil {
-		t.Errorf("a log of no essay of the protocol tells %d reports", len(rs))
-	}
-}
 
 // The causes of an unchecked reading: a call not asked and a call that failed are failures, and so
 // is a check that module-kit refuses, a key out of the notation, which no bank gives; a reader with
@@ -451,39 +373,6 @@ func TestWorkbookReportsCauses(t *testing.T) {
 		if !slices.Equal(got[name], w) {
 			t.Errorf("%s reads\n%q\nwant\n%q", name, got[name], w)
 		}
-	}
-}
-
-// An essay whose truth gives no text keeps the reason as its truth, with no people's marks; an
-// assessment that failed is a failure, one that marks a criterion met is met; a reader with no call
-// tells no report.
-func TestEssayReportsCauses(t *testing.T) {
-	rubric := []sample.Criterion{{ID: sample.Criteria[0], Text: "a"}}
-	l := &essay.Log{Run: essay.RunRecord{Kind: "run", CallKind: essay.CallKind, Part: "all", File: "eval/essays.json", Rubric: rubric, Readers: readers, Repeats: 2},
-		Sheets: []essay.EssayRecord{
-			{Kind: "essay", Essay: 1, Sample: "e-1", Unreadable: "UNREADABLE_ILLEGIBLE"},
-			{Kind: "essay", Essay: 2, Sample: "e-2", People: []evalsample.Mark{{Criterion: 1, Met: true}}},
-		}}
-	l.Calls = []essay.CallRecord{
-		{Kind: "call", Call: essay.Call{Essay: 2, Reader: "haiku-low", Repeat: 1}, Error: "the provider did not answer"},
-		{Kind: "call", Call: essay.Call{Essay: 2, Reader: "haiku-low", Repeat: 2}, Marks: []essay.Mark{{ID: sample.Criteria[0], Met: ptr(true)}}},
-	}
-	rs := report.EssayReports(l)
-	if len(rs) != 1 || rs[0].Name != "haiku-low" {
-		t.Fatalf("%d reports", len(rs))
-	}
-	holds(t, rs[0].Name, rs[0].Report)
-	s := rs[0].Report.GetSamples()
-	if e := s[0].GetMeasured().GetEssay(); e.Truth == nil || *e.Truth != observationv1.Unreadable_UNREADABLE_ILLEGIBLE || len(e.GetPeople()) != 0 {
-		t.Errorf("the essay that cannot be read: %v", e)
-	}
-	r := s[1].GetMeasured().GetEssay().GetReadings()
-	if r[0].GetUnchecked() != evalv1.UncheckedCause_UNCHECKED_CAUSE_FAILURE || r[1].GetAssessment().GetCriteria()[0].GetAssessment() != evalv1.CriterionAssessment_CRITERION_ASSESSMENT_MET {
-		t.Errorf("the essay read: %v", r)
-	}
-	m := report.MeasuresOf(rs[0].Report).Essay
-	if m.Agreement != (report.Count{Events: 1, Of: 1}) || m.FalseAlarm != (report.Count{Of: 1}) || m.Needless != (report.Count{Of: 1}) {
-		t.Errorf("the measures: %+v", m)
 	}
 }
 

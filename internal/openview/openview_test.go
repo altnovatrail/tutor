@@ -31,7 +31,7 @@ const (
 	committed = "eval/open-tasks.json"
 )
 
-var inputs = []string{"eval/bank.json", "eval/free-bank.json", "eval/workbook.json", "eval/essays.json"}
+var inputs = []string{"eval/bank.json", "eval/free-bank.json", "eval/workbook.json"}
 
 func readRoot(t *testing.T, name string) []byte {
 	t.Helper()
@@ -67,7 +67,7 @@ func TestFile(t *testing.T) {
 	}
 }
 
-// The file holds the 56 tasks of the measurements, each bank by its path, the digest of its bytes
+// The file holds the 36 tasks of the measurements, each bank by its path, the digest of its bytes
 // and its language.
 func TestRead(t *testing.T) {
 	f, err := openview.Read(readRoot(t, committed))
@@ -77,7 +77,7 @@ func TestRead(t *testing.T) {
 	want := []struct {
 		bank, language string
 		tasks          int
-	}{{"eval/bank.json", "ru", 10}, {"eval/free-bank.json", "ru", 6}, {"eval/workbook.json", "ru", 20}, {"eval/essays.json", "en", 20}}
+	}{{"eval/bank.json", "ru", 10}, {"eval/free-bank.json", "ru", 6}, {"eval/workbook.json", "ru", 20}}
 	if len(f.Banks) != len(want) {
 		t.Fatalf("%d banks, want %d", len(f.Banks), len(want))
 	}
@@ -307,25 +307,6 @@ func sources(t *testing.T) map[formatv0.TaskID]source {
 		}
 		out[task.Page(&page).ID] = s
 	}
-	es, err := sample.ReadEssays(bytes.NewReader(readRoot(t, inputs[3])))
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, e := range es.Essays {
-		s := source{shown: []string{e.Topic}}
-		if e.Title != nil {
-			s.phrases = append(s.phrases, *e.Title)
-		}
-		s.phrases = append(s.phrases, sample.Sentences(e.Text)...)
-		s.phrases = append(s.phrases, e.Unmet...)
-		for _, c := range es.Rubric {
-			s.phrases = append(s.phrases, c.ID, c.Text)
-		}
-		for _, m := range e.Misspelled {
-			s.phrases = append(s.phrases, m.Written)
-		}
-		out[task.Essay(es.Rubric, &e).ID] = s
-	}
 	return out
 }
 
@@ -381,8 +362,7 @@ func found(v *open.Task, s source) []string {
 }
 
 // No open view shows what is closed: no key, solution, trap, leak phrase or false key of a bank's
-// task; no key, trap value, written or crossed value of a box; no title, sentence of the text,
-// criterion or misspelling of an essay. Its texts are what the file of tasks shows, and a spoiled
+// task; no key, trap value, written or crossed value of a box. Its texts are what the file of tasks shows, and a spoiled
 // view of each kind is caught.
 func TestLeaks(t *testing.T) {
 	src := sources(t)
@@ -404,39 +384,27 @@ func TestLeaks(t *testing.T) {
 			}
 		}
 	}
-	if n != 56 {
-		t.Errorf("%d tasks, want 56", n)
+	if n != 36 {
+		t.Errorf("%d tasks, want 36", n)
 	}
 	spoil := func(v open.Task, extra string) *open.Task {
 		v.Statement = append(slices.Clone(v.Statement), open.StatementPart{Text: (*formatv0.Text)(&extra)})
 		return &v
 	}
-	sheet, page, essay := f.Banks[0].Tasks[0], f.Banks[2].Tasks[0], f.Banks[3].Tasks[0]
+	sheet, page := f.Banks[0].Tasks[0], f.Banks[2].Tasks[0]
 	for name, v := range map[string]*open.Task{
-		"key of a sheet":            spoil(sheet, "Ответ: x = 2."),
-		"false key of a sheet":      spoil(sheet, "x = 8/3"),
-		"trap of a sheet":           spoil(sheet, "перенёс слагаемое в другую часть уравнения, не сменив знак"),
-		"key of a box":              spoil(page, "167"),
-		"trap value of a box":       spoil(page, "24"),
-		"title of an essay":         spoil(essay, "The Bread Robot"),
-		"criterion of an essay":     spoil(essay, "It has at least five sentences."),
-		"trap of a box":             spoil(page, "wrong-operation"),
-		"solution line of a sheet":  spoil(sheet, "3x = 6"),
-		"sentence of an essay text": spoil(essay, sample.Sentences(mustEssays(t).Essays[0].Text)[0]),
+		"key of a sheet":           spoil(sheet, "Ответ: x = 2."),
+		"false key of a sheet":     spoil(sheet, "x = 8/3"),
+		"trap of a sheet":          spoil(sheet, "перенёс слагаемое в другую часть уравнения, не сменив знак"),
+		"key of a box":             spoil(page, "167"),
+		"trap value of a box":      spoil(page, "24"),
+		"trap of a box":            spoil(page, "wrong-operation"),
+		"solution line of a sheet": spoil(sheet, "3x = 6"),
 	} {
 		if len(found(v, src[v.ID])) == 0 {
 			t.Errorf("%s: not caught", name)
 		}
 	}
-}
-
-func mustEssays(t *testing.T) *sample.Essays {
-	t.Helper()
-	es, err := sample.ReadEssays(bytes.NewReader(readRoot(t, inputs[3])))
-	if err != nil {
-		t.Fatal(err)
-	}
-	return es
 }
 
 // squeeze joins texts without their spaces and box marks, so that a line of a workbook, its pieces

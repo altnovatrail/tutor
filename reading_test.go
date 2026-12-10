@@ -54,14 +54,9 @@ func TestReadSheetSingle(t *testing.T) {
 	if err != nil || !a.Admitted || len(e.Models) != 1 || e.Models[0].Name() != "claude-haiku-5-5 medium" {
 		t.Errorf("the choice of a sheet: %+v, %+v, %v", e, a, err)
 	}
-	// The words and the reading of an essay ask what they asked: Opus.
-	for _, c := range []Call{CallWords, CallEssay} {
-		if c == CallEssay {
-			admitEssay(t)
-		}
-		if e, a, err := lib.ChooseCall(c, platform); err != nil || !a.Admitted || len(e.Models) != 1 || e.Models[0].ID != "claude-opus-5-5" {
-			t.Errorf("the choice of %s: %+v, %+v, %v", c, e, a, err)
-		}
+	// The words ask what they asked: Opus.
+	if e, a, err := lib.ChooseCall(CallWords, platform); err != nil || !a.Admitted || len(e.Models) != 1 || e.Models[0].ID != "claude-opus-5-5" {
+		t.Errorf("the choice of the words: %+v, %+v, %v", e, a, err)
 	}
 }
 

@@ -1,0 +1,32 @@
+# A task on a widget whose scene holds a string that shows its key: the widget may draw it beside the
+# task, so the key is found in a text the learner sees with its item, and is not searched; its leak
+# phrase still is. A number of a scene that is no string, as the 3 of a hop, shows nothing.
+task:
+  id: stones-to-the-flag
+  statement:
+    - text: The frog hops from stone to stone. On which stone does it stand after two hops?
+  canvas:
+    kind: handwriting_sheet
+  widget:
+    kind: line
+    scene_schema: 1
+    scene:
+      places: [stone 1, stone 2, stone 3, stone 4]
+      hops: [1]
+      goal: {after: 2}
+  items:
+    - answer_slots:
+        - binding: anywhere
+          check: {kind: number, key: "3"}
+  leak_phrases: [the third stone]
+  solution:
+    - text: "From stone 1 two hops reach stone 3."
+  skills:
+    primary: [counting-gaps]
+  band: grades-1-2
+  difficulty: 1
+texts:
+  - text: It stands on stone 3.
+    leaks: []
+  - text: It stands on the third stone.
+    leaks: [the third stone]

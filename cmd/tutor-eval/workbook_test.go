@@ -265,7 +265,7 @@ func TestAdmitWorkbookRun(t *testing.T) {
 	if code, out, _ := runIt("admit", pair); code != exitOK || strings.Contains(out, "mirrored") || !strings.Contains(out, "- stage: none: it is a run of the workbook, whose rule is AdmitWorkbook\n") || !strings.HasSuffix(out, "\n\n") {
 		t.Errorf("admit of a sheet ends %d:\n%s", code, out)
 	}
-	if code, _, errs := runIt("admit", "-kind", "page", pair); code != exitUsage || !strings.Contains(errs, "give sheet, workbook or essay") {
+	if code, _, errs := runIt("admit", "-kind", "page", pair); code != exitUsage || !strings.Contains(errs, "give sheet or workbook") {
 		t.Errorf("admit -kind page ends %d: %s", code, errs)
 	}
 	if code, _, errs := runMeasure("yes\n", "-kind", "workbook", "-workbook", theWorkbook, "-dir", drawnOf(t, theWorkbook), "-part", "dev", "-stub", "-reads", "plain,bare", "-log", log+"2"); code != exitUsage || !strings.Contains(errs, "or plain alone") {
@@ -300,7 +300,7 @@ func TestRunWorkbook(t *testing.T) {
 	}{
 		{[]string{"-bank", "x"}, "-bank names sheets, and the workbook reads its own file"},
 		{[]string{"-seed", "2"}, "flag provided but not defined: -seed"},
-		{[]string{"-essays", theEssays}, "-essays is not for -kind workbook"},
+		{[]string{"-paper", theWorkbook}, "-paper is not for -kind workbook"},
 		{[]string{"-set", "a,b,c"}, "-set names sheets"},
 		{[]string{"-reads", "keys"}, `-reads is "keys": for the workbook, give bare, captions or heights, joined by commas, or plain alone`},
 		// The tests run in cmd/tutor-eval, where synthetic is a folder git does not ignore.
@@ -311,7 +311,7 @@ func TestRunWorkbook(t *testing.T) {
 			t.Errorf("%v: ends %d, %q; want %q", c.args, code, errs, c.says)
 		}
 	}
-	if code, _, errs := runMeasure("yes\n", "-part", "dev", "-stub", "-workbook", theWorkbook); code != exitUsage || !strings.Contains(errs, "-workbook, -essays and -paper are for -kind workbook, essay and those of paper") {
+	if code, _, errs := runMeasure("yes\n", "-part", "dev", "-stub", "-workbook", theWorkbook); code != exitUsage || !strings.Contains(errs, "-workbook and -paper are for -kind workbook and those of paper") {
 		t.Errorf("the judge with -workbook ends %d, %q", code, errs)
 	}
 	if code, _, errs := runMeasure("yes\n", "-kind", "workbook", "-part", "dev", "-stub"); code != exitUsage || !strings.Contains(errs, "cmd/tutor-eval/synthetic/workbook is in the git work tree") {

@@ -39,7 +39,7 @@ type Item struct {
 }
 
 // Key is the key of a check, by the check's kind, as the task writes it. Only number, fraction,
-// choice and time have one: a predicate or a rubric gives no Key.
+// choice and time have one: a predicate gives no Key.
 type Key struct {
 	Kind  string
 	Value string

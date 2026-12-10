@@ -4,7 +4,6 @@ import (
 	"encoding/csv"
 	"fmt"
 	"io"
-	"strconv"
 	"strings"
 
 	evalv1 "github.com/altnovatrail/spec/contracts/novatrail/eval/v1"
@@ -17,7 +16,7 @@ import (
 
 // causes are the causes of an unchecked reading, in the order the eval protocol names them.
 var causes = []evalv1.UncheckedCause{evalv1.UncheckedCause_UNCHECKED_CAUSE_FAILURE, evalv1.UncheckedCause_UNCHECKED_CAUSE_LIMIT,
-	evalv1.UncheckedCause_UNCHECKED_CAUSE_INVALID, evalv1.UncheckedCause_UNCHECKED_CAUSE_CHECK, evalv1.UncheckedCause_UNCHECKED_CAUSE_NO_MARK}
+	evalv1.UncheckedCause_UNCHECKED_CAUSE_INVALID, evalv1.UncheckedCause_UNCHECKED_CAUSE_CHECK}
 
 // ReportFile is the name of the file of a runner's report beside its log: the log's name without its
 // .jsonl, the report's name, and .report.json.
@@ -27,14 +26,12 @@ func ReportFile(logBase, name string) string { return logBase + "." + name + ".r
 func counted(c Count) string { return fmt.Sprintf("%d of %d", c.Events, c.Of) }
 
 // causesOf are the unchecked readings by cause, as the section writes them: failure / limit /
-// invalid, and the check of an answer slot, or no mark of an essay, whose rubric has no check.
-func causesOf(m map[evalv1.UncheckedCause]int, essays bool) string {
-	last := evalv1.UncheckedCause_UNCHECKED_CAUSE_CHECK
-	if essays {
-		last = evalv1.UncheckedCause_UNCHECKED_CAUSE_NO_MARK
+// invalid / the check of an answer slot.
+func causesOf(m map[evalv1.UncheckedCause]int) string {
+	parts := make([]string, len(causes))
+	for i, c := range causes {
+		parts[i] = itoa(m[c])
 	}
-	parts := []string{itoa(m[evalv1.UncheckedCause_UNCHECKED_CAUSE_FAILURE]), itoa(m[evalv1.UncheckedCause_UNCHECKED_CAUSE_LIMIT]),
-		itoa(m[evalv1.UncheckedCause_UNCHECKED_CAUSE_INVALID]), itoa(m[last])}
 	return strings.Join(parts, " / ")
 }
 
@@ -67,40 +64,22 @@ func markdownProtocol(b *strings.Builder, logName string, reports []Named, refus
 	base := strings.TrimSuffix(logName, ".jsonl")
 	fmt.Fprintf(b, "\n## The runner's reports of the protocol\n\nEach is a file beside the log, %s, the message Report of novatrail.eval.v1 that the CI of modules and the rule of admission read: a reader alone, with all its repeats, or a pair joined by module-kit, of what the platform asks. Its verdicts are module-kit's; the measures below are counted from its records, all repeats together.\n\n",
 		ReportFile(base, "<reader>"))
-	reading := reports[0].Report.GetCapability() == evalv1.Capability_CAPABILITY_HANDWRITING_READING
-	if reading {
-		b.WriteString("| Report | Readers | Repeats | Samples measured | Refused | Answer slots | Readings | False alarm | False \"correct\" | Needless \"unreadable\" | \"Unreadable\" kept | Another trap | Unchecked: failure / limit / invalid / check |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
-		for _, n := range reports {
-			m := MeasuresOf(n.Report).Reading
-			measured, refusedN := samplesOf(n.Report)
-			for _, g := range []struct {
-				name string
-				of   SlotMeasures
-			}{{"", m.All}, {", mirrored", m.Mirrored}, {", crossed out", m.CrossedOut}} {
-				if g.name != "" && g.of.Readings == 0 {
-					continue
-				}
-				fmt.Fprintf(b, "| %s%s | %s | %d | %d | %d | %s | %d | %s | %s | %s | %s | %s | %s |\n", n.Name, g.name, readersOf(n.Report), n.Report.GetRepeats(), measured, refusedN,
-					slotsOf(n.Report, g.name), g.of.Readings, counted(g.of.FalseAlarm), counted(g.of.FalseCorrect), counted(g.of.Needless), counted(g.of.Kept), counted(g.of.OtherTrap), causesOf(g.of.Unchecked, false))
+	b.WriteString("| Report | Readers | Repeats | Samples measured | Refused | Answer slots | Readings | False alarm | False \"correct\" | Needless \"unreadable\" | \"Unreadable\" kept | Another trap | Unchecked: failure / limit / invalid / check |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
+	for _, n := range reports {
+		m := MeasuresOf(n.Report)
+		measured, refusedN := samplesOf(n.Report)
+		for _, g := range []struct {
+			name string
+			of   SlotMeasures
+		}{{"", m.All}, {", mirrored", m.Mirrored}, {", crossed out", m.CrossedOut}} {
+			if g.name != "" && g.of.Readings == 0 {
+				continue
 			}
+			fmt.Fprintf(b, "| %s%s | %s | %d | %d | %d | %s | %d | %s | %s | %s | %s | %s | %s |\n", n.Name, g.name, readersOf(n.Report), n.Report.GetRepeats(), measured, refusedN,
+				slotsOf(n.Report, g.name), g.of.Readings, counted(g.of.FalseAlarm), counted(g.of.FalseCorrect), counted(g.of.Needless), counted(g.of.Kept), counted(g.of.OtherTrap), causesOf(g.of.Unchecked))
 		}
-		b.WriteString("\nA false alarm, the main measure, is a reading \"not yet\" of an answer slot whose truth is not; a digit written mirrored, whose truth is \"unreadable\", counts in it. Each share is among the readings the eval protocol names for it; an unchecked reading is counted only by its cause.\n")
-	} else {
-		b.WriteString("| Report | Reader | Repeats | Samples measured | Refused | Readings | Needless \"unreadable\" | False alarm | Agreement | Marks of none | Unchecked: failure / limit / invalid / no mark |\n|---|---|---|---|---|---|---|---|---|---|---|\n")
-		var crit strings.Builder
-		for _, n := range reports {
-			m := MeasuresOf(n.Report).Essay
-			measured, refusedN := samplesOf(n.Report)
-			fmt.Fprintf(b, "| %s | %s | %d | %d | %d | %d | %s | %s | %s | %d | %s |\n", n.Name, readersOf(n.Report), n.Report.GetRepeats(), measured, refusedN, m.Readings,
-				counted(m.Needless), counted(m.FalseAlarm), counted(m.Agreement), m.None, causesOf(m.Unchecked, true))
-			for _, c := range m.Criteria {
-				fmt.Fprintf(&crit, "| %s | %d | %s | %s | %d | %s |\n", n.Name, c.Criterion, counted(c.FalseAlarm), counted(c.Agreement), c.None, kappaText(c.Kappa))
-			}
-		}
-		b.WriteString("\nBy criterion, by its place in the rubric:\n\n| Report | Criterion | False alarm | Agreement | Marks of none | κ |\n|---|---|---|---|---|---|\n")
-		b.WriteString(crit.String())
-		b.WriteString("\nA false alarm, the main measure, is a criterion AI marks not met that the people marked met, among the people's marks met; the agreement is the share of AI's marks that are the people's; AI's marks of none are counted apart. κ is Cohen's, none where p_e is 1.\n")
 	}
+	b.WriteString("\nA false alarm, the main measure, is a reading \"not yet\" of an answer slot whose truth is not; a digit written mirrored, whose truth is \"unreadable\", counts in it. Each share is among the readings the eval protocol names for it; an unchecked reading is counted only by its cause.\n")
 	var unnamed []string
 	for _, x := range refused {
 		if x.Sample == "" {
@@ -126,30 +105,19 @@ func slotsOf(r *evalv1.Report, group string) string {
 	return itoa(n)
 }
 
-// kappaText is κ to two places, or a dash where there is none.
-func kappaText(k *float64) string {
-	if k == nil {
-		return "—"
-	}
-	return strconv.FormatFloat(*k, 'f', 2, 64)
-}
-
 // ProtocolCSV writes the measures of the runner's reports as CSV, a row for each group of each
-// report: all its answer slots, the mirrored and the crossed out, or in a run of assessment all its
-// criteria and each.
+// report: all its answer slots, the mirrored and the crossed out.
 func protocolCSV(w io.Writer, reports []Named) error {
 	cw := csv.NewWriter(w)
 	rows := [][]string{{"report", "readers", "repeats", "measured", "refused", "group", "readings", "false_alarm", "false_alarm_of", "false_correct", "false_correct_of",
-		"needless_unreadable", "needless_unreadable_of", "unreadable_kept", "unreadable_kept_of", "another_trap", "another_trap_of", "agreement", "agreement_of", "none", "kappa",
-		"unchecked_failure", "unchecked_limit", "unchecked_invalid", "unchecked_check", "unchecked_no_mark"}}
-	empty := Count{}
-	row := func(n Named, group string, readings int, fa, fc, nu, uk, at, ag Count, none int, k string, un map[evalv1.UncheckedCause]int) {
+		"needless_unreadable", "needless_unreadable_of", "unreadable_kept", "unreadable_kept_of", "another_trap", "another_trap_of",
+		"unchecked_failure", "unchecked_limit", "unchecked_invalid", "unchecked_check"}}
+	row := func(n Named, group string, readings int, fa, fc, nu, uk, at Count, un map[evalv1.UncheckedCause]int) {
 		measured, refused := samplesOf(n.Report)
 		r := []string{n.Name, readersOf(n.Report), itoa(int(n.Report.GetRepeats())), itoa(measured), itoa(refused), group, itoa(readings)}
-		for _, c := range []Count{fa, fc, nu, uk, at, ag} {
+		for _, c := range []Count{fa, fc, nu, uk, at} {
 			r = append(r, itoa(c.Events), itoa(c.Of))
 		}
-		r = append(r, itoa(none), k)
 		for _, c := range causes {
 			r = append(r, itoa(un[c]))
 		}
@@ -157,23 +125,11 @@ func protocolCSV(w io.Writer, reports []Named) error {
 	}
 	for _, n := range reports {
 		m := MeasuresOf(n.Report)
-		if m.Reading != nil {
-			for _, g := range []struct {
-				name string
-				of   SlotMeasures
-			}{{"all", m.Reading.All}, {"mirrored", m.Reading.Mirrored}, {"crossed_out", m.Reading.CrossedOut}} {
-				row(n, g.name, g.of.Readings, g.of.FalseAlarm, g.of.FalseCorrect, g.of.Needless, g.of.Kept, g.of.OtherTrap, empty, 0, "", g.of.Unchecked)
-			}
-			continue
-		}
-		e := m.Essay
-		row(n, "all", e.Readings, e.FalseAlarm, empty, e.Needless, empty, empty, e.Agreement, e.None, "", e.Unchecked)
-		for _, c := range e.Criteria {
-			k := ""
-			if c.Kappa != nil {
-				k = strconv.FormatFloat(*c.Kappa, 'f', 4, 64)
-			}
-			row(n, "criterion "+itoa(c.Criterion), 0, c.FalseAlarm, empty, empty, empty, empty, c.Agreement, c.None, k, nil)
+		for _, g := range []struct {
+			name string
+			of   SlotMeasures
+		}{{"all", m.All}, {"mirrored", m.Mirrored}, {"crossed_out", m.CrossedOut}} {
+			row(n, g.name, g.of.Readings, g.of.FalseAlarm, g.of.FalseCorrect, g.of.Needless, g.of.Kept, g.of.OtherTrap, g.of.Unchecked)
 		}
 	}
 	if err := cw.WriteAll(rows); err != nil {

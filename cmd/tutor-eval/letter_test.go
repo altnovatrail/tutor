@@ -100,7 +100,7 @@ func TestLetterOnTheStub(t *testing.T) {
 		{[]string{"-kind", "letter", "-cases", letterCases, "-case-kinds", "rung"}, exitUsage, "the letter asks every case of its set"},
 		{[]string{"-kind", "letter", "-cases", letterCases, "-dir", dir}, exitUsage, "the letter asks its cases, with no picture"},
 		{[]string{"-kind", "letter", "-cases", letterCases, "-bank", letterCases}, exitUsage, "-bank names sheets, and the letter reads its own file: give -cases\n"},
-		{[]string{"-kind", "letter", "-cases", letterCases, "-essays", letterCases}, exitUsage, "-essays is not for -kind letter: give -cases\n"},
+		{[]string{"-kind", "letter", "-cases", letterCases, "-workbook", letterCases}, exitUsage, "-workbook is not for -kind letter: give -cases\n"},
 		{[]string{"-kind", "letter", "-cases", letterCases, "-part", "test"}, exitUsage, `-part is "test": give all for -kind letter`},
 		{[]string{"-kind", "letter", "-cases", "../../eval/correct-cases.json", "-log", filepath.Join(dir, "c.jsonl")}, exitFail, "the cases"},
 		{[]string{"-kind", "letter", "-cases", letterCases, "-readers", "opus-high,nobody"}, exitUsage, "-readers"},

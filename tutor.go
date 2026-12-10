@@ -39,8 +39,7 @@ type Config struct {
 // Reading is how the library reads the handwriting of a sheet and of a workbook page, which api
 // chooses: ReadingPair, both readers of the entry chosen, the strong one first,
 // whose readings module-kit joins, or ReadingSingle, one reader, Haiku 5.5 at
-// medium, the pair's second, whose observation is the reading. The reading of an essay is one
-// reader in both.
+// medium, the pair's second, whose observation is the reading.
 type Reading string
 
 // The modes of reading.

@@ -21,12 +21,11 @@ import (
 
 var update = flag.Bool("update", false, "write the generated sets of eval anew")
 
-// The sets the extended measurement runs on: 300 pages and 300 essays, from the seed 1.
+// The set the extended measurement runs on: 300 pages, from the seed 1.
 const (
 	setSize      = 300
 	setSeed      = 1
 	workbookFile = "../../eval/workbook-gen.json"
-	essaysFile   = "../../eval/essays-gen.json"
 )
 
 // golden compares a set, as the repository writes it, with its file in eval, or writes the file

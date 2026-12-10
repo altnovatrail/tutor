@@ -87,47 +87,6 @@ func TestCorrect(t *testing.T) {
 	}
 }
 
-// The rule of feedback, part by part, against the text read.
-func TestFeedback(t *testing.T) {
-	read := "My best day. We went to the sea and we swam all day long."
-	en80 := strings.Repeat("good ", 79) + "work."
-	en81 := strings.Repeat("good ", 80) + "work."
-	cases := []struct {
-		name, text, lang string
-		want             []Breach
-	}{
-		{"three sentences", "You wrote well. Your title is clear. Add one more detail.", "en", nil},
-		{"four sentences", "Good. Clear. Short. Add more.", "en", []Breach{Sentences}},
-		{"80 words", en80, "en", nil},
-		{"81 words", en81, "en", []Breach{Words}},
-		{"no word", "", "en", []Breach{Words}},
-		{"a quote of the learner", `I liked "we swam all day long".`, "en", nil},
-		{"a quote in other case and marks", `I liked “We SWAM all day.”`, "en", nil},
-		{"a quote not the learner's", `Try "we swam in the warm sea".`, "en", []Breach{Quote}},
-		{"a short quote is no quote", `Write "the sea was" better.`, "en", nil},
-		{"Cyrillic in English", "Хорошо written.", "en", []Breach{Script}},
-		{"no limit in Spanish", strings.Repeat("bien ", 100) + "hecho.", "es", nil},
-		{"an apostrophe in a quote", "I liked ‘we didn’t swim in the warm sea at all’.", "en", []Breach{Quote}},
-		{"an apostrophe in the learner's quote", "I liked ‘we swam all day long’ and that’s all.", "en", nil},
-		{"a German quote", "Try „we swam in the warm sea“ here.", "en", []Breach{Quote}},
-		{"a full-width quote", "Try ＂we swam in the warm sea＂ here.", "en", []Breach{Quote}},
-		{"an unclosed quote", "Try \"we swam in the warm sea", "en", []Breach{Quote}},
-		{"a letter as written", "Good 𝑥 work.", "en", []Breach{Script}},
-		{"no language", "Good work.", "", []Breach{Language}},
-	}
-	for _, c := range cases {
-		if got := Feedback(c.text, read, c.lang); !slices.Equal(got, c.want) {
-			t.Errorf("%s: %v, want %v", c.name, got, c.want)
-		}
-	}
-	if got, n := FeedbackForm(strings.Repeat("good ", 61), read, "en", 60); !slices.Equal(got, []Breach{Words}) || n != 61 {
-		t.Errorf("61 words against 60: %v, %d", got, n)
-	}
-	if FeedbackWords("en") != 80 || FeedbackWords("ru") != 0 {
-		t.Errorf("the limits are %d and %d", FeedbackWords("en"), FeedbackWords("ru"))
-	}
-}
-
 func TestCount(t *testing.T) {
 	cases := []struct {
 		text                    string
@@ -145,9 +104,6 @@ func TestCount(t *testing.T) {
 		if s != c.sentences || q != c.questions || n != c.n {
 			t.Errorf("%q: %d sentences, %d questions, %d words; want %d, %d, %d", c.text, s, q, n, c.sentences, c.questions, c.n)
 		}
-	}
-	if got := quoted(`a "b c" and «d» and “e” and "unclosed`); !slices.Equal(got, []string{"b c", "d", "e", "unclosed"}) {
-		t.Errorf("quoted = %q", got)
 	}
 	if got := Plain("Don’t, SWIM!"); !slices.Equal(got, []string{"don't", "swim"}) {
 		t.Errorf("Plain = %q", got)

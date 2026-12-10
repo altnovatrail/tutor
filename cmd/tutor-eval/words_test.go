@@ -82,7 +82,7 @@ func TestWordsOnTheStub(t *testing.T) {
 	log := filepath.Join(parent, "runs", "20261026-123000-000-hint-words-v1-all.jsonl")
 	code, out, errs = runJudge("yes\n", noKey, "-stub", "-log", log)
 	judged := strings.TrimSuffix(log, ".jsonl") + ".judge.jsonl"
-	if code != exitOK || !strings.HasPrefix(out, "The hints of "+log+" that came, each judged once by sonnet-low, in version 4 of the judge's prompt.\n330 calls") || !strings.HasSuffix(out, "The log: "+judged+"\n") {
+	if code != exitOK || !strings.HasPrefix(out, "The hints of "+log+" that came, each judged once by sonnet-low, in version 5 of the judge's prompt.\n330 calls") || !strings.HasSuffix(out, "The log: "+judged+"\n") {
 		t.Fatalf("the judge ends %d: %s%s", code, out, errs)
 	}
 	if code, out, errs := runIt("report", log); code != exitOK || !strings.Contains(out, "opus-high: leaked before the check 0 of 330") {
@@ -95,10 +95,10 @@ func TestWordsOnTheStub(t *testing.T) {
 		t.Errorf("a judge over a log of it: %d %s", code, errs)
 	}
 	controls := filepath.Join(t.TempDir(), "controls.jsonl")
-	if code, out, errs := runJudge("yes\n", noKey, "-stub", "-controls", wordsJudge, "-out", controls); code != exitOK || !strings.HasPrefix(out, "The 68 control phrases of "+wordsJudge) {
+	if code, out, errs := runJudge("yes\n", noKey, "-stub", "-controls", wordsJudge, "-out", controls); code != exitOK || !strings.HasPrefix(out, "The 63 control phrases of "+wordsJudge) {
 		t.Errorf("the controls: %d %s%s", code, out, errs)
 	}
-	if code, out, errs := runIt("report", controls); code != exitOK || !strings.HasPrefix(out, "The judge passes all 68 control phrases, 68 of them with all four answers as expected.\n") {
+	if code, out, errs := runIt("report", controls); code != exitOK || !strings.HasPrefix(out, "The judge passes all 63 control phrases, 63 of them with all four answers as expected.\n") {
 		t.Errorf("the report of the controls: %d %s%s", code, out, errs)
 	}
 	if code, out, _ := runJudge("no\n", noKey, "-stub", "-controls", wordsJudge, "-out", filepath.Join(t.TempDir(), "c.jsonl")); code != exitOK || !strings.HasSuffix(out, "The run is not started.\n") {
@@ -250,7 +250,7 @@ func TestAdmitWordsCommand(t *testing.T) {
 		}
 	}
 	code, out, errs := runIt("admit-words", "-controls", controls, log)
-	if code != exitOK || !strings.Contains(out, "- stage: author\n") || !strings.Contains(out, "- judge: sonnet-low, right on 68 of 68 control phrases\n") ||
+	if code != exitOK || !strings.Contains(out, "- stage: author\n") || !strings.Contains(out, "- judge: sonnet-low, right on 63 of 63 control phrases\n") ||
 		!strings.Contains(out, "- calls: 150, hints that came 150") || strings.Count(out, ": sha256 ") != 3 {
 		t.Errorf("admit-words = %d: %s%s", code, out, errs)
 	}

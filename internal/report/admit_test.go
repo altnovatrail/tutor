@@ -96,7 +96,7 @@ func TestAdmitRefuses(t *testing.T) {
 	}
 	cases := map[string]func(*evalv1.Report){
 		"verdicts":        func(r *evalv1.Report) { r.Verdicts.Code = evalv1.VerdictCode_VERDICT_CODE_RUNNER },
-		"handwriting":     func(r *evalv1.Report) { r.Capability = evalv1.Capability_CAPABILITY_RUBRIC_ASSESSMENT },
+		"handwriting":     func(r *evalv1.Report) { r.Capability = evalv1.Capability_CAPABILITY_UNSPECIFIED },
 		"names 0 readers": func(r *evalv1.Report) { r.Readers = nil },
 		"names 1 readers": func(r *evalv1.Report) { r.Readers = r.Readers[:1] },
 		"refused 1": func(r *evalv1.Report) {
@@ -233,7 +233,7 @@ func TestAdmitWorkbook(t *testing.T) {
 func TestAdmitWorkbookRefuses(t *testing.T) {
 	cases := map[string]func(*evalv1.Report){
 		"verdicts":        func(r *evalv1.Report) { r.Verdicts.Code = evalv1.VerdictCode_VERDICT_CODE_RUNNER },
-		"handwriting":     func(r *evalv1.Report) { r.Capability = evalv1.Capability_CAPABILITY_RUBRIC_ASSESSMENT },
+		"handwriting":     func(r *evalv1.Report) { r.Capability = evalv1.Capability_CAPABILITY_UNSPECIFIED },
 		"names 1 readers": func(r *evalv1.Report) { r.Readers = r.Readers[:1] },
 		"refused 1": func(r *evalv1.Report) {
 			r.Samples = append(r.Samples, &evalv1.SampleResult{Sample: "page-022", Result: &evalv1.SampleResult_Refused{Refused: evalv1.Refusal_REFUSAL_CHILD}})

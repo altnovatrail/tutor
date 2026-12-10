@@ -2,9 +2,9 @@
 // same code that api calls, and reports how they did. Its run command runs the calls of a kind on
 // the runner: the judge of the measurement of the writing process, the reading of a sheet
 // into an observation, the hint, which the run checks for leaks and its form, the reading of the
-// boxes of a page of the workbook, or the assessment of an essay by its rubric, and its report
-// command reports on a run by the kind of its log; its other commands serve the board, check the
-// files of banks, sheet plans, the workbook and the essays, convert the sheets of tutor-sample v0
+// boxes of a page of the workbook, and its report command reports on a run by the kind of its log;
+// its other commands serve the board, check the files of banks, sheet plans and the workbook,
+// convert the sheets of tutor-sample v0
 // to samples of spec's eval protocol, write the open views of the measurement's tasks for canvas's
 // sample page, and make and judge the set of the tutor's words: run it without arguments for its
 // commands.
@@ -49,7 +49,7 @@ const usage = `usage:
                              the tasks of tutor's tags they name, whose trees are in -at: each
                              held to spec's rules, read, and run on the stub with its reports;
                              it fails on a sample it cannot read or refuses but as a child's
-  tutor-eval check FILE...   check banks, sheet plans, the pages of the workbook and the essays;
+  tutor-eval check FILE...   check banks, sheet plans and the pages of the workbook;
                              plans against a bank given with them
   tutor-eval convert -from D [-to D] [-bank F] [-plan F] [-seed N] [-shift S] [-writer-code F]
                              write the sheets of tutor-sample v0 in -from as samples of the
@@ -62,16 +62,16 @@ const usage = `usage:
                              just sample-check checks; with -png, its pictures too, in a
                              directory of their own; -shift, how far the answer's last digit
                              of a near sheet leans toward its pair, 0.1 by default
-  tutor-eval draw -workbook F|-essays F [-seed N] [-dir D] [-png D]
-                             draw by code every page of the workbook or essay of the file not
-                             drawn yet, as page-NN.json or essay-NN.json, a sample of the
+  tutor-eval draw -workbook F [-seed N] [-dir D] [-png D]
+                             draw by code every page of the workbook of the file not
+                             drawn yet, as page-NN.json, a sample of the
                              protocol, into -dir, synthetic/ and the file's name by default;
                              with -png, the crops at 32 px, what a model sees, in synthetic
   tutor-eval gen sheets|near [-tasks N] [-seed N] [-prefix P] -bank F -plan F
-  tutor-eval gen workbook|essays [-n N] [-seed N] -file F
+  tutor-eval gen workbook [-n N] [-seed N] -file F
                              make, with their truth by construction, a bank of tasks and a plan
                              of their sheets — sheets of lines, six a task, or sheets of the
-                             near key, two a task — or pages of the workbook or essays; new
+                             near key, two a task — or pages of the workbook; new
                              files only
   tutor-eval gen paper [-n N] [-seed N] -file F
                              make the set of a task from paper: the cases of five kinds, each
@@ -95,10 +95,10 @@ const usage = `usage:
                              handwriting
   tutor-eval split -seed N [-dev K] [-dir D] [-bank F] [-plan F]
                              divide the recorded sheets into development and test, once
-  tutor-eval run -part dev|test|all|recorded [-kind judge|reading|hint|correct|workbook|essay|letter|statement|check|finding]
+  tutor-eval run -part dev|test|all|recorded [-kind judge|reading|hint|correct|workbook|letter|statement|check|finding]
                  [-repeats N] [-max-usd N] [-log F] [-stub] [-dir D] [-bank F] [-plan F] [-set D,B,P]...
-                 [-reads LIST] [-workbook F] [-essays F] [-paper F] [-readers LIST]
-                 [-two] [-cases F] [-case-kinds LIST]
+                 [-reads LIST] [-workbook F] [-paper F] [-readers LIST]
+                 [-cases F] [-case-kinds LIST]
                              run the calls of a kind on a part of the split, or on all the
                              sheets, of one set or, for a reading or a hint, of each -set: the
                              estimate first, then calls to Claude once you type yes, and a log of
@@ -108,10 +108,7 @@ const usage = `usage:
                              Russian and English, and checked for leaks and its form; the
                              workbook reads the pages of a part of -workbook, as their samples
                              in -dir hold them, a call a page, captions by default or bare
-                             alone, and logs in synthetic/runs; the essay assesses the essays of
-                             a part of -essays, their samples in -dir, by their rubric, a call an
-                             essay, or with -two the reading and the assessment of the text it
-                             read, and logs there too; -dir is synthetic/ and the file's name by
+                             alone, and logs in synthetic/runs; -dir is synthetic/ and the file's name by
                              default; a hint with -cases asks the cases of the set of the words
                              on the one set of their plan, those of the kinds -case-kinds names,
                              and with -part recorded those of the sheets recorded so far; the
@@ -125,8 +122,8 @@ const usage = `usage:
                              names others, checks each letter's form as the library does, and
                              logs in synthetic/runs
   tutor-eval judge-words -log F|-controls F [-judge C] [-max-usd N] [-out F] [-stub]
-                             judge the hints of a log of the set of the words, the feedback
-                             of a log of the essays in two calls, run where that run ran, or the judge's
+                             judge the hints of a log of the set of the words, the words
+                             of a log of the words after a correct answer, or the judge's
                              control phrases: whether each tells the learner's sex, keeps to
                              the task, suits a child and takes up the note at the side; the
                              estimate first, then calls once you type yes, and a log beside
@@ -156,12 +153,10 @@ const usage = `usage:
                              the key, with the numbers in Markdown and CSV; of the hint, the leaks,
                              the form, the fallback texts and the place in Markdown and CSV, and
                              about 30 hints to read in .hints.md; of the workbook, the boxes, the
-                             items, the line of the item and the heights; of the essays, the
-                             criteria, the reading and the feedback, and the feedback to read in
-                             .feedback.md; of a call of a task from paper, the share right by
+                             items, the line of the item and the heights; of a call of a task from paper, the share right by
                              the configurations and the kinds of case; beside the log; the
                              logs of the letter and its judge are read by admit-letter. A run of
-                             the reading, the workbook or the essays on samples of the
+                             the reading or the workbook on samples of the
                              protocol gets the runner's reports too, .<reader>.report.json for
                              each reader and pair, and their measures in .protocol.csv
   tutor-eval admit [-kind sheet|workbook] REPORT...
@@ -175,13 +170,9 @@ const usage = `usage:
                              check the pages of the workbook, read the samples of them that
                              draw drew, and sum up their boxes, the samples read and refused,
                              and the crops of the filled boxes at each height
-  tutor-eval essays [-file F] [-dir D]
-                             check the essays, read the samples of them that draw drew, and sum
-                             up their unmet criteria, the samples read and refused, their words,
-                             sentences and lines, and the crops of their pages
   tutor-eval open -file F FILE...
-                             write the open views of the tasks of banks, the workbook and the
-                             essays, without their keys, solutions, traps or checks, into a new
+                             write the open views of the tasks of banks and the workbook,
+                             without their keys, solutions, traps or checks, into a new
                              file for canvas's sample page; run it from the repository's root
   tutor-eval -version        print the version
 `
@@ -255,8 +246,6 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runJudgeWords(context.Background(), operands, os.Stdin, stdout, stderr, os.Getenv, time.Now)
 	case "workbook":
 		return runWorkbook(operands, stdout, stderr)
-	case "essays":
-		return runEssays(operands, stdout, stderr)
 	case "open":
 		return runOpen(operands, stdout, stderr)
 	default:
@@ -348,17 +337,8 @@ func check(paths []string, stdout, stderr io.Writer) int {
 			if _, err := fmt.Fprintf(stdout, "%s: ok, workbook of %s\n", path, workbookSize(wb)); err != nil {
 				return exitFail
 			}
-		case sample.EssaysFormat:
-			es, err := sample.ReadEssays(bytes.NewReader(data))
-			if err != nil {
-				fail(path, err)
-				continue
-			}
-			if _, err := fmt.Fprintf(stdout, "%s: ok, %s\n", path, essaysSize(es)); err != nil {
-				return exitFail
-			}
 		default:
-			fail(path, fmt.Errorf("format %q is not %q, %q, %q or %q", head.Format, sample.BankFormat, sample.PlanFormat, sample.WorkbookFormat, sample.EssaysFormat))
+			fail(path, fmt.Errorf("format %q is not %q, %q or %q", head.Format, sample.BankFormat, sample.PlanFormat, sample.WorkbookFormat))
 		}
 	}
 	for _, r := range reads {

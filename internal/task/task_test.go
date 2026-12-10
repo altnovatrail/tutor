@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io/fs"
 	"os"
@@ -29,7 +28,7 @@ import (
 const root = "../.."
 
 // files are the measurements' files of tasks, by their paths in the repository, with the number of
-// tasks each holds: the banks of the sheets, the workbooks and the essays.
+// tasks each holds: the banks of the sheets and the workbooks.
 var files = map[string]int{
 	"eval/bank.json":             10,
 	"eval/free-bank.json":        6,
@@ -42,8 +41,6 @@ var files = map[string]int{
 	"eval/lines-gen-5-bank.json": 10,
 	"eval/workbook.json":         20,
 	"eval/workbook-gen.json":     300,
-	"eval/essays.json":           20,
-	"eval/essays-gen.json":       300,
 	"eval/author-bank.json":      9,
 }
 
@@ -104,11 +101,7 @@ func TestRead(t *testing.T) {
 		if len(f.Tasks) != want {
 			t.Errorf("%s: %d tasks, want %d", name, len(f.Tasks), want)
 		}
-		wantLang := formatv0.LanguageTag(sample.LangRussian)
-		if strings.HasPrefix(name, "eval/essays") {
-			wantLang = formatv0.LanguageTag(sample.LangEnglish)
-		}
-		if f.Language != wantLang {
+		if wantLang := formatv0.LanguageTag(sample.LangRussian); f.Language != wantLang {
 			t.Errorf("%s: language %s, want %s", name, f.Language, wantLang)
 		}
 		ids := map[formatv0.TaskID]bool{}
@@ -150,7 +143,6 @@ func TestReadRefuses(t *testing.T) {
 		"not JSON":        []byte("["),
 		"broken bank":     []byte(`{"format": "tutor-bank", "version": 0, "tasks": []}`),
 		"broken workbook": []byte(`{"format": "tutor-workbook", "version": 0, "pages": []}`),
-		"broken essays":   []byte(`{"format": "tutor-essays", "version": 0, "rubric": [], "essays": []}`),
 	} {
 		if f, err := task.Read(data); err == nil {
 			t.Errorf("%s: read %d tasks", name, len(f.Tasks))
@@ -244,27 +236,6 @@ func TestPage(t *testing.T) {
 	task.Page(&sample.WorkbookPage{Number: 1, Items: []sample.WorkbookItem{{Text: "[ ] + 1 = 2"}}})
 }
 
-// An essay's one slot is the sheet, and its check the rubric: the criteria's texts in its order.
-func TestEssay(t *testing.T) {
-	es, err := sample.ReadEssays(bytes.NewReader(readRoot(t, "eval/essays.json")))
-	if err != nil {
-		t.Fatal(err)
-	}
-	tk := task.Essay(es.Rubric, &es.Essays[0])
-	slot := tk.Items[0].AnswerSlots[0]
-	if tk.ID != "essay-01" || slot.Binding != formatv0.AnswerSlotBindingSheet || slot.Check.Kind != formatv0.CheckKindRubric {
-		t.Errorf("task %s, slot %+v", tk.ID, slot)
-	}
-	if len(slot.Check.Criteria) != len(sample.Criteria) {
-		t.Fatalf("%d criteria, want %d", len(slot.Check.Criteria), len(sample.Criteria))
-	}
-	for i, c := range es.Rubric {
-		if c.ID != sample.Criteria[i] || slot.Check.Criteria[i].Text != formatv0.Text(c.Text) {
-			t.Errorf("criterion %d: %s %q", i+1, c.ID, slot.Check.Criteria[i].Text)
-		}
-	}
-}
-
 // slotsOf is every answer slot of a task, with its place: in the item's answer slots, or among the
 // boxes of its line.
 func slotsOf(tk formatv0.Task) []verdict.AnswerSlot {
@@ -276,19 +247,13 @@ func slotsOf(tk formatv0.Task) []verdict.AnswerSlot {
 }
 
 // On every slot of every task, module-kit gives its key correct and each of its trap values not_yet
-// with its trap; a rubric gives no verdict.
+// with its trap.
 func TestKeysAndTraps(t *testing.T) {
 	ctx := context.Background()
 	for name := range files {
 		for _, tk := range readTasks(t, name).Tasks {
 			for i, slot := range slotsOf(tk) {
 				where := fmt.Sprintf("%s: %s, slot %d", name, tk.ID, i+1)
-				if slot.Check.Kind == formatv0.CheckKindRubric {
-					if _, err := verdict.OfSlot(ctx, slot, nil); !errors.Is(err, verdict.ErrNoVerdict) {
-						t.Errorf("%s: a rubric: %v", where, err)
-					}
-					continue
-				}
 				got, err := verdict.OfSlot(ctx, slot, slot.Check.Key)
 				if err != nil || got.Verdict != verdict.Correct {
 					t.Errorf("%s: the key %q is %+v, %v", where, *slot.Check.Key, got, err)
@@ -394,11 +359,11 @@ func examples(t *testing.T) (map[string]*evalv1.Sample, map[string][]string) {
 // spec's examples name tasks of tutor's files of tasks, and the task this package builds has the
 // open view of the digest each names: the eval runner finds a sample's task by it. The truth of
 // each example is a valid observation of its task, the verdicts on it are those of spec's report of
-// reading, and the essay is an assessment whose marks name criteria of its rubric.
+// reading.
 func TestExamples(t *testing.T) {
 	samples, truths := examples(t)
-	if len(samples) != 6 {
-		t.Fatalf("%d example samples, want spec's 6", len(samples))
+	if len(samples) != 5 {
+		t.Fatalf("%d example samples, want spec's 5", len(samples))
 	}
 	ctx := context.Background()
 	for id, s := range samples {
@@ -415,22 +380,6 @@ func TestExamples(t *testing.T) {
 			t.Errorf("%s: the open view of %s is %s, %v; the sample names %s", id, tk.ID, digest, err, ref.GetOpenViewDigest())
 		}
 		truth := s.GetMarkup().GetTruth()
-		if tk.Items[0].AnswerSlots != nil && tk.Items[0].AnswerSlots[0].Binding == formatv0.AnswerSlotBindingSheet {
-			sub, err := observation.Essay(tk.Items, truth)
-			if err != nil || sub != observation.SubmissionAssessment {
-				t.Errorf("%s: the essay is %s, %v", id, sub, err)
-			}
-			marks := s.GetMarkup().GetMarks().GetMarks()
-			if len(marks) == 0 {
-				t.Errorf("%s: no marks", id)
-			}
-			for _, m := range marks {
-				if m.GetCriterion() < 1 || int(m.GetCriterion()) > len(tk.Items[0].AnswerSlots[0].Check.Criteria) {
-					t.Errorf("%s: a mark of criterion %d, of a rubric of %d", id, m.GetCriterion(), len(tk.Items[0].AnswerSlots[0].Check.Criteria))
-				}
-			}
-			continue
-		}
 		if err := observation.Validate(tk.Items, truth); err != nil {
 			t.Errorf("%s: the truth: %v", id, err)
 			continue

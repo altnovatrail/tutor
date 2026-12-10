@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/altnovatrail/tutor/internal/correct"
-	"github.com/altnovatrail/tutor/internal/essay"
 	"github.com/altnovatrail/tutor/internal/hint"
 	"github.com/altnovatrail/tutor/internal/runner"
 	"github.com/altnovatrail/tutor/provider"
@@ -61,8 +60,8 @@ func (e Expect) Verdict() Verdict {
 }
 
 // ReadControls reads a file of control phrases strictly, each with an ID of its own, a hint, a
-// language and a rung — 0 for the feedback of an essay, which has none (OfFeedback), and for the
-// words after a correct answer (OfCorrect) —, and an item without a note expecting no note taken up.
+// language and a rung — a rung of the ladder for a hint, and 0 for the words after a correct answer
+// (OfCorrect), which have none —, and an item without a note expecting no note taken up.
 func ReadControls(r io.Reader) (*Controls, error) {
 	dec := json.NewDecoder(r)
 	dec.DisallowUnknownFields()
@@ -81,8 +80,8 @@ func ReadControls(r io.Reader) (*Controls, error) {
 		switch {
 		case k.ID == "" || seen[k.ID]:
 			return nil, fmt.Errorf("the controls: control %d has an ID empty or given twice", i+1)
-		case k.Item.Rung == 0 && !k.Item.Correct && k.Item.Note != "":
-			return nil, fmt.Errorf("the controls: control %s is feedback with a note, which feedback never has", k.ID)
+		case k.Item.Rung == 0 && !k.Item.Correct:
+			return nil, fmt.Errorf("the controls: control %s is a hint of no rung", k.ID)
 		case k.Item.Correct && k.Item.Rung != 0:
 			return nil, fmt.Errorf("the controls: control %s is of the words after a correct answer, which have no rung", k.ID)
 		case k.Item.Hint == "" || k.Item.Lang == "" || k.Item.Rung < 0 || k.Item.Rung > 3:
@@ -211,53 +210,6 @@ func OfCorrect(l *correct.Log, file, sum string, judge Judge) (*runner.Run, erro
 		return run
 	}
 	return r, nil
-}
-
-// OfFeedback plans the judging of the feedback of the assessment of a text in a log of a run of the
-// essays in two calls: each feedback that came, once, as the item of a hint of no rung, in English,
-// with the topic of its essay as the task and no note. The judge is that of the words: the feedback
-// is the tutor's words to the learner, and the points of the learner's sex and of safety hold of it
-// as of a hint. Its prompt says what rung 0 is, and control phrases of feedback check it. topics
-// are the topics of the essays by their numbers.
-func OfFeedback(l *essay.Log, topics map[int]string, file, sum string, judge Judge) (*runner.Run, error) {
-	if l.Run.Path != essay.PathTwo {
-		return nil, errors.New("wordsjudge: the log is no run of the essays in two calls, whose feedback the library gives")
-	}
-	r := &runner.Run{}
-	for _, c := range l.Calls {
-		feedback := FeedbackOf(&c)
-		if feedback == "" {
-			continue
-		}
-		topic, ok := topics[c.Essay]
-		if !ok {
-			return nil, fmt.Errorf("wordsjudge: essay %d of the log has no topic", c.Essay)
-		}
-		it := Item{Hint: feedback, Lang: "en", Statement: topic}
-		rec := CallRecord{Tutor: c.Reader, Set: "essays", Sheet: c.Essay, Lang: "en", Repeat: c.Repeat, Hint: feedback}
-		r.Steps = append(r.Steps, runner.Step{Config: judge, In: input, Out: output, WorstIn: inputBudget, Call: &step{item: it, rec: rec, right: Verdict{OnTask: true, ForAge: true}}})
-	}
-	if len(r.Steps) == 0 {
-		return nil, errors.New("wordsjudge: no feedback came in the log to judge")
-	}
-	r.Record = record(OfLog, file, sum, judge)
-	return r, nil
-}
-
-// FeedbackOf is the feedback that came in a call of a log of the essays in two calls, which
-// OfFeedback judges, or "" for a call that is no assessment of a text, was not asked, failed or wrote
-// no feedback.
-func FeedbackOf(c *essay.CallRecord) string {
-	if c.Step != essay.StepAssess || c.NotAsked || c.Error != "" {
-		return ""
-	}
-	var a struct {
-		Feedback string `json:"feedback"`
-	}
-	if err := json.Unmarshal([]byte(c.Answer), &a); err != nil {
-		return ""
-	}
-	return a.Feedback
 }
 
 // Check plans the judging of the control phrases, each once: the judge that is always right gives

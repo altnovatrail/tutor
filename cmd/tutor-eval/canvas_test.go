@@ -33,7 +33,7 @@ func canvasSet(t *testing.T, change func(name string, es *evalv1.Sample)) (dir, 
 		t.Fatal(err)
 	}
 	digests := map[string]string{}
-	for _, f := range []string{"bank.json", "free-bank.json", "workbook.json", "essays.json", "open-tasks.json"} {
+	for _, f := range []string{"bank.json", "free-bank.json", "workbook.json", "sheets.json", "open-tasks.json"} {
 		data, err := os.ReadFile(filepath.Join("../../eval", f))
 		if err != nil {
 			t.Fatal(err)
@@ -201,7 +201,7 @@ func TestCanvasFails(t *testing.T) {
 		}), "refused as another task: its task is of no release of tutor"},
 		"a path out of the tree": {only("a-lines.json", func(es *evalv1.Sample) { es.GetTask().GetTutor().Bank = "../x.json" }),
 			"which is no file of tutor's tree"},
-		"the essays": {only("a-lines.json", func(es *evalv1.Sample) { es.GetTask().GetTutor().Bank = "eval/essays.json" }),
+		"a plan of sheets": {only("a-lines.json", func(es *evalv1.Sample) { es.GetTask().GetTutor().Bank = "eval/sheets.json" }),
 			"not read: evalsample: the file of its task is neither a bank of sheets nor the workbook"},
 		"a page the workbook's run cannot stand for": {only("d-page.json", func(es *evalv1.Sample) {
 			es.Markup.Truth.AnswerSlots[0].Read = &observationv1.AnswerSlotObservation_Unreadable{Unreadable: observationv1.Unreadable_UNREADABLE_ILLEGIBLE}

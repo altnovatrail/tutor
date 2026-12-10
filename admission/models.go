@@ -159,10 +159,8 @@ var Admitted = []Entry{
 		Prompt: "7bbc6d32bde9e668d6257130aa5141a52a2f2c401097f4423b9431a226be24e6",
 	},
 	// The reading of a workbook page, by the sheet's pair on version 3 of the workbook's prompt,
-	// and in the mode of one reader by Haiku at medium alone, as a sheet; the reading of an essay, one
-	// reader, Haiku at medium, on version 2 of its prompt; and the assessment of the text read by the
-	// rubric, Haiku at medium, on version 3 of its prompt. All three by the author's word, without a
-	// run, until the day authorsWord names. They follow the sheet's pair, so that the first entry of
+	// and in the mode of one reader by Haiku at medium alone, as a sheet, by the author's word, without
+	// a run, until the day authorsWord names. They follow the sheet's pair, so that the first entry of
 	// the reading of handwriting, Choose's, stays the sheet's.
 	{
 		Capability: admissionv0.CapabilityHandwritingReading,
@@ -173,20 +171,6 @@ var Admitted = []Entry{
 		Stage:  StageAuthor,
 		Report: authorsWord,
 		Prompt: "26925af5e000d1c9cb30571f1e4f1b845852dedbb4da056b3b360a9eae3a5789",
-	},
-	{
-		Capability: admissionv0.CapabilityHandwritingReading,
-		Models:     []Model{{Provider: "anthropic", ID: "claude-haiku-5-5", Effort: "medium"}},
-		Stage:      StageAuthor,
-		Report:     authorsWord,
-		Prompt:     "49cc90421a42ef4d9b3e85e753288a871b0b23f7e94b6aa422928249f7222440",
-	},
-	{
-		Capability: admissionv0.CapabilityRubricAssessment,
-		Models:     []Model{{Provider: "anthropic", ID: "claude-haiku-5-5", Effort: "medium"}},
-		Stage:      StageAuthor,
-		Report:     authorsWord,
-		Prompt:     "a9bf54404fbb8215ac2def2ec16b0a053846ffb9d88ced72ca7d2560b0246cba",
 	},
 	// The three calls of a task from paper, by the author's word, without a run, until the day
 	// paperWord names, each a cascade of three attempts, the cheapest first: Haiku 5.5 at high, then

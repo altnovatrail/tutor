@@ -35,7 +35,6 @@ jobs:
         go.sum
         justfile
         LICENSE
-        internal/gen/topics.json
         internal/board/page.html
         internal/board/record.html
         eval/open-tasks.json

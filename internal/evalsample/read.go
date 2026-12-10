@@ -69,7 +69,7 @@ type Sheet struct {
 //   - its task is not the plan sheet's: another source than its set's bank, a bank of another digest,
 //     no such task, or an open view of another digest;
 //   - its markup does not fit its task: its truth is no valid observation of the task's, or gets no
-//     verdict (module-kit), or it marks criteria of a sheet with no rubric;
+//     verdict (module-kit), or it marks criteria, which no task has;
 //   - a child wrote it, whom no contract with a provider admits yet (П-3): nothing of it goes to AI.
 //
 // What the runner takes of a sample is a sheet of measurement with its history: the strokes and
@@ -218,10 +218,10 @@ func planOf(t *sample.Task, m *evalv1.Markup, o sample.Outcome, truth []Truth) *
 // task's key, with the verdicts it gave: correct is correct, not yet right is an error, an answer illegible or ambiguous is
 // unreadable, and no answer, several, or a blank sheet is no answer. A truth that is no valid
 // observation of the task, or gets no verdict, is a markup that does not fit its task, and so is a
-// mark of criteria on a sheet whose task has no rubric.
+// mark of criteria, which no task has.
 func outcomeOf(ft formatv0.Task, m *evalv1.Markup) (sample.Outcome, []verdict.ItemVerdict, *Refusal) {
 	if m.GetMarks() != nil {
-		return "", nil, refuse(evalv1.Refusal_REFUSAL_INVALID, "its markup marks criteria, and its task %s has no rubric", ft.ID)
+		return "", nil, refuse(evalv1.Refusal_REFUSAL_INVALID, "its markup marks criteria, and its task %s has none", ft.ID)
 	}
 	if err := observation.Validate(ft.Items, m.GetTruth()); err != nil {
 		return "", nil, refuse(evalv1.Refusal_REFUSAL_INVALID, "its truth is no valid observation of its task %s", ft.ID)

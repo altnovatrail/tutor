@@ -14,10 +14,8 @@ import (
 	"time"
 
 	"github.com/altnovatrail/tutor/internal/correct"
-	"github.com/altnovatrail/tutor/internal/essay"
 	"github.com/altnovatrail/tutor/internal/hint"
 	"github.com/altnovatrail/tutor/internal/runner"
-	"github.com/altnovatrail/tutor/internal/sample"
 	"github.com/altnovatrail/tutor/internal/wordsjudge"
 )
 
@@ -34,7 +32,7 @@ const judgeCap = 3.0
 func runJudgeWords(ctx context.Context, args []string, stdin io.Reader, stdout, stderr io.Writer, getenv func(string) string, now func() time.Time) int {
 	const name = "tutor-eval judge-words"
 	flags := flag.NewFlagSet(name, flag.ContinueOnError)
-	logOf := flags.String("log", "", "the log of a run of the hint on the set of the words, whose hints the judge reads, of the words after a correct answer on their set, or of the essays in two calls, whose feedback it reads")
+	logOf := flags.String("log", "", "the log of a run of the hint on the set of the words, whose hints the judge reads, or of the words after a correct answer on their set")
 	controls := flags.String("controls", "", "the file of the judge's control phrases, such as eval/words-judge.json, in place of -log")
 	judgeName := flags.String("judge", "sonnet-low", "the configuration that judges: "+strings.Join(runner.ConfigNames(), ", "))
 	maxUSD := flags.Float64("max-usd", judgeCap, "start no call that could take the run past this many US dollars")
@@ -83,9 +81,6 @@ func runJudgeWords(ctx context.Context, args []string, stdin io.Reader, stdout, 
 	if *logOf != "" {
 		var err error
 		switch runner.CallKind(data) {
-		case essay.CallKind:
-			r, err = feedbackRun(data, filepath.Base(file), sum, judge)
-			what = fmt.Sprintf("The feedback of %s that came, each judged once by %s, in version %d of the judge's prompt.\n", file, judge.Name, wordsjudge.Version)
 		case correct.CallKind:
 			what = fmt.Sprintf("The words after a correct answer of %s that came, each judged once by %s, in version %d of the judge's prompt.\n", file, judge.Name, wordsjudge.Version)
 			var l *correct.Log
@@ -137,35 +132,4 @@ func runJudgeWords(ctx context.Context, args []string, stdin io.Reader, stdout, 
 // name and .judge.jsonl, where admit-words finds it.
 func judgeLogOf(hintLog string) string {
 	return strings.TrimSuffix(hintLog, filepath.Ext(hintLog)) + ".judge.jsonl"
-}
-
-// feedbackRun plans the judging of the feedback of a log of the essays in two calls, with the topics
-// of its essays from the file of essays the log names, as the run named it, from where it ran: each
-// essay of the log must be the file's of its number, by its part and its unmet criteria, or the
-// topics would be another file's.
-func feedbackRun(data []byte, file, sum string, judge wordsjudge.Judge) (*runner.Run, error) {
-	l, err := essay.ReadLog(bytes.NewReader(data))
-	if err != nil {
-		return nil, err
-	}
-	f, err := os.Open(l.Run.File)
-	if err != nil {
-		return nil, fmt.Errorf("the essays of the log: %w", err)
-	}
-	defer func() { _ = f.Close() }()
-	es, err := sample.ReadEssays(f)
-	if err != nil {
-		return nil, err
-	}
-	topics := map[int]string{}
-	byNumber := map[int]*sample.Essay{}
-	for i, e := range es.Essays {
-		topics[e.Number], byNumber[e.Number] = e.Topic, &es.Essays[i]
-	}
-	for _, s := range l.Sheets {
-		if e := byNumber[s.Essay]; e == nil || e.Part != s.Part || !slices.Equal(e.Unmet, s.Unmet) {
-			return nil, fmt.Errorf("essay %d of the log is not the one of %s", s.Essay, l.Run.File)
-		}
-	}
-	return wordsjudge.OfFeedback(l, topics, file, sum, judge)
 }

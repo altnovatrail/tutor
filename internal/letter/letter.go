@@ -245,7 +245,9 @@ type Book struct {
 // Prompt is what a request of the letter holds: the indicators of the 28 days and, nil when the
 // learner began within them, of the 28 days before; the skills and the areas the letter may name;
 // the hardest skill, or none; the goal for the tutor; the essays with feedback; the books it may
-// offer; the language by its tag; and the presentation style, only what changes the words.
+// offer; the language by its tag; and the presentation style, only what changes the words. No task
+// is an essay, and the library leaves Essays 0: its line stays in the prompt, since the letter is
+// admitted on this version, and a version without it is admitted only once measured.
 type Prompt struct {
 	Window   Counts  `json:"window"`
 	Previous *Counts `json:"previous"`

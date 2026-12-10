@@ -484,8 +484,8 @@ func drawn(t *testing.T) []struct {
 }
 
 // testdata holds a drawn sample of each kind that tutor-eval draw draws, with the seed 1 — of the
-// sheets, a page of the workbook with every scenario of a box and both writings of a fraction, and an
-// essay —, and they are what draw writes, to the byte: CI holds them to the protocol's rules
+// sheets, and a page of the workbook with every scenario of a box and both writings of a fraction —,
+// and they are what draw writes, to the byte: CI holds them to the protocol's rules
 // with spec's sample-check (just ci-sample-check), so that a drawn file that breaks a rule fails a
 // pull request. go test -update writes them anew.
 func TestDrawn(t *testing.T) {
@@ -507,10 +507,9 @@ func TestDrawn(t *testing.T) {
 		}
 		readBack(t, got, b, d.sh)
 	}
-	w, f := readWorkbook(t), readEssays(t)
+	w := readWorkbook(t)
 	for name, data := range map[string][]byte{
 		"workbook-05.json": pageFile(t, w, &w.Workbook.Pages[4], 1),
-		"essays-16.json":   essayFile(t, f, &f.Essays.Essays[15], 1),
 	} {
 		want[name] = true
 		path := filepath.Join("testdata", name)
@@ -524,8 +523,8 @@ func TestDrawn(t *testing.T) {
 			t.Errorf("%s is not what draw writes, %v: run go test ./internal/evalsample -update to write it anew", path, err)
 		}
 	}
-	if len(want) != 9 {
-		t.Errorf("%d drawn samples, want 9: %v", len(want), want)
+	if len(want) != 8 {
+		t.Errorf("%d drawn samples, want 8: %v", len(want), want)
 	}
 	files, _ := filepath.Glob(filepath.Join("testdata", "*.json"))
 	for _, f := range files {

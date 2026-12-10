@@ -23,7 +23,6 @@ import (
 //   - Areas are the areas the letter may name, each with its words in the letter's language, else
 //     English; a skill's area and the goal's and the books' areas are among them;
 //   - Goal is the goal for the tutor, in its order, at most three items;
-//   - Essays are the essays with feedback of the window;
 //   - Books are the books the letter may offer, at most twelve, of the reading lists of the
 //     profile's modules, which serve skills or areas of the request;
 //   - Language is the letter's language, by its tag: English or Russian; Style only what of the
@@ -36,7 +35,6 @@ type LetterRequest struct {
 	Hard     string
 	Areas    []LetterArea
 	Goal     []LetterGoal
-	Essays   int
 	Books    []BookCandidate
 	Language string
 	Style    string
@@ -121,7 +119,7 @@ type LetterBook struct{ Module, Title, Author, Why string }
 
 // prompt is the request as its prompt takes it.
 func (r LetterRequest) prompt() letter.Prompt {
-	p := letter.Prompt{Window: letter.Counts(r.Window), Hard: r.Hard, Essays: r.Essays, Language: r.Language, Style: r.Style}
+	p := letter.Prompt{Window: letter.Counts(r.Window), Hard: r.Hard, Language: r.Language, Style: r.Style}
 	if r.Previous != nil {
 		c := letter.Counts(*r.Previous)
 		p.Previous = &c
