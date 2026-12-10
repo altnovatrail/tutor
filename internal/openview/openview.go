@@ -39,7 +39,7 @@ const (
 // holds. It is written here rather than read from spec.Format: the committed file names it too, so
 // a tag that changes the format changes the file's bytes, and TestPatterns fails until the move
 // writes the file anew and reviews it.
-const ModuleFormatVersion formatv0.ModuleFormatVersion = "0.6"
+const ModuleFormatVersion formatv0.ModuleFormatVersion = "0.7"
 
 // File is the file of open views: the banks of the measurement, each with its tasks.
 type File struct {

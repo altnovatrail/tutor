@@ -122,24 +122,24 @@ func TestReadRefuses(t *testing.T) {
 	}
 }
 
-// The file names the module format 0.6, which canvas's element reads, and Read refuses the same
-// file naming 0.5: a v0 reader reads only the current version.
+// The file names the module format 0.7, which canvas's element reads, and Read refuses the same
+// file naming 0.6: a v0 reader reads only the current version.
 func TestModuleFormatVersion(t *testing.T) {
 	good := string(readRoot(t, committed))
 	f, err := openview.Read([]byte(good))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if f.ModuleFormatVersion != "0.6" {
-		t.Fatalf("the file names the module format %s, not 0.6", f.ModuleFormatVersion)
+	if f.ModuleFormatVersion != "0.7" {
+		t.Fatalf("the file names the module format %s, not 0.7", f.ModuleFormatVersion)
 	}
-	old := strings.Replace(good, `"module_format_version": "0.6",`, `"module_format_version": "0.5",`, 1)
+	old := strings.Replace(good, `"module_format_version": "0.7",`, `"module_format_version": "0.6",`, 1)
 	if old == good {
-		t.Fatal("no module format version 0.6 in the file")
+		t.Fatal("no module format version 0.7 in the file")
 	}
 	_, err = openview.Read([]byte(old))
 	if err == nil || !strings.Contains(err.Error(), "module_format_version") {
-		t.Errorf("the file of the module format 0.5: %v", err)
+		t.Errorf("the file of the module format 0.6: %v", err)
 	}
 }
 
