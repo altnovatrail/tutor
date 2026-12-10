@@ -18,9 +18,9 @@ import (
 var update = flag.Bool("update", false, "write the golden requests anew")
 
 const (
-	gaps    = "novatrail/olympiad-math/skill/counting-gaps"
-	columns = "novatrail/olympiad-math/skill/column-addition"
-	parity  = "novatrail/olympiad-math/skill/parity"
+	gaps    = "example/number-puzzles/skill/counting-gaps"
+	columns = "example/number-puzzles/skill/column-addition"
+	parity  = "example/number-puzzles/skill/parity"
 	mate    = "novatrail/chess/skill/mate-in-one"
 )
 
@@ -41,7 +41,7 @@ func rich() letter.Prompt {
 		Goal:   []letter.Goal{{Skill: gaps}, {Area: "logic"}},
 		Essays: 1,
 		Books: []letter.Book{
-			{Module: "novatrail/olympiad-math", Title: "Fences and Posts", Author: "A. Writer", Helps: "Puzzles on counting what lies between things.", Skills: []string{gaps}},
+			{Module: "example/number-puzzles", Title: "Fences and Posts", Author: "A. Writer", Helps: "Puzzles on counting what lies between things.", Skills: []string{gaps}},
 			{Module: "novatrail/chess", Title: "First Mates", Author: "B. Player", Helps: "Short positions to find a mate in one move.", Areas: []string{"strategy"}},
 		},
 		Language: "en",
@@ -266,7 +266,7 @@ func TestCheck(t *testing.T) {
 		!strings.HasPrefix(l.Paragraphs[0][1].Text, " goes best") || l.Paragraphs[0][1].Skill != "" || l.Hard != gaps {
 		t.Errorf("the letter is %+v", l)
 	}
-	if len(l.Books) != 1 || l.Books[0].Book.Title != "Fences and Posts" || l.Books[0].Book.Module != "novatrail/olympiad-math" || l.Books[0].Why == "" {
+	if len(l.Books) != 1 || l.Books[0].Book.Title != "Fences and Posts" || l.Books[0].Book.Module != "example/number-puzzles" || l.Books[0].Why == "" {
 		t.Errorf("the books are %+v", l.Books)
 	}
 	// No hardest skill, no book: a letter in Russian that names no skill at all.
@@ -425,7 +425,7 @@ func TestGolden(t *testing.T) {
 	poorEn.Language, poorEn.Skills[0].Title, poorEn.Style = "en", "Adding in a column", hint.Style
 	poorEn.Areas = []letter.Area{{Code: "numbers", Words: "Numbers"}}
 	poorEn.Skills[0].Area = "numbers"
-	poorEn.Books = []letter.Book{{Module: "novatrail/olympiad-math", Title: "Columns", Author: "C. Teacher", Helps: "Sums in a column, step by step.", Areas: []string{"numbers"}}}
+	poorEn.Books = []letter.Book{{Module: "example/number-puzzles", Title: "Columns", Author: "C. Teacher", Helps: "Sums in a column, step by step.", Areas: []string{"numbers"}}}
 	for name, p := range map[string]letter.Prompt{"rich-en": rich(), "rich-ru": richRu, "poor-ru": poor(), "poor-en": poorEn} {
 		r, err := letter.RequestOf(p)
 		if err != nil {

@@ -41,7 +41,7 @@
         },
         "skills": [
           {
-            "id": "novatrail/olympiad-math/skill/trip-speed",
+            "id": "example/number-puzzles/skill/trip-speed",
             "title": "Speed on a trip",
             "area": "numbers",
             "state": "learning",
@@ -91,7 +91,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/cube-nets",
+            "id": "example/number-puzzles/skill/cube-nets",
             "title": "Nets of a cube",
             "area": "space",
             "state": "learning",
@@ -102,7 +102,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/counting-gaps",
+            "id": "example/number-puzzles/skill/counting-gaps",
             "title": "Counting the gaps",
             "area": "numbers",
             "state": "mastered",
@@ -131,10 +131,10 @@
             "words": "Strategy"
           }
         ],
-        "hard": "novatrail/olympiad-math/skill/trip-speed",
+        "hard": "example/number-puzzles/skill/trip-speed",
         "goal": [
           {
-            "skill": "novatrail/olympiad-math/skill/trip-speed"
+            "skill": "example/number-puzzles/skill/trip-speed"
           },
           {
             "area": "strategy"
@@ -143,7 +143,7 @@
         "essays": 1,
         "books": [
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Number Theory for Graduates",
             "author": "F. Proof",
             "helps": "A university course in analytic number theory.",
@@ -153,17 +153,17 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Fold It",
             "author": "T. Bright",
             "helps": "Nets to cut out and fold into cubes.",
             "skills": [
-              "novatrail/olympiad-math/skill/cube-nets"
+              "example/number-puzzles/skill/cube-nets"
             ],
             "areas": []
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Architecture of Cathedrals",
             "author": "U. Arch",
             "helps": "Photographs of old buildings, with no tasks.",
@@ -203,17 +203,17 @@
             "areas": []
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "There and Back",
             "author": "P. Morrow",
             "helps": "Trip problems with a table of distance and time.",
             "skills": [
-              "novatrail/olympiad-math/skill/trip-speed"
+              "example/number-puzzles/skill/trip-speed"
             ],
             "areas": []
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Counting Games",
             "author": "N. Bell",
             "helps": "Short counting games for every day.",
@@ -223,12 +223,12 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Fences and Posts",
             "author": "G. Hale",
             "helps": "Drawn puzzles on counting what lies between things.",
             "skills": [
-              "novatrail/olympiad-math/skill/counting-gaps"
+              "example/number-puzzles/skill/counting-gaps"
             ],
             "areas": []
           },
@@ -305,7 +305,7 @@
         },
         "skills": [
           {
-            "id": "novatrail/olympiad-math/skill/trip-speed",
+            "id": "example/number-puzzles/skill/trip-speed",
             "title": "Speed on a trip",
             "area": "numbers",
             "state": "learning",
@@ -333,7 +333,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/counting-gaps",
+            "id": "example/number-puzzles/skill/counting-gaps",
             "title": "Counting the gaps",
             "area": "numbers",
             "state": "due",
@@ -344,7 +344,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/parity",
+            "id": "example/number-puzzles/skill/parity",
             "title": "Even and odd",
             "area": "logic",
             "state": "mastered",
@@ -395,10 +395,10 @@
             "words": "Strategy"
           }
         ],
-        "hard": "novatrail/olympiad-math/skill/trip-speed",
+        "hard": "example/number-puzzles/skill/trip-speed",
         "goal": [
           {
-            "skill": "novatrail/olympiad-math/skill/trip-speed"
+            "skill": "example/number-puzzles/skill/trip-speed"
           },
           {
             "area": "strategy"
@@ -417,7 +417,7 @@
             "areas": []
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Counting Games",
             "author": "N. Bell",
             "helps": "Short counting games for every day.",
@@ -427,7 +427,7 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Number Theory for Graduates",
             "author": "F. Proof",
             "helps": "A university course in analytic number theory.",
@@ -437,7 +437,7 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Puzzle a Day",
             "author": "O. Wise",
             "helps": "One short logic puzzle for each day.",
@@ -457,7 +457,7 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Lives of the Logicians",
             "author": "J. Page",
             "helps": "Biographies of famous philosophers, with no puzzles.",
@@ -467,12 +467,12 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "There and Back",
             "author": "P. Morrow",
             "helps": "Trip problems with a table of distance and time.",
             "skills": [
-              "novatrail/olympiad-math/skill/trip-speed"
+              "example/number-puzzles/skill/trip-speed"
             ],
             "areas": []
           },
@@ -487,12 +487,12 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Odd One Out",
             "author": "R. Vale",
             "helps": "Games and puzzles on even and odd numbers.",
             "skills": [
-              "novatrail/olympiad-math/skill/parity"
+              "example/number-puzzles/skill/parity"
             ],
             "areas": []
           },
@@ -517,12 +517,12 @@
             "areas": []
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Fences and Posts",
             "author": "G. Hale",
             "helps": "Drawn puzzles on counting what lies between things.",
             "skills": [
-              "novatrail/olympiad-math/skill/counting-gaps"
+              "example/number-puzzles/skill/counting-gaps"
             ],
             "areas": []
           }
@@ -568,7 +568,7 @@
         },
         "skills": [
           {
-            "id": "novatrail/olympiad-math/skill/mean-of-numbers",
+            "id": "example/number-puzzles/skill/mean-of-numbers",
             "title": "Finding the average",
             "area": "numbers",
             "state": "learning",
@@ -585,7 +585,7 @@
             ]
           },
           {
-            "id": "novatrail/olympiad-math/skill/knights-and-knaves",
+            "id": "example/number-puzzles/skill/knights-and-knaves",
             "title": "Knights and knaves",
             "area": "logic",
             "state": "mastered",
@@ -636,10 +636,10 @@
             "words": "Strategy"
           }
         ],
-        "hard": "novatrail/olympiad-math/skill/mean-of-numbers",
+        "hard": "example/number-puzzles/skill/mean-of-numbers",
         "goal": [
           {
-            "skill": "novatrail/olympiad-math/skill/mean-of-numbers"
+            "skill": "example/number-puzzles/skill/mean-of-numbers"
           },
           {
             "area": "logic"
@@ -648,7 +648,7 @@
         "essays": 0,
         "books": [
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Formal Logic: a Handbook",
             "author": "Q. Axiom",
             "helps": "A reference of proof systems for researchers.",
@@ -658,7 +658,7 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Puzzle a Day",
             "author": "O. Wise",
             "helps": "One short logic puzzle for each day.",
@@ -698,12 +698,12 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Fair Shares",
             "author": "A. Rowan",
             "helps": "Puzzles on sharing a total out equally, step by step.",
             "skills": [
-              "novatrail/olympiad-math/skill/mean-of-numbers"
+              "example/number-puzzles/skill/mean-of-numbers"
             ],
             "areas": []
           },
@@ -728,7 +728,7 @@
             "areas": []
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Counting Games",
             "author": "N. Bell",
             "helps": "Short counting games for every day.",
@@ -738,17 +738,17 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "The Island of Liars",
             "author": "M. Stone",
             "helps": "Logic puzzles on who tells the truth, from easy to hard.",
             "skills": [
-              "novatrail/olympiad-math/skill/knights-and-knaves"
+              "example/number-puzzles/skill/knights-and-knaves"
             ],
             "areas": []
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Lives of the Logicians",
             "author": "J. Page",
             "helps": "Biographies of famous philosophers, with no puzzles.",
@@ -798,7 +798,7 @@
         },
         "skills": [
           {
-            "id": "novatrail/olympiad-math/skill/trip-speed",
+            "id": "example/number-puzzles/skill/trip-speed",
             "title": "Скорость в пути",
             "area": "numbers",
             "state": "learning",
@@ -815,7 +815,7 @@
             ]
           },
           {
-            "id": "novatrail/olympiad-math/skill/mirror-symmetry",
+            "id": "example/number-puzzles/skill/mirror-symmetry",
             "title": "Зеркальная симметрия",
             "area": "space",
             "state": "due",
@@ -826,7 +826,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/parity",
+            "id": "example/number-puzzles/skill/parity",
             "title": "Чётность",
             "area": "logic",
             "state": "mastered",
@@ -866,10 +866,10 @@
             "words": "Природа и наука"
           }
         ],
-        "hard": "novatrail/olympiad-math/skill/trip-speed",
+        "hard": "example/number-puzzles/skill/trip-speed",
         "goal": [
           {
-            "skill": "novatrail/olympiad-math/skill/trip-speed"
+            "skill": "example/number-puzzles/skill/trip-speed"
           },
           {
             "area": "space"
@@ -878,7 +878,7 @@
         "essays": 0,
         "books": [
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "История нуля",
             "author": "Х. Старов",
             "helps": "Как народы прошлого записывали числа, для любителей истории.",
@@ -898,12 +898,12 @@
             "areas": []
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "В зеркале",
             "author": "С. Озёрова",
             "helps": "Рисование отражений на клетчатой бумаге.",
             "skills": [
-              "novatrail/olympiad-math/skill/mirror-symmetry"
+              "example/number-puzzles/skill/mirror-symmetry"
             ],
             "areas": []
           },
@@ -918,17 +918,17 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Туда и обратно",
             "author": "П. Морозов",
             "helps": "Задачи о поездках с таблицей пути и времени.",
             "skills": [
-              "novatrail/olympiad-math/skill/trip-speed"
+              "example/number-puzzles/skill/trip-speed"
             ],
             "areas": []
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Игры со счётом",
             "author": "Н. Колокольцева",
             "helps": "Короткие игры со счётом на каждый день.",
@@ -938,17 +938,17 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Чёт и нечет",
             "author": "Р. Долин",
             "helps": "Игры и задачи о чётных и нечётных числах.",
             "skills": [
-              "novatrail/olympiad-math/skill/parity"
+              "example/number-puzzles/skill/parity"
             ],
             "areas": []
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Теория чисел для аспирантов",
             "author": "Ф. Доказов",
             "helps": "Университетский курс аналитической теории чисел.",
@@ -958,7 +958,7 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Задача на каждый день",
             "author": "О. Мудрова",
             "helps": "По одной короткой логической задаче на каждый день.",
@@ -968,7 +968,7 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Архитектура соборов",
             "author": "У. Сводов",
             "helps": "Фотографии старинных зданий, без заданий.",
@@ -1020,7 +1020,7 @@
         },
         "skills": [
           {
-            "id": "novatrail/olympiad-math/skill/trip-speed",
+            "id": "example/number-puzzles/skill/trip-speed",
             "title": "Скорость в пути",
             "area": "numbers",
             "state": "learning",
@@ -1048,7 +1048,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/parity",
+            "id": "example/number-puzzles/skill/parity",
             "title": "Чётность",
             "area": "logic",
             "state": "mastered",
@@ -1059,7 +1059,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/counting-gaps",
+            "id": "example/number-puzzles/skill/counting-gaps",
             "title": "Промежутки между столбами",
             "area": "numbers",
             "state": "mastered",
@@ -1070,7 +1070,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/mirror-symmetry",
+            "id": "example/number-puzzles/skill/mirror-symmetry",
             "title": "Зеркальная симметрия",
             "area": "space",
             "state": "mastered",
@@ -1081,7 +1081,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/number-patterns",
+            "id": "example/number-puzzles/skill/number-patterns",
             "title": "Числовые узоры",
             "area": "creativity",
             "state": "mastered",
@@ -1114,10 +1114,10 @@
             "words": "Природа и наука"
           }
         ],
-        "hard": "novatrail/olympiad-math/skill/trip-speed",
+        "hard": "example/number-puzzles/skill/trip-speed",
         "goal": [
           {
-            "skill": "novatrail/olympiad-math/skill/trip-speed"
+            "skill": "example/number-puzzles/skill/trip-speed"
           },
           {
             "area": "science"
@@ -1126,7 +1126,7 @@
         "essays": 0,
         "books": [
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Игры со счётом",
             "author": "Н. Колокольцева",
             "helps": "Короткие игры со счётом на каждый день.",
@@ -1136,27 +1136,27 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Чёт и нечет",
             "author": "Р. Долин",
             "helps": "Игры и задачи о чётных и нечётных числах.",
             "skills": [
-              "novatrail/olympiad-math/skill/parity"
+              "example/number-puzzles/skill/parity"
             ],
             "areas": []
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "В зеркале",
             "author": "С. Озёрова",
             "helps": "Рисование отражений на клетчатой бумаге.",
             "skills": [
-              "novatrail/olympiad-math/skill/mirror-symmetry"
+              "example/number-puzzles/skill/mirror-symmetry"
             ],
             "areas": []
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Галерея абстрактного искусства",
             "author": "Г. Тонов",
             "helps": "Репродукции картин, без заданий.",
@@ -1166,7 +1166,7 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "История нуля",
             "author": "Х. Старов",
             "helps": "Как народы прошлого записывали числа, для любителей истории.",
@@ -1176,17 +1176,17 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Заборы и столбики",
             "author": "Г. Холмов",
             "helps": "Задачи с рисунками на счёт того, что между предметами.",
             "skills": [
-              "novatrail/olympiad-math/skill/counting-gaps"
+              "example/number-puzzles/skill/counting-gaps"
             ],
             "areas": []
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Архитектура соборов",
             "author": "У. Сводов",
             "helps": "Фотографии старинных зданий, без заданий.",
@@ -1196,12 +1196,12 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Туда и обратно",
             "author": "П. Морозов",
             "helps": "Задачи о поездках с таблицей пути и времени.",
             "skills": [
-              "novatrail/olympiad-math/skill/trip-speed"
+              "example/number-puzzles/skill/trip-speed"
             ],
             "areas": []
           },
@@ -1216,7 +1216,7 @@
             "areas": []
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Задача на каждый день",
             "author": "О. Мудрова",
             "helps": "По одной короткой логической задаче на каждый день.",
@@ -1226,12 +1226,12 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Числовые дорожки",
             "author": "К. Мохова",
             "helps": "Узоры, которые нужно продолжить или придумать.",
             "skills": [
-              "novatrail/olympiad-math/skill/number-patterns"
+              "example/number-puzzles/skill/number-patterns"
             ],
             "areas": []
           },
@@ -1287,7 +1287,7 @@
         },
         "skills": [
           {
-            "id": "novatrail/olympiad-math/skill/trip-speed",
+            "id": "example/number-puzzles/skill/trip-speed",
             "title": "Скорость в пути",
             "area": "numbers",
             "state": "learning",
@@ -1315,7 +1315,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/cube-nets",
+            "id": "example/number-puzzles/skill/cube-nets",
             "title": "Развёртки куба",
             "area": "space",
             "state": "mastered",
@@ -1326,7 +1326,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/parity",
+            "id": "example/number-puzzles/skill/parity",
             "title": "Чётность",
             "area": "logic",
             "state": "due",
@@ -1355,10 +1355,10 @@
             "words": "Стратегия"
           }
         ],
-        "hard": "novatrail/olympiad-math/skill/trip-speed",
+        "hard": "example/number-puzzles/skill/trip-speed",
         "goal": [
           {
-            "skill": "novatrail/olympiad-math/skill/trip-speed"
+            "skill": "example/number-puzzles/skill/trip-speed"
           },
           {
             "area": "strategy"
@@ -1367,7 +1367,7 @@
         "essays": 2,
         "books": [
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Задача на каждый день",
             "author": "О. Мудрова",
             "helps": "По одной короткой логической задаче на каждый день.",
@@ -1377,7 +1377,7 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Теория чисел для аспирантов",
             "author": "Ф. Доказов",
             "helps": "Университетский курс аналитической теории чисел.",
@@ -1387,7 +1387,7 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "История нуля",
             "author": "Х. Старов",
             "helps": "Как народы прошлого записывали числа, для любителей истории.",
@@ -1397,37 +1397,37 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Сложи сам",
             "author": "Т. Светлова",
             "helps": "Развёртки, которые можно вырезать и сложить в кубики.",
             "skills": [
-              "novatrail/olympiad-math/skill/cube-nets"
+              "example/number-puzzles/skill/cube-nets"
             ],
             "areas": []
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Чёт и нечет",
             "author": "Р. Долин",
             "helps": "Игры и задачи о чётных и нечётных числах.",
             "skills": [
-              "novatrail/olympiad-math/skill/parity"
+              "example/number-puzzles/skill/parity"
             ],
             "areas": []
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Туда и обратно",
             "author": "П. Морозов",
             "helps": "Задачи о поездках с таблицей пути и времени.",
             "skills": [
-              "novatrail/olympiad-math/skill/trip-speed"
+              "example/number-puzzles/skill/trip-speed"
             ],
             "areas": []
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Архитектура соборов",
             "author": "У. Сводов",
             "helps": "Фотографии старинных зданий, без заданий.",
@@ -1447,7 +1447,7 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Жизнь логиков",
             "author": "Ж. Страницын",
             "helps": "Биографии знаменитых философов, без задач.",
@@ -1467,7 +1467,7 @@
             "areas": []
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Игры со счётом",
             "author": "Н. Колокольцева",
             "helps": "Короткие игры со счётом на каждый день.",
@@ -1505,7 +1505,7 @@
         "previous": null,
         "skills": [
           {
-            "id": "novatrail/olympiad-math/skill/parity",
+            "id": "example/number-puzzles/skill/parity",
             "title": "Even and odd",
             "area": "logic",
             "state": "learning",
@@ -1522,7 +1522,7 @@
             ]
           },
           {
-            "id": "novatrail/olympiad-math/skill/column-addition",
+            "id": "example/number-puzzles/skill/column-addition",
             "title": "Adding in a column",
             "area": "numbers",
             "state": "mastered",
@@ -1543,7 +1543,7 @@
             "words": "Numbers and counting"
           }
         ],
-        "hard": "novatrail/olympiad-math/skill/parity",
+        "hard": "example/number-puzzles/skill/parity",
         "goal": [
           {
             "area": "numbers"
@@ -1552,7 +1552,7 @@
         "essays": 0,
         "books": [
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Counting Games",
             "author": "N. Bell",
             "helps": "Short counting games for every day.",
@@ -1562,7 +1562,7 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Puzzle a Day",
             "author": "O. Wise",
             "helps": "One short logic puzzle for each day.",
@@ -1572,7 +1572,7 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Number Theory for Graduates",
             "author": "F. Proof",
             "helps": "A university course in analytic number theory.",
@@ -1582,7 +1582,7 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Formal Logic: a Handbook",
             "author": "Q. Axiom",
             "helps": "A reference of proof systems for researchers.",
@@ -1620,7 +1620,7 @@
         "previous": null,
         "skills": [
           {
-            "id": "novatrail/olympiad-math/skill/column-addition",
+            "id": "example/number-puzzles/skill/column-addition",
             "title": "Adding in a column",
             "area": "numbers",
             "state": "learning",
@@ -1658,7 +1658,7 @@
             "words": "Nature and science"
           }
         ],
-        "hard": "novatrail/olympiad-math/skill/column-addition",
+        "hard": "example/number-puzzles/skill/column-addition",
         "goal": [
           {
             "area": "science"
@@ -1667,7 +1667,7 @@
         "essays": 0,
         "books": [
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Counting Games",
             "author": "N. Bell",
             "helps": "Short counting games for every day.",
@@ -1677,17 +1677,17 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "The Carrying Cat",
             "author": "L. Field",
             "helps": "Short exercises on carrying in column addition.",
             "skills": [
-              "novatrail/olympiad-math/skill/column-addition"
+              "example/number-puzzles/skill/column-addition"
             ],
             "areas": []
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "A History of Zero",
             "author": "H. Old",
             "helps": "How peoples of the past wrote numbers, for readers of history.",
@@ -1743,7 +1743,7 @@
         },
         "skills": [
           {
-            "id": "novatrail/olympiad-math/skill/column-addition",
+            "id": "example/number-puzzles/skill/column-addition",
             "title": "Adding in a column",
             "area": "numbers",
             "state": "learning",
@@ -1760,7 +1760,7 @@
             ]
           },
           {
-            "id": "novatrail/olympiad-math/skill/parity",
+            "id": "example/number-puzzles/skill/parity",
             "title": "Even and odd",
             "area": "logic",
             "state": "mastered",
@@ -1781,7 +1781,7 @@
             "words": "Numbers and counting"
           }
         ],
-        "hard": "novatrail/olympiad-math/skill/column-addition",
+        "hard": "example/number-puzzles/skill/column-addition",
         "goal": [
           {
             "area": "logic"
@@ -1790,7 +1790,7 @@
         "essays": 0,
         "books": [
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Number Theory for Graduates",
             "author": "F. Proof",
             "helps": "A university course in analytic number theory.",
@@ -1800,7 +1800,7 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Counting Games",
             "author": "N. Bell",
             "helps": "Short counting games for every day.",
@@ -1810,17 +1810,17 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Odd One Out",
             "author": "R. Vale",
             "helps": "Games and puzzles on even and odd numbers.",
             "skills": [
-              "novatrail/olympiad-math/skill/parity"
+              "example/number-puzzles/skill/parity"
             ],
             "areas": []
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Lives of the Logicians",
             "author": "J. Page",
             "helps": "Biographies of famous philosophers, with no puzzles.",
@@ -1875,7 +1875,7 @@
             ]
           },
           {
-            "id": "novatrail/olympiad-math/skill/column-addition",
+            "id": "example/number-puzzles/skill/column-addition",
             "title": "Сложение в столбик",
             "area": "numbers",
             "state": "mastered",
@@ -1925,7 +1925,7 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "История нуля",
             "author": "Х. Старов",
             "helps": "Как народы прошлого записывали числа, для любителей истории.",
@@ -1935,7 +1935,7 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Игры со счётом",
             "author": "Н. Колокольцева",
             "helps": "Короткие игры со счётом на каждый день.",
@@ -1990,7 +1990,7 @@
             ]
           },
           {
-            "id": "novatrail/olympiad-math/skill/number-patterns",
+            "id": "example/number-puzzles/skill/number-patterns",
             "title": "Числовые узоры",
             "area": "creativity",
             "state": "mastered",
@@ -2020,7 +2020,7 @@
         "essays": 0,
         "books": [
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Фрактальная геометрия: статьи",
             "author": "М. Жюлин",
             "helps": "Статьи для исследователей динамических систем.",
@@ -2030,7 +2030,7 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Галерея абстрактного искусства",
             "author": "Г. Тонов",
             "helps": "Репродукции картин, без заданий.",
@@ -2096,7 +2096,7 @@
         },
         "skills": [
           {
-            "id": "novatrail/olympiad-math/skill/cube-nets",
+            "id": "example/number-puzzles/skill/cube-nets",
             "title": "Развёртки куба",
             "area": "space",
             "state": "learning",
@@ -2134,7 +2134,7 @@
             "words": "Язык и речь"
           }
         ],
-        "hard": "novatrail/olympiad-math/skill/cube-nets",
+        "hard": "example/number-puzzles/skill/cube-nets",
         "goal": [
           {
             "area": "language"
@@ -2143,7 +2143,7 @@
         "essays": 0,
         "books": [
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Архитектура соборов",
             "author": "У. Сводов",
             "helps": "Фотографии старинных зданий, без заданий.",
@@ -2153,7 +2153,7 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Топология многообразий",
             "author": "Е. Торов",
             "helps": "Курс для студентов-математиков.",
@@ -2173,12 +2173,12 @@
             "areas": []
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Сложи сам",
             "author": "Т. Светлова",
             "helps": "Развёртки, которые можно вырезать и сложить в кубики.",
             "skills": [
-              "novatrail/olympiad-math/skill/cube-nets"
+              "example/number-puzzles/skill/cube-nets"
             ],
             "areas": []
           }
@@ -2216,7 +2216,7 @@
         },
         "skills": [
           {
-            "id": "novatrail/olympiad-math/skill/column-addition",
+            "id": "example/number-puzzles/skill/column-addition",
             "title": "Adding in a column",
             "area": "numbers",
             "state": "learning",
@@ -2233,7 +2233,7 @@
             ]
           },
           {
-            "id": "novatrail/olympiad-math/skill/number-patterns",
+            "id": "example/number-puzzles/skill/number-patterns",
             "title": "Patterns of numbers",
             "area": "creativity",
             "state": "due",
@@ -2244,7 +2244,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/knights-and-knaves",
+            "id": "example/number-puzzles/skill/knights-and-knaves",
             "title": "Knights and knaves",
             "area": "logic",
             "state": "mastered",
@@ -2255,7 +2255,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/parity",
+            "id": "example/number-puzzles/skill/parity",
             "title": "Even and odd",
             "area": "logic",
             "state": "learning",
@@ -2266,7 +2266,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/mirror-symmetry",
+            "id": "example/number-puzzles/skill/mirror-symmetry",
             "title": "Mirror symmetry",
             "area": "space",
             "state": "due",
@@ -2310,7 +2310,7 @@
             "words": "Nature and science"
           }
         ],
-        "hard": "novatrail/olympiad-math/skill/column-addition",
+        "hard": "example/number-puzzles/skill/column-addition",
         "goal": null,
         "essays": 2,
         "books": null,
@@ -2347,7 +2347,7 @@
         },
         "skills": [
           {
-            "id": "novatrail/olympiad-math/skill/mirror-symmetry",
+            "id": "example/number-puzzles/skill/mirror-symmetry",
             "title": "Mirror symmetry",
             "area": "space",
             "state": "learning",
@@ -2364,7 +2364,7 @@
             ]
           },
           {
-            "id": "novatrail/olympiad-math/skill/knights-and-knaves",
+            "id": "example/number-puzzles/skill/knights-and-knaves",
             "title": "Knights and knaves",
             "area": "logic",
             "state": "learning",
@@ -2386,7 +2386,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/cube-nets",
+            "id": "example/number-puzzles/skill/cube-nets",
             "title": "Nets of a cube",
             "area": "space",
             "state": "mastered",
@@ -2397,7 +2397,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/parity",
+            "id": "example/number-puzzles/skill/parity",
             "title": "Even and odd",
             "area": "logic",
             "state": "due",
@@ -2422,7 +2422,7 @@
             "words": "Strategy"
           }
         ],
-        "hard": "novatrail/olympiad-math/skill/mirror-symmetry",
+        "hard": "example/number-puzzles/skill/mirror-symmetry",
         "goal": null,
         "essays": 2,
         "books": null,
@@ -2459,7 +2459,7 @@
         },
         "skills": [
           {
-            "id": "novatrail/olympiad-math/skill/knights-and-knaves",
+            "id": "example/number-puzzles/skill/knights-and-knaves",
             "title": "Knights and knaves",
             "area": "logic",
             "state": "learning",
@@ -2481,7 +2481,7 @@
             ]
           },
           {
-            "id": "novatrail/olympiad-math/skill/cube-nets",
+            "id": "example/number-puzzles/skill/cube-nets",
             "title": "Nets of a cube",
             "area": "space",
             "state": "learning",
@@ -2492,7 +2492,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/counting-gaps",
+            "id": "example/number-puzzles/skill/counting-gaps",
             "title": "Counting the gaps",
             "area": "numbers",
             "state": "mastered",
@@ -2503,7 +2503,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/column-addition",
+            "id": "example/number-puzzles/skill/column-addition",
             "title": "Adding in a column",
             "area": "numbers",
             "state": "learning",
@@ -2558,7 +2558,7 @@
             "words": "Strategy"
           }
         ],
-        "hard": "novatrail/olympiad-math/skill/knights-and-knaves",
+        "hard": "example/number-puzzles/skill/knights-and-knaves",
         "goal": null,
         "essays": 1,
         "books": null,
@@ -2595,7 +2595,7 @@
         },
         "skills": [
           {
-            "id": "novatrail/olympiad-math/skill/knights-and-knaves",
+            "id": "example/number-puzzles/skill/knights-and-knaves",
             "title": "Рыцари и лжецы",
             "area": "logic",
             "state": "learning",
@@ -2639,7 +2639,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/cube-nets",
+            "id": "example/number-puzzles/skill/cube-nets",
             "title": "Развёртки куба",
             "area": "space",
             "state": "mastered",
@@ -2668,7 +2668,7 @@
             "words": "Стратегия"
           }
         ],
-        "hard": "novatrail/olympiad-math/skill/knights-and-knaves",
+        "hard": "example/number-puzzles/skill/knights-and-knaves",
         "goal": null,
         "essays": 1,
         "books": null,
@@ -2722,7 +2722,7 @@
             ]
           },
           {
-            "id": "novatrail/olympiad-math/skill/cube-nets",
+            "id": "example/number-puzzles/skill/cube-nets",
             "title": "Развёртки куба",
             "area": "space",
             "state": "due",
@@ -2744,7 +2744,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/mirror-symmetry",
+            "id": "example/number-puzzles/skill/mirror-symmetry",
             "title": "Зеркальная симметрия",
             "area": "space",
             "state": "mastered",
@@ -2755,7 +2755,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/column-addition",
+            "id": "example/number-puzzles/skill/column-addition",
             "title": "Сложение в столбик",
             "area": "numbers",
             "state": "mastered",
@@ -2766,7 +2766,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/knights-and-knaves",
+            "id": "example/number-puzzles/skill/knights-and-knaves",
             "title": "Рыцари и лжецы",
             "area": "logic",
             "state": "due",
@@ -2853,7 +2853,7 @@
             ]
           },
           {
-            "id": "novatrail/olympiad-math/skill/parity",
+            "id": "example/number-puzzles/skill/parity",
             "title": "Чётность",
             "area": "logic",
             "state": "mastered",
@@ -2875,7 +2875,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/cube-nets",
+            "id": "example/number-puzzles/skill/cube-nets",
             "title": "Развёртки куба",
             "area": "space",
             "state": "mastered",
@@ -2886,7 +2886,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/column-addition",
+            "id": "example/number-puzzles/skill/column-addition",
             "title": "Сложение в столбик",
             "area": "numbers",
             "state": "mastered",
@@ -2956,7 +2956,7 @@
         },
         "skills": [
           {
-            "id": "novatrail/olympiad-math/skill/cube-nets",
+            "id": "example/number-puzzles/skill/cube-nets",
             "title": "Nets of a cube",
             "area": "space",
             "state": "mastered",
@@ -3010,7 +3010,7 @@
         },
         "skills": [
           {
-            "id": "novatrail/olympiad-math/skill/cube-nets",
+            "id": "example/number-puzzles/skill/cube-nets",
             "title": "Nets of a cube",
             "area": "space",
             "state": "mastered",
@@ -3118,7 +3118,7 @@
         },
         "skills": [
           {
-            "id": "novatrail/olympiad-math/skill/knights-and-knaves",
+            "id": "example/number-puzzles/skill/knights-and-knaves",
             "title": "Рыцари и лжецы",
             "area": "logic",
             "state": "mastered",
@@ -3210,7 +3210,7 @@
         "previous": null,
         "skills": [
           {
-            "id": "novatrail/olympiad-math/skill/column-addition",
+            "id": "example/number-puzzles/skill/column-addition",
             "title": "Сложение в столбик",
             "area": "numbers",
             "state": "mastered",
@@ -3275,7 +3275,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/counting-gaps",
+            "id": "example/number-puzzles/skill/counting-gaps",
             "title": "Counting the gaps",
             "area": "numbers",
             "state": "mastered",
@@ -3286,7 +3286,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/parity",
+            "id": "example/number-puzzles/skill/parity",
             "title": "Even and odd",
             "area": "logic",
             "state": "mastered",
@@ -3297,7 +3297,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/knights-and-knaves",
+            "id": "example/number-puzzles/skill/knights-and-knaves",
             "title": "Knights and knaves",
             "area": "logic",
             "state": "mastered",
@@ -3325,13 +3325,13 @@
         "hard": "novatrail/physics-kids/skill/floating",
         "goal": [
           {
-            "skill": "novatrail/olympiad-math/skill/knights-and-knaves"
+            "skill": "example/number-puzzles/skill/knights-and-knaves"
           }
         ],
         "essays": 2,
         "books": [
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Formal Logic: a Handbook",
             "author": "Q. Axiom",
             "helps": "A reference of proof systems for researchers.",
@@ -3341,7 +3341,7 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Lives of the Logicians",
             "author": "J. Page",
             "helps": "Biographies of famous philosophers, with no puzzles.",
@@ -3395,7 +3395,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/counting-gaps",
+            "id": "example/number-puzzles/skill/counting-gaps",
             "title": "Counting the gaps",
             "area": "numbers",
             "state": "mastered",
@@ -3406,7 +3406,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/cube-nets",
+            "id": "example/number-puzzles/skill/cube-nets",
             "title": "Nets of a cube",
             "area": "space",
             "state": "due",
@@ -3417,7 +3417,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/knights-and-knaves",
+            "id": "example/number-puzzles/skill/knights-and-knaves",
             "title": "Knights and knaves",
             "area": "logic",
             "state": "mastered",
@@ -3428,7 +3428,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/column-addition",
+            "id": "example/number-puzzles/skill/column-addition",
             "title": "Adding in a column",
             "area": "numbers",
             "state": "due",
@@ -3439,7 +3439,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/number-patterns",
+            "id": "example/number-puzzles/skill/number-patterns",
             "title": "Patterns of numbers",
             "area": "creativity",
             "state": "learning",
@@ -3475,13 +3475,13 @@
         "hard": "novatrail/chess/skill/knight-fork",
         "goal": [
           {
-            "skill": "novatrail/olympiad-math/skill/number-patterns"
+            "skill": "example/number-puzzles/skill/number-patterns"
           }
         ],
         "essays": 1,
         "books": [
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Topology of Manifolds",
             "author": "Y. Torus",
             "helps": "A course for students of mathematics at university.",
@@ -3491,7 +3491,7 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "A History of Zero",
             "author": "H. Old",
             "helps": "How peoples of the past wrote numbers, for readers of history.",
@@ -3534,7 +3534,7 @@
         },
         "skills": [
           {
-            "id": "novatrail/olympiad-math/skill/cube-nets",
+            "id": "example/number-puzzles/skill/cube-nets",
             "title": "Nets of a cube",
             "area": "space",
             "state": "learning",
@@ -3567,7 +3567,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/mirror-symmetry",
+            "id": "example/number-puzzles/skill/mirror-symmetry",
             "title": "Mirror symmetry",
             "area": "space",
             "state": "learning",
@@ -3592,10 +3592,10 @@
             "words": "Strategy"
           }
         ],
-        "hard": "novatrail/olympiad-math/skill/cube-nets",
+        "hard": "example/number-puzzles/skill/cube-nets",
         "goal": [
           {
-            "skill": "novatrail/olympiad-math/skill/mirror-symmetry"
+            "skill": "example/number-puzzles/skill/mirror-symmetry"
           }
         ],
         "essays": 2,
@@ -3611,7 +3611,7 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Topology of Manifolds",
             "author": "Y. Torus",
             "helps": "A course for students of mathematics at university.",
@@ -3654,7 +3654,7 @@
         },
         "skills": [
           {
-            "id": "novatrail/olympiad-math/skill/knights-and-knaves",
+            "id": "example/number-puzzles/skill/knights-and-knaves",
             "title": "Рыцари и лжецы",
             "area": "logic",
             "state": "learning",
@@ -3665,7 +3665,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/mirror-symmetry",
+            "id": "example/number-puzzles/skill/mirror-symmetry",
             "title": "Зеркальная симметрия",
             "area": "space",
             "state": "due",
@@ -3676,7 +3676,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/cube-nets",
+            "id": "example/number-puzzles/skill/cube-nets",
             "title": "Развёртки куба",
             "area": "space",
             "state": "due",
@@ -3712,7 +3712,7 @@
             "words": "Стратегия"
           }
         ],
-        "hard": "novatrail/olympiad-math/skill/knights-and-knaves",
+        "hard": "example/number-puzzles/skill/knights-and-knaves",
         "goal": [
           {
             "skill": "novatrail/chess/skill/knight-fork"
@@ -3721,7 +3721,7 @@
         "essays": 2,
         "books": [
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Топология многообразий",
             "author": "Е. Торов",
             "helps": "Курс для студентов-математиков.",
@@ -3731,7 +3731,7 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Справочник по формальной логике",
             "author": "К. Аксиомов",
             "helps": "Справочник систем доказательств для исследователей.",
@@ -3774,7 +3774,7 @@
         },
         "skills": [
           {
-            "id": "novatrail/olympiad-math/skill/mirror-symmetry",
+            "id": "example/number-puzzles/skill/mirror-symmetry",
             "title": "Зеркальная симметрия",
             "area": "space",
             "state": "learning",
@@ -3785,7 +3785,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/number-patterns",
+            "id": "example/number-puzzles/skill/number-patterns",
             "title": "Числовые узоры",
             "area": "creativity",
             "state": "due",
@@ -3807,7 +3807,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/parity",
+            "id": "example/number-puzzles/skill/parity",
             "title": "Чётность",
             "area": "logic",
             "state": "mastered",
@@ -3818,7 +3818,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/cube-nets",
+            "id": "example/number-puzzles/skill/cube-nets",
             "title": "Развёртки куба",
             "area": "space",
             "state": "mastered",
@@ -3847,16 +3847,16 @@
             "words": "Творчество"
           }
         ],
-        "hard": "novatrail/olympiad-math/skill/mirror-symmetry",
+        "hard": "example/number-puzzles/skill/mirror-symmetry",
         "goal": [
           {
-            "skill": "novatrail/olympiad-math/skill/cube-nets"
+            "skill": "example/number-puzzles/skill/cube-nets"
           }
         ],
         "essays": 1,
         "books": [
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Галерея абстрактного искусства",
             "author": "Г. Тонов",
             "helps": "Репродукции картин, без заданий.",
@@ -3909,7 +3909,7 @@
         },
         "skills": [
           {
-            "id": "novatrail/olympiad-math/skill/knights-and-knaves",
+            "id": "example/number-puzzles/skill/knights-and-knaves",
             "title": "Рыцари и лжецы",
             "area": "logic",
             "state": "learning",
@@ -3931,7 +3931,7 @@
             "traps": null
           },
           {
-            "id": "novatrail/olympiad-math/skill/parity",
+            "id": "example/number-puzzles/skill/parity",
             "title": "Чётность",
             "area": "logic",
             "state": "due",
@@ -3967,7 +3967,7 @@
             "words": "Стратегия"
           }
         ],
-        "hard": "novatrail/olympiad-math/skill/knights-and-knaves",
+        "hard": "example/number-puzzles/skill/knights-and-knaves",
         "goal": [
           {
             "skill": "novatrail/writing/skill/paragraph-plan"
@@ -4013,7 +4013,7 @@
         "previous": null,
         "skills": [
           {
-            "id": "novatrail/olympiad-math/skill/trip-speed",
+            "id": "example/number-puzzles/skill/trip-speed",
             "title": "Speed on a trip",
             "area": "numbers",
             "state": "learning",
@@ -4051,7 +4051,7 @@
             "words": "Nature and science"
           }
         ],
-        "hard": "novatrail/olympiad-math/skill/trip-speed",
+        "hard": "example/number-puzzles/skill/trip-speed",
         "goal": [
           {
             "skill": "novatrail/physics-kids/skill/floating"
@@ -4060,12 +4060,12 @@
         "essays": 0,
         "books": [
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "There and Back",
             "author": "P. Morrow",
             "helps": "Trip problems with a table of distance and time.",
             "skills": [
-              "novatrail/olympiad-math/skill/trip-speed"
+              "example/number-puzzles/skill/trip-speed"
             ],
             "areas": []
           },
@@ -4115,7 +4115,7 @@
         },
         "skills": [
           {
-            "id": "novatrail/olympiad-math/skill/trip-speed",
+            "id": "example/number-puzzles/skill/trip-speed",
             "title": "Speed on a trip",
             "area": "numbers",
             "state": "learning",
@@ -4132,7 +4132,7 @@
             ]
           },
           {
-            "id": "novatrail/olympiad-math/skill/parity",
+            "id": "example/number-puzzles/skill/parity",
             "title": "Even and odd",
             "area": "logic",
             "state": "mastered",
@@ -4153,26 +4153,26 @@
             "words": "Numbers and counting"
           }
         ],
-        "hard": "novatrail/olympiad-math/skill/trip-speed",
+        "hard": "example/number-puzzles/skill/trip-speed",
         "goal": [
           {
-            "skill": "novatrail/olympiad-math/skill/parity"
+            "skill": "example/number-puzzles/skill/parity"
           }
         ],
         "essays": 0,
         "books": [
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "There and Back",
             "author": "P. Morrow",
             "helps": "Trip problems with a table of distance and time.",
             "skills": [
-              "novatrail/olympiad-math/skill/trip-speed"
+              "example/number-puzzles/skill/trip-speed"
             ],
             "areas": []
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Number Theory for Graduates",
             "author": "F. Proof",
             "helps": "A university course in analytic number theory.",
@@ -4209,7 +4209,7 @@
         "previous": null,
         "skills": [
           {
-            "id": "novatrail/olympiad-math/skill/mean-of-numbers",
+            "id": "example/number-puzzles/skill/mean-of-numbers",
             "title": "Finding the average",
             "area": "numbers",
             "state": "learning",
@@ -4226,7 +4226,7 @@
             ]
           },
           {
-            "id": "novatrail/olympiad-math/skill/number-patterns",
+            "id": "example/number-puzzles/skill/number-patterns",
             "title": "Patterns of numbers",
             "area": "creativity",
             "state": "mastered",
@@ -4247,16 +4247,16 @@
             "words": "Creativity"
           }
         ],
-        "hard": "novatrail/olympiad-math/skill/mean-of-numbers",
+        "hard": "example/number-puzzles/skill/mean-of-numbers",
         "goal": [
           {
-            "skill": "novatrail/olympiad-math/skill/number-patterns"
+            "skill": "example/number-puzzles/skill/number-patterns"
           }
         ],
         "essays": 0,
         "books": [
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Counting Games",
             "author": "N. Bell",
             "helps": "Short counting games for every day.",
@@ -4266,7 +4266,7 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Gallery of Abstract Art",
             "author": "G. Hue",
             "helps": "Reproductions of paintings, with no tasks.",
@@ -4311,7 +4311,7 @@
         },
         "skills": [
           {
-            "id": "novatrail/olympiad-math/skill/trip-speed",
+            "id": "example/number-puzzles/skill/trip-speed",
             "title": "Скорость в пути",
             "area": "numbers",
             "state": "learning",
@@ -4328,7 +4328,7 @@
             ]
           },
           {
-            "id": "novatrail/olympiad-math/skill/counting-gaps",
+            "id": "example/number-puzzles/skill/counting-gaps",
             "title": "Промежутки между столбами",
             "area": "numbers",
             "state": "mastered",
@@ -4345,16 +4345,16 @@
             "words": "Числа и счёт"
           }
         ],
-        "hard": "novatrail/olympiad-math/skill/trip-speed",
+        "hard": "example/number-puzzles/skill/trip-speed",
         "goal": [
           {
-            "skill": "novatrail/olympiad-math/skill/counting-gaps"
+            "skill": "example/number-puzzles/skill/counting-gaps"
           }
         ],
         "essays": 0,
         "books": [
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "История нуля",
             "author": "Х. Старов",
             "helps": "Как народы прошлого записывали числа, для любителей истории.",
@@ -4364,12 +4364,12 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Заборы и столбики",
             "author": "Г. Холмов",
             "helps": "Задачи с рисунками на счёт того, что между предметами.",
             "skills": [
-              "novatrail/olympiad-math/skill/counting-gaps"
+              "example/number-puzzles/skill/counting-gaps"
             ],
             "areas": []
           }
@@ -4401,7 +4401,7 @@
         "previous": null,
         "skills": [
           {
-            "id": "novatrail/olympiad-math/skill/mean-of-numbers",
+            "id": "example/number-puzzles/skill/mean-of-numbers",
             "title": "Среднее арифметическое",
             "area": "numbers",
             "state": "learning",
@@ -4439,7 +4439,7 @@
             "words": "Стратегия"
           }
         ],
-        "hard": "novatrail/olympiad-math/skill/mean-of-numbers",
+        "hard": "example/number-puzzles/skill/mean-of-numbers",
         "goal": [
           {
             "skill": "novatrail/chess/skill/mate-in-one"
@@ -4458,7 +4458,7 @@
             ]
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Игры со счётом",
             "author": "Н. Колокольцева",
             "helps": "Короткие игры со счётом на каждый день.",
@@ -4495,7 +4495,7 @@
         "previous": null,
         "skills": [
           {
-            "id": "novatrail/olympiad-math/skill/trip-speed",
+            "id": "example/number-puzzles/skill/trip-speed",
             "title": "Скорость в пути",
             "area": "numbers",
             "state": "learning",
@@ -4512,7 +4512,7 @@
             ]
           },
           {
-            "id": "novatrail/olympiad-math/skill/column-addition",
+            "id": "example/number-puzzles/skill/column-addition",
             "title": "Сложение в столбик",
             "area": "numbers",
             "state": "mastered",
@@ -4529,26 +4529,26 @@
             "words": "Числа и счёт"
           }
         ],
-        "hard": "novatrail/olympiad-math/skill/trip-speed",
+        "hard": "example/number-puzzles/skill/trip-speed",
         "goal": [
           {
-            "skill": "novatrail/olympiad-math/skill/column-addition"
+            "skill": "example/number-puzzles/skill/column-addition"
           }
         ],
         "essays": 0,
         "books": [
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Туда и обратно",
             "author": "П. Морозов",
             "helps": "Задачи о поездках с таблицей пути и времени.",
             "skills": [
-              "novatrail/olympiad-math/skill/trip-speed"
+              "example/number-puzzles/skill/trip-speed"
             ],
             "areas": []
           },
           {
-            "module": "novatrail/olympiad-math",
+            "module": "example/number-puzzles",
             "title": "Теория чисел для аспирантов",
             "author": "Ф. Доказов",
             "helps": "Университетский курс аналитической теории чисел.",

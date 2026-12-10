@@ -30,8 +30,8 @@ func withLetter(t *testing.T, prompt string) {
 }
 
 const (
-	gapsSkill   = "novatrail/olympiad-math/skill/counting-gaps"
-	columnSkill = "novatrail/olympiad-math/skill/column-addition"
+	gapsSkill   = "example/number-puzzles/skill/counting-gaps"
+	columnSkill = "example/number-puzzles/skill/column-addition"
 )
 
 func letterOf() LetterRequest {
@@ -47,17 +47,17 @@ func letterOf() LetterRequest {
 		Hard:     gapsSkill,
 		Areas:    []LetterArea{{Code: "numbers", Words: "Numbers"}},
 		Goal:     []LetterGoal{{Area: "numbers"}},
-		Books:    []BookCandidate{{Module: "novatrail/olympiad-math", Title: "Fences and Posts", Author: "A. Writer", Helps: "Puzzles on gaps.", Skills: []string{gapsSkill}}},
+		Books:    []BookCandidate{{Module: "example/number-puzzles", Title: "Fences and Posts", Author: "A. Writer", Helps: "Puzzles on gaps.", Skills: []string{gapsSkill}}},
 		Language: "en",
 		Style:    "an adult",
 	}
 }
 
-const written = `{"best": [{"kind": "skill", "value": "novatrail/olympiad-math/skill/column-addition"}, {"kind": "text", "value": " goes best: 10 of 11 tasks right at the first try, in "}, {"kind": "area", "value": "numbers"}, {"kind": "text", "value": "."}],
-	"hard": [{"kind": "skill", "value": "novatrail/olympiad-math/skill/counting-gaps"}, {"kind": "text", "value": " is hard: the posts get counted in place of the gaps."}],
+const written = `{"best": [{"kind": "skill", "value": "example/number-puzzles/skill/column-addition"}, {"kind": "text", "value": " goes best: 10 of 11 tasks right at the first try, in "}, {"kind": "area", "value": "numbers"}, {"kind": "text", "value": "."}],
+	"hard": [{"kind": "skill", "value": "example/number-puzzles/skill/counting-gaps"}, {"kind": "text", "value": " is hard: the posts get counted in place of the gaps."}],
 	"advice": [{"kind": "text", "value": "Numbering the gaps on a drawing helps most."}],
 	"books": [{"number": 1, "why": "Short puzzles on the gaps between posts."}],
-	"hard_skill": "novatrail/olympiad-math/skill/counting-gaps"}`
+	"hard_skill": "example/number-puzzles/skill/counting-gaps"}`
 
 func TestWriteLetter(t *testing.T) {
 	lib, opus := tutorOf(t, written)
@@ -69,7 +69,7 @@ func TestWriteLetter(t *testing.T) {
 		got.Paragraphs[2][0] != (LetterPiece{Text: "Numbering the gaps on a drawing helps most."}) {
 		t.Errorf("the paragraphs are %+v", got.Paragraphs)
 	}
-	if want := []LetterBook{{Module: "novatrail/olympiad-math", Title: "Fences and Posts", Author: "A. Writer", Why: "Short puzzles on the gaps between posts."}}; !slices.Equal(got.Books, want) {
+	if want := []LetterBook{{Module: "example/number-puzzles", Title: "Fences and Posts", Author: "A. Writer", Why: "Short puzzles on the gaps between posts."}}; !slices.Equal(got.Books, want) {
 		t.Errorf("the books are %+v", got.Books)
 	}
 	r := opus.asked[0]
@@ -87,7 +87,7 @@ func TestWriteLetterFails(t *testing.T) {
 		"off the schema":  {`{"letter": "Dear reader"}`, "off the schema"},
 		"no field":        {`{}`, "lacks a field"},
 		"the sex told":    {strings.Replace(written, "Numbering the gaps", "Her numbering of the gaps", 1), `breaks its form: advice: "her"`},
-		"a skill unknown": {strings.Replace(written, `"value": "novatrail/olympiad-math/skill/column-addition"`, `"value": "novatrail/x/skill/y"`, 1), "best: a skill not of the request"},
+		"a skill unknown": {strings.Replace(written, `"value": "example/number-puzzles/skill/column-addition"`, `"value": "novatrail/x/skill/y"`, 1), "best: a skill not of the request"},
 		"a book of none":  {strings.Replace(written, `"number": 1`, `"number": 2`, 1), "the book 2 is none"},
 	} {
 		lib, _ := tutorOf(t, c.answer)

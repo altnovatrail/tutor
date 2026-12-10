@@ -111,8 +111,8 @@ func TestAdmitRefuses(t *testing.T) {
 		}
 	}
 	module := clean()
-	module.EvalSet = &evalv1.Report_Module{Module: &evalv1.ModuleEvalSet{Module: "olympiad-math", Commit: "abc"}}
-	if d := report.Admit(module); d.Set != "olympiad-math@abc" || d.Stage != admission.StageFull {
+	module.EvalSet = &evalv1.Report_Module{Module: &evalv1.ModuleEvalSet{Module: "number-puzzles", Commit: "abc"}}
+	if d := report.Admit(module); d.Set != "number-puzzles@abc" || d.Stage != admission.StageFull {
 		t.Errorf("a module's set is named %q, stage %q", d.Set, d.Stage)
 	}
 }
