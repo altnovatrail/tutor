@@ -38,5 +38,6 @@ jobs:
         internal/board/page.html
         internal/board/record.html
         eval/open-tasks.json
+        internal/gen/pictures.json
         .devcontainer/Dockerfile
         .github/workflows/release.yml
