@@ -117,14 +117,12 @@ func TestAdmitRefuses(t *testing.T) {
 	}
 }
 
-// spec's example reports read as the rule reads any. Their verdicts are the runner's own, which
-// admit nothing; with module-kit's, the reading still refuses a child's sample, and the assessment
-// is no reading of handwriting.
+// spec's example report reads as the rule reads any. Its verdicts are the runner's own, which
+// admit nothing; with module-kit's, the reading still refuses a child's sample.
 func TestAdmitExamples(t *testing.T) {
 	ex := protocoltest.Examples(t)
 	for _, c := range []struct{ name, why string }{
 		{"report-reading.json", "refused 1"},
-		{"report-assessment.json", "not a run of reading"},
 	} {
 		f, err := ex.Open(c.name)
 		if err != nil {

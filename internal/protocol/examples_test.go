@@ -88,8 +88,8 @@ func TestExamplesFollowTheRules(t *testing.T) {
 			}
 		})
 	}
-	if checked != 6 {
-		t.Errorf("%d sample files of spec's examples, want 6", checked)
+	if checked != 5 {
+		t.Errorf("%d sample files of spec's examples, want 5", checked)
 	}
 }
 

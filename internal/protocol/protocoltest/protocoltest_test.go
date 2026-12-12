@@ -30,8 +30,8 @@ func TestExamples(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if len(names) != 8 {
-				t.Errorf("%d examples, want spec's 8: %v", len(names), names)
+			if len(names) != 6 {
+				t.Errorf("%d examples, want spec's 6: %v", len(names), names)
 			}
 		})
 	}
