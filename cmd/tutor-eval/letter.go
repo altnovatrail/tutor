@@ -245,7 +245,7 @@ func runAdmitLetter(args []string, stdout, stderr io.Writer) int {
 	var b strings.Builder
 	fmt.Fprintf(&b, "# The admission of the portrait's letter\n\n- stage: %s\n- tutor: %s, the prompt of the letter %s, version %d\n- judge: %s, the prompt %s, version %d, right on %d of %d control letters of %s, sha256 %s\n",
 		stage, d.Tutor, letter.Fingerprint(), letter.Version, d.Judge, letterjudge.Fingerprint(), letterjudge.Version, d.ControlsRight, d.Controls, d.ControlsFile, d.ControlsSHA256)
-	fmt.Fprintf(&b, "- calls: %d, letters that came %d, failed %d, form broken %d, shown %d, with a book that does not fit %d\n", d.Calls, d.Came, d.Failed, d.Broken, d.Shown, d.Unfit)
+	fmt.Fprintf(&b, "- calls: %d, letters that came %d, failed %d, form broken %d, shown %d, with a book that does not fit %d, with no book where a picture book serves %d\n", d.Calls, d.Came, d.Failed, d.Broken, d.Shown, d.Unfit, d.Bookless)
 	var flagged []string
 	for _, q := range letterjudge.Questions() {
 		flagged = append(flagged, fmt.Sprintf("%s %d", q, d.Flags[q]))

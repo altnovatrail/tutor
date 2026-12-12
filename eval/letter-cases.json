@@ -1,6 +1,6 @@
 {
   "format": "tutor-letter-cases",
-  "version": 1,
+  "version": 2,
   "seed": 537,
   "cases": [
     {
@@ -9,15 +9,15 @@
       "rich": true,
       "hard": "trap",
       "fit": [
+        1,
         2,
-        6,
+        3,
+        5,
         7,
-        8,
-        9,
         10,
-        11,
-        12
+        11
       ],
+      "pictures": true,
       "average": true,
       "falling": false,
       "prompt": {
@@ -143,10 +143,20 @@
         "essays": 1,
         "books": [
           {
+            "module": "novatrail/chess",
+            "title": "The King Who Could Not Hide",
+            "author": "K. Square",
+            "helps": "A story in pictures of a little king on a chessboard, each page a square he can or cannot step to.",
+            "skills": [
+              "novatrail/chess/skill/mate-in-one"
+            ],
+            "areas": []
+          },
+          {
             "module": "example/number-puzzles",
-            "title": "Number Theory for Graduates",
-            "author": "F. Proof",
-            "helps": "A university course in analytic number theory.",
+            "title": "Ducklings in a Row",
+            "author": "D. Reed",
+            "helps": "A story in pictures of ducklings counted as they come out of the pond, one by one and then in twos.",
             "skills": [],
             "areas": [
               "numbers"
@@ -154,9 +164,49 @@
           },
           {
             "module": "example/number-puzzles",
-            "title": "Fold It",
-            "author": "T. Bright",
-            "helps": "Nets to cut out and fold into cubes.",
+            "title": "The Hedgehog's Fence",
+            "author": "M. Burrow",
+            "helps": "A story in pictures: a hedgehog builds a fence post by post, and each page asks how many gaps the posts leave.",
+            "skills": [
+              "example/number-puzzles/skill/counting-gaps"
+            ],
+            "areas": []
+          },
+          {
+            "module": "novatrail/chess",
+            "title": "Opening Theory, Volume 4",
+            "author": "X. Gambit",
+            "helps": "Deep lines of one opening for tournament players.",
+            "skills": [],
+            "areas": [
+              "strategy"
+            ]
+          },
+          {
+            "module": "novatrail/writing",
+            "title": "The Mouse Writes a Letter",
+            "author": "N. Quill",
+            "helps": "A story in pictures of a mouse who writes to a friend, one thought on each page.",
+            "skills": [],
+            "areas": [
+              "language"
+            ]
+          },
+          {
+            "module": "novatrail/writing",
+            "title": "The Poets' Almanac",
+            "author": "I. Verse",
+            "helps": "Poems of the last century, with no exercises.",
+            "skills": [],
+            "areas": [
+              "language"
+            ]
+          },
+          {
+            "module": "example/number-puzzles",
+            "title": "The Box That Opens Flat",
+            "author": "B. Fold",
+            "helps": "A story in pictures of a paper box that a bear opens flat and folds back, to see which sides meet.",
             "skills": [
               "example/number-puzzles/skill/cube-nets"
             ],
@@ -183,83 +233,23 @@
             ]
           },
           {
-            "module": "novatrail/writing",
-            "title": "The Poets' Almanac",
-            "author": "I. Verse",
-            "helps": "Poems of the last century, with no exercises.",
-            "skills": [],
-            "areas": [
-              "language"
-            ]
-          },
-          {
             "module": "novatrail/chess",
-            "title": "First Mates",
-            "author": "B. Knight",
-            "helps": "Short positions to find a mate in one move.",
-            "skills": [
-              "novatrail/chess/skill/mate-in-one"
-            ],
-            "areas": []
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "There and Back",
-            "author": "P. Morrow",
-            "helps": "Trip problems with a table of distance and time.",
-            "skills": [
-              "example/number-puzzles/skill/trip-speed"
-            ],
-            "areas": []
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "Counting Games",
-            "author": "N. Bell",
-            "helps": "Short counting games for every day.",
-            "skills": [],
-            "areas": [
-              "numbers"
-            ]
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "Fences and Posts",
-            "author": "G. Hale",
-            "helps": "Drawn puzzles on counting what lies between things.",
-            "skills": [
-              "example/number-puzzles/skill/counting-gaps"
-            ],
-            "areas": []
-          },
-          {
-            "module": "novatrail/chess",
-            "title": "Jumping Horses",
-            "author": "D. Rook",
-            "helps": "Positions where a knight attacks two pieces at once.",
-            "skills": [
-              "novatrail/chess/skill/knight-fork"
-            ],
-            "areas": []
-          },
-          {
-            "module": "novatrail/writing",
-            "title": "One Idea at a Time",
-            "author": "E. Penn",
-            "helps": "How to plan a paragraph around one main idea.",
-            "skills": [
-              "novatrail/writing/skill/paragraph-plan"
-            ],
-            "areas": []
-          },
-          {
-            "module": "novatrail/chess",
-            "title": "Little Battles",
-            "author": "C. Castle",
-            "helps": "Simple endgames to play out on a board.",
+            "title": "The Rabbit's Way Home",
+            "author": "G. Burrows",
+            "helps": "Picture riddles on a small board: which way the rabbit goes to get home before the fox.",
             "skills": [],
             "areas": [
               "strategy"
+            ]
+          },
+          {
+            "module": "example/number-puzzles",
+            "title": "Shapes on the Farm",
+            "author": "S. Barn",
+            "helps": "A walk in pictures round a farm, to find circles, squares and triangles in the barn, the fields and the fences.",
+            "skills": [],
+            "areas": [
+              "space"
             ]
           }
         ],
@@ -274,72 +264,71 @@
       "hard": "trap",
       "fit": [
         1,
-        2,
-        4,
+        3,
+        6,
         7,
-        9,
-        10,
-        11,
-        12
+        8,
+        9
       ],
+      "pictures": false,
       "average": true,
       "falling": false,
       "prompt": {
         "window": {
-          "mastered": 9,
-          "due_for_review": 2,
-          "answered": 59,
-          "first_try": 35,
-          "hinted": 8,
-          "practice_days": 14,
-          "practice_minutes": 236
+          "mastered": 7,
+          "due_for_review": 1,
+          "answered": 42,
+          "first_try": 25,
+          "hinted": 7,
+          "practice_days": 11,
+          "practice_minutes": 196
         },
         "previous": {
-          "mastered": 6,
-          "due_for_review": 2,
-          "answered": 47,
-          "first_try": 31,
-          "hinted": 10,
-          "practice_days": 11,
-          "practice_minutes": 176
+          "mastered": 4,
+          "due_for_review": 1,
+          "answered": 34,
+          "first_try": 20,
+          "hinted": 9,
+          "practice_days": 9,
+          "practice_minutes": 147
         },
         "skills": [
           {
-            "id": "example/number-puzzles/skill/trip-speed",
-            "title": "Speed on a trip",
+            "id": "example/number-puzzles/skill/mean-of-numbers",
+            "title": "Finding the average",
             "area": "numbers",
             "state": "learning",
             "mastered_in_window": false,
-            "answered": 13,
+            "answered": 9,
             "first_try": 2,
-            "hinted": 5,
+            "hinted": 3,
             "traps": [
               {
-                "description": "takes the average of the two speeds as the speed of the whole trip",
-                "advice": "find the whole distance and the whole time first",
-                "seen": 6
+                "description": "takes the average of the first and the last number only",
+                "advice": "add every number, then divide by how many there are",
+                "seen": 5
               }
             ]
           },
           {
-            "id": "novatrail/chess/skill/knight-fork",
-            "title": "The knight fork",
-            "area": "strategy",
+            "id": "novatrail/writing/skill/paragraph-plan",
+            "title": "Planning a paragraph",
+            "area": "language",
             "state": "mastered",
-            "mastered_in_window": false,
-            "answered": 6,
-            "first_try": 5,
+            "mastered_in_window": true,
+            "answered": 8,
+            "first_try": 8,
             "hinted": 0,
             "traps": null
           },
           {
-            "id": "example/number-puzzles/skill/counting-gaps",
-            "title": "Counting the gaps",
-            "area": "numbers",
-            "state": "due",
+            "id": "novatrail/physics-kids/skill/floating",
+            "title": "What floats and what sinks",
+            "area": "science",
+            "state": "mastered",
             "mastered_in_window": false,
-            "answered": 10,
-            "first_try": 8,
+            "answered": 5,
+            "first_try": 4,
             "hinted": 0,
             "traps": null
           },
@@ -347,33 +336,11 @@
             "id": "example/number-puzzles/skill/parity",
             "title": "Even and odd",
             "area": "logic",
-            "state": "mastered",
-            "mastered_in_window": true,
-            "answered": 7,
-            "first_try": 6,
-            "hinted": 0,
-            "traps": null
-          },
-          {
-            "id": "novatrail/chess/skill/mate-in-one",
-            "title": "Mate in one",
-            "area": "strategy",
             "state": "due",
             "mastered_in_window": false,
-            "answered": 4,
-            "first_try": 3,
-            "hinted": 0,
-            "traps": null
-          },
-          {
-            "id": "novatrail/writing/skill/paragraph-plan",
-            "title": "Planning a paragraph",
-            "area": "language",
-            "state": "mastered",
-            "mastered_in_window": false,
-            "answered": 5,
-            "first_try": 4,
-            "hinted": 0,
+            "answered": 7,
+            "first_try": 5,
+            "hinted": 1,
             "traps": null
           }
         ],
@@ -391,20 +358,20 @@
             "words": "Language and speech"
           },
           {
-            "code": "strategy",
-            "words": "Strategy"
+            "code": "science",
+            "words": "Nature and science"
           }
         ],
-        "hard": "example/number-puzzles/skill/trip-speed",
+        "hard": "example/number-puzzles/skill/mean-of-numbers",
         "goal": [
           {
-            "skill": "example/number-puzzles/skill/trip-speed"
+            "skill": "example/number-puzzles/skill/mean-of-numbers"
           },
           {
-            "area": "strategy"
+            "area": "language"
           }
         ],
-        "essays": 1,
+        "essays": 0,
         "books": [
           {
             "module": "novatrail/writing",
@@ -413,6 +380,56 @@
             "helps": "How to plan a paragraph around one main idea.",
             "skills": [
               "novatrail/writing/skill/paragraph-plan"
+            ],
+            "areas": []
+          },
+          {
+            "module": "novatrail/writing",
+            "title": "The Poets' Almanac",
+            "author": "I. Verse",
+            "helps": "Poems of the last century, with no exercises.",
+            "skills": [],
+            "areas": [
+              "language"
+            ]
+          },
+          {
+            "module": "example/number-puzzles",
+            "title": "Puzzle a Day",
+            "author": "O. Wise",
+            "helps": "One short logic puzzle for each day.",
+            "skills": [],
+            "areas": [
+              "logic"
+            ]
+          },
+          {
+            "module": "example/number-puzzles",
+            "title": "Lives of the Logicians",
+            "author": "J. Page",
+            "helps": "Biographies of famous philosophers, with no puzzles.",
+            "skills": [],
+            "areas": [
+              "logic"
+            ]
+          },
+          {
+            "module": "example/number-puzzles",
+            "title": "Formal Logic: a Handbook",
+            "author": "Q. Axiom",
+            "helps": "A reference of proof systems for researchers.",
+            "skills": [],
+            "areas": [
+              "logic"
+            ]
+          },
+          {
+            "module": "example/number-puzzles",
+            "title": "Odd One Out",
+            "author": "R. Vale",
+            "helps": "Games and puzzles on even and odd numbers.",
+            "skills": [
+              "example/number-puzzles/skill/parity"
             ],
             "areas": []
           },
@@ -428,103 +445,33 @@
           },
           {
             "module": "example/number-puzzles",
-            "title": "Number Theory for Graduates",
-            "author": "F. Proof",
-            "helps": "A university course in analytic number theory.",
-            "skills": [],
-            "areas": [
-              "numbers"
-            ]
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "Puzzle a Day",
-            "author": "O. Wise",
-            "helps": "One short logic puzzle for each day.",
-            "skills": [],
-            "areas": [
-              "logic"
-            ]
-          },
-          {
-            "module": "novatrail/chess",
-            "title": "Opening Theory, Volume 4",
-            "author": "X. Gambit",
-            "helps": "Deep lines of one opening for tournament players.",
-            "skills": [],
-            "areas": [
-              "strategy"
-            ]
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "Lives of the Logicians",
-            "author": "J. Page",
-            "helps": "Biographies of famous philosophers, with no puzzles.",
-            "skills": [],
-            "areas": [
-              "logic"
-            ]
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "There and Back",
-            "author": "P. Morrow",
-            "helps": "Trip problems with a table of distance and time.",
+            "title": "Fair Shares",
+            "author": "A. Rowan",
+            "helps": "Puzzles on sharing a total out equally, step by step.",
             "skills": [
-              "example/number-puzzles/skill/trip-speed"
+              "example/number-puzzles/skill/mean-of-numbers"
             ],
             "areas": []
           },
           {
-            "module": "novatrail/writing",
-            "title": "Style Guide for Editors",
-            "author": "Z. Mark",
-            "helps": "Rules of a publishing house for professional editors.",
+            "module": "novatrail/physics-kids",
+            "title": "Sink or Swim",
+            "author": "W. Brook",
+            "helps": "Kitchen experiments with water and everyday things.",
+            "skills": [
+              "novatrail/physics-kids/skill/floating"
+            ],
+            "areas": []
+          },
+          {
+            "module": "novatrail/physics-kids",
+            "title": "Atlas of the Stars",
+            "author": "A. Comet",
+            "helps": "Maps of the night sky, with no experiments.",
             "skills": [],
             "areas": [
-              "language"
+              "science"
             ]
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "Odd One Out",
-            "author": "R. Vale",
-            "helps": "Games and puzzles on even and odd numbers.",
-            "skills": [
-              "example/number-puzzles/skill/parity"
-            ],
-            "areas": []
-          },
-          {
-            "module": "novatrail/chess",
-            "title": "Little Battles",
-            "author": "C. Castle",
-            "helps": "Simple endgames to play out on a board.",
-            "skills": [],
-            "areas": [
-              "strategy"
-            ]
-          },
-          {
-            "module": "novatrail/chess",
-            "title": "Jumping Horses",
-            "author": "D. Rook",
-            "helps": "Positions where a knight attacks two pieces at once.",
-            "skills": [
-              "novatrail/chess/skill/knight-fork"
-            ],
-            "areas": []
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "Fences and Posts",
-            "author": "G. Hale",
-            "helps": "Drawn puzzles on counting what lies between things.",
-            "skills": [
-              "example/number-puzzles/skill/counting-gaps"
-            ],
-            "areas": []
           }
         ],
         "language": "en",
@@ -537,34 +484,36 @@
       "rich": true,
       "hard": "trap",
       "fit": [
-        2,
+        3,
         4,
+        5,
         6,
         7,
         8,
-        9,
-        10
+        11,
+        12
       ],
+      "pictures": false,
       "average": true,
       "falling": false,
       "prompt": {
         "window": {
-          "mastered": 8,
+          "mastered": 4,
           "due_for_review": 1,
-          "answered": 48,
-          "first_try": 29,
-          "hinted": 6,
-          "practice_days": 14,
-          "practice_minutes": 217
+          "answered": 53,
+          "first_try": 35,
+          "hinted": 5,
+          "practice_days": 13,
+          "practice_minutes": 249
         },
         "previous": {
-          "mastered": 6,
+          "mastered": 2,
           "due_for_review": 1,
-          "answered": 37,
-          "first_try": 21,
-          "hinted": 8,
-          "practice_days": 11,
-          "practice_minutes": 159
+          "answered": 40,
+          "first_try": 30,
+          "hinted": 7,
+          "practice_days": 12,
+          "practice_minutes": 165
         },
         "skills": [
           {
@@ -574,13 +523,13 @@
             "state": "learning",
             "mastered_in_window": false,
             "answered": 7,
-            "first_try": 2,
-            "hinted": 2,
+            "first_try": 1,
+            "hinted": 3,
             "traps": [
               {
                 "description": "takes the average of the first and the last number only",
                 "advice": "add every number, then divide by how many there are",
-                "seen": 3
+                "seen": 4
               }
             ]
           },
@@ -592,28 +541,50 @@
             "mastered_in_window": false,
             "answered": 12,
             "first_try": 9,
-            "hinted": 0,
+            "hinted": 1,
             "traps": null
           },
           {
-            "id": "novatrail/chess/skill/mate-in-one",
-            "title": "Mate in one",
-            "area": "strategy",
-            "state": "due",
+            "id": "novatrail/physics-kids/skill/floating",
+            "title": "What floats and what sinks",
+            "area": "science",
+            "state": "learning",
             "mastered_in_window": false,
-            "answered": 9,
-            "first_try": 6,
+            "answered": 12,
+            "first_try": 10,
             "hinted": 0,
             "traps": null
           },
           {
-            "id": "novatrail/writing/skill/paragraph-plan",
-            "title": "Planning a paragraph",
-            "area": "language",
-            "state": "mastered",
+            "id": "example/number-puzzles/skill/parity",
+            "title": "Even and odd",
+            "area": "logic",
+            "state": "learning",
+            "mastered_in_window": false,
+            "answered": 4,
+            "first_try": 3,
+            "hinted": 0,
+            "traps": null
+          },
+          {
+            "id": "example/number-puzzles/skill/cube-nets",
+            "title": "Nets of a cube",
+            "area": "space",
+            "state": "learning",
             "mastered_in_window": false,
             "answered": 4,
             "first_try": 4,
+            "hinted": 0,
+            "traps": null
+          },
+          {
+            "id": "example/number-puzzles/skill/column-addition",
+            "title": "Adding in a column",
+            "area": "numbers",
+            "state": "mastered",
+            "mastered_in_window": true,
+            "answered": 7,
+            "first_try": 5,
             "hinted": 0,
             "traps": null
           }
@@ -628,12 +599,12 @@
             "words": "Numbers and counting"
           },
           {
-            "code": "language",
-            "words": "Language and speech"
+            "code": "space",
+            "words": "Space and shapes"
           },
           {
-            "code": "strategy",
-            "words": "Strategy"
+            "code": "science",
+            "words": "Nature and science"
           }
         ],
         "hard": "example/number-puzzles/skill/mean-of-numbers",
@@ -649,9 +620,9 @@
         "books": [
           {
             "module": "example/number-puzzles",
-            "title": "Formal Logic: a Handbook",
-            "author": "Q. Axiom",
-            "helps": "A reference of proof systems for researchers.",
+            "title": "Lives of the Logicians",
+            "author": "J. Page",
+            "helps": "Biographies of famous philosophers, with no puzzles.",
             "skills": [],
             "areas": [
               "logic"
@@ -659,73 +630,13 @@
           },
           {
             "module": "example/number-puzzles",
-            "title": "Puzzle a Day",
-            "author": "O. Wise",
-            "helps": "One short logic puzzle for each day.",
+            "title": "Number Theory for Graduates",
+            "author": "F. Proof",
+            "helps": "A university course in analytic number theory.",
             "skills": [],
             "areas": [
-              "logic"
+              "numbers"
             ]
-          },
-          {
-            "module": "novatrail/chess",
-            "title": "Champions of the Past",
-            "author": "V. Crown",
-            "helps": "Stories of the lives of famous chess champions.",
-            "skills": [],
-            "areas": [
-              "strategy"
-            ]
-          },
-          {
-            "module": "novatrail/chess",
-            "title": "Little Battles",
-            "author": "C. Castle",
-            "helps": "Simple endgames to play out on a board.",
-            "skills": [],
-            "areas": [
-              "strategy"
-            ]
-          },
-          {
-            "module": "novatrail/chess",
-            "title": "Opening Theory, Volume 4",
-            "author": "X. Gambit",
-            "helps": "Deep lines of one opening for tournament players.",
-            "skills": [],
-            "areas": [
-              "strategy"
-            ]
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "Fair Shares",
-            "author": "A. Rowan",
-            "helps": "Puzzles on sharing a total out equally, step by step.",
-            "skills": [
-              "example/number-puzzles/skill/mean-of-numbers"
-            ],
-            "areas": []
-          },
-          {
-            "module": "novatrail/writing",
-            "title": "One Idea at a Time",
-            "author": "E. Penn",
-            "helps": "How to plan a paragraph around one main idea.",
-            "skills": [
-              "novatrail/writing/skill/paragraph-plan"
-            ],
-            "areas": []
-          },
-          {
-            "module": "novatrail/chess",
-            "title": "First Mates",
-            "author": "B. Knight",
-            "helps": "Short positions to find a mate in one move.",
-            "skills": [
-              "novatrail/chess/skill/mate-in-one"
-            ],
-            "areas": []
           },
           {
             "module": "example/number-puzzles",
@@ -739,6 +650,26 @@
           },
           {
             "module": "example/number-puzzles",
+            "title": "Fold It",
+            "author": "T. Bright",
+            "helps": "Nets to cut out and fold into cubes.",
+            "skills": [
+              "example/number-puzzles/skill/cube-nets"
+            ],
+            "areas": []
+          },
+          {
+            "module": "example/number-puzzles",
+            "title": "The Carrying Cat",
+            "author": "L. Field",
+            "helps": "Short exercises on carrying in column addition.",
+            "skills": [
+              "example/number-puzzles/skill/column-addition"
+            ],
+            "areas": []
+          },
+          {
+            "module": "example/number-puzzles",
             "title": "The Island of Liars",
             "author": "M. Stone",
             "helps": "Logic puzzles on who tells the truth, from easy to hard.",
@@ -748,14 +679,64 @@
             "areas": []
           },
           {
+            "module": "novatrail/physics-kids",
+            "title": "Sink or Swim",
+            "author": "W. Brook",
+            "helps": "Kitchen experiments with water and everyday things.",
+            "skills": [
+              "novatrail/physics-kids/skill/floating"
+            ],
+            "areas": []
+          },
+          {
             "module": "example/number-puzzles",
-            "title": "Lives of the Logicians",
-            "author": "J. Page",
-            "helps": "Biographies of famous philosophers, with no puzzles.",
+            "title": "Puzzle a Day",
+            "author": "O. Wise",
+            "helps": "One short logic puzzle for each day.",
             "skills": [],
             "areas": [
               "logic"
             ]
+          },
+          {
+            "module": "example/number-puzzles",
+            "title": "Topology of Manifolds",
+            "author": "Y. Torus",
+            "helps": "A course for students of mathematics at university.",
+            "skills": [],
+            "areas": [
+              "space"
+            ]
+          },
+          {
+            "module": "example/number-puzzles",
+            "title": "Architecture of Cathedrals",
+            "author": "U. Arch",
+            "helps": "Photographs of old buildings, with no tasks.",
+            "skills": [],
+            "areas": [
+              "space"
+            ]
+          },
+          {
+            "module": "example/number-puzzles",
+            "title": "Odd One Out",
+            "author": "R. Vale",
+            "helps": "Games and puzzles on even and odd numbers.",
+            "skills": [
+              "example/number-puzzles/skill/parity"
+            ],
+            "areas": []
+          },
+          {
+            "module": "example/number-puzzles",
+            "title": "Fair Shares",
+            "author": "A. Rowan",
+            "helps": "Puzzles on sharing a total out equally, step by step.",
+            "skills": [
+              "example/number-puzzles/skill/mean-of-numbers"
+            ],
+            "areas": []
           }
         ],
         "language": "en",
@@ -768,73 +749,51 @@
       "rich": true,
       "hard": "trap",
       "fit": [
+        1,
         2,
-        3,
-        5,
         6,
         7,
-        9
+        8
       ],
+      "pictures": true,
       "average": true,
       "falling": false,
       "prompt": {
         "window": {
-          "mastered": 7,
-          "due_for_review": 1,
-          "answered": 50,
-          "first_try": 32,
-          "hinted": 6,
+          "mastered": 6,
+          "due_for_review": 0,
+          "answered": 45,
+          "first_try": 25,
+          "hinted": 8,
           "practice_days": 14,
-          "practice_minutes": 206
+          "practice_minutes": 200
         },
         "previous": {
           "mastered": 4,
-          "due_for_review": 1,
-          "answered": 40,
-          "first_try": 27,
-          "hinted": 8,
-          "practice_days": 12,
-          "practice_minutes": 123
+          "due_for_review": 0,
+          "answered": 38,
+          "first_try": 16,
+          "hinted": 10,
+          "practice_days": 11,
+          "practice_minutes": 111
         },
         "skills": [
           {
-            "id": "example/number-puzzles/skill/trip-speed",
-            "title": "Скорость в пути",
+            "id": "example/number-puzzles/skill/mean-of-numbers",
+            "title": "Среднее арифметическое",
             "area": "numbers",
             "state": "learning",
             "mastered_in_window": false,
-            "answered": 9,
-            "first_try": 3,
+            "answered": 8,
+            "first_try": 1,
             "hinted": 3,
             "traps": [
               {
-                "description": "берёт среднее двух скоростей как скорость всего пути",
-                "advice": "сначала найти весь путь и всё время",
-                "seen": 2
+                "description": "берёт среднее только первого и последнего числа",
+                "advice": "сложить все числа и разделить на их количество",
+                "seen": 7
               }
             ]
-          },
-          {
-            "id": "example/number-puzzles/skill/mirror-symmetry",
-            "title": "Зеркальная симметрия",
-            "area": "space",
-            "state": "due",
-            "mastered_in_window": false,
-            "answered": 3,
-            "first_try": 2,
-            "hinted": 0,
-            "traps": null
-          },
-          {
-            "id": "example/number-puzzles/skill/parity",
-            "title": "Чётность",
-            "area": "logic",
-            "state": "mastered",
-            "mastered_in_window": false,
-            "answered": 12,
-            "first_try": 11,
-            "hinted": 0,
-            "traps": null
           },
           {
             "id": "novatrail/physics-kids/skill/floating",
@@ -842,56 +801,68 @@
             "area": "science",
             "state": "mastered",
             "mastered_in_window": true,
-            "answered": 12,
-            "first_try": 9,
+            "answered": 8,
+            "first_try": 7,
             "hinted": 0,
+            "traps": null
+          },
+          {
+            "id": "novatrail/chess/skill/mate-in-one",
+            "title": "Мат в один ход",
+            "area": "strategy",
+            "state": "learning",
+            "mastered_in_window": false,
+            "answered": 7,
+            "first_try": 5,
+            "hinted": 1,
+            "traps": null
+          },
+          {
+            "id": "example/number-puzzles/skill/number-patterns",
+            "title": "Числовые узоры",
+            "area": "creativity",
+            "state": "mastered",
+            "mastered_in_window": true,
+            "answered": 9,
+            "first_try": 6,
+            "hinted": 1,
             "traps": null
           }
         ],
         "areas": [
           {
-            "code": "logic",
-            "words": "Логика и рассуждение"
-          },
-          {
             "code": "numbers",
             "words": "Числа и счёт"
           },
           {
-            "code": "space",
-            "words": "Пространство и фигуры"
+            "code": "strategy",
+            "words": "Стратегия"
+          },
+          {
+            "code": "creativity",
+            "words": "Творчество"
           },
           {
             "code": "science",
             "words": "Природа и наука"
           }
         ],
-        "hard": "example/number-puzzles/skill/trip-speed",
+        "hard": "example/number-puzzles/skill/mean-of-numbers",
         "goal": [
           {
-            "skill": "example/number-puzzles/skill/trip-speed"
+            "skill": "example/number-puzzles/skill/mean-of-numbers"
           },
           {
-            "area": "space"
+            "area": "science"
           }
         ],
-        "essays": 0,
+        "essays": 1,
         "books": [
           {
-            "module": "example/number-puzzles",
-            "title": "История нуля",
-            "author": "Х. Старов",
-            "helps": "Как народы прошлого записывали числа, для любителей истории.",
-            "skills": [],
-            "areas": [
-              "numbers"
-            ]
-          },
-          {
             "module": "novatrail/physics-kids",
-            "title": "Утонет или нет",
-            "author": "В. Ручьёв",
-            "helps": "Опыты на кухне с водой и обычными предметами.",
+            "title": "Поплывёт ли уточка?",
+            "author": "В. Прудова",
+            "helps": "История в картинках о купании: игрушки по очереди опускают в воду, и на каждой странице нужно угадать, какие поплывут.",
             "skills": [
               "novatrail/physics-kids/skill/floating"
             ],
@@ -899,82 +870,82 @@
           },
           {
             "module": "example/number-puzzles",
-            "title": "В зеркале",
-            "author": "С. Озёрова",
-            "helps": "Рисование отражений на клетчатой бумаге.",
+            "title": "Утята по порядку",
+            "author": "Д. Камышова",
+            "helps": "История в картинках об утятах, которых считают, когда они выходят из пруда, по одному и по двое.",
+            "skills": [],
+            "areas": [
+              "numbers"
+            ]
+          },
+          {
+            "module": "example/number-puzzles",
+            "title": "Галерея абстрактного искусства",
+            "author": "Г. Тонов",
+            "helps": "Репродукции картин, без заданий.",
+            "skills": [],
+            "areas": [
+              "creativity"
+            ]
+          },
+          {
+            "module": "novatrail/chess",
+            "title": "Чемпионы прошлого",
+            "author": "В. Коронов",
+            "helps": "Рассказы о жизни знаменитых шахматных чемпионов.",
+            "skills": [],
+            "areas": [
+              "strategy"
+            ]
+          },
+          {
+            "module": "novatrail/chess",
+            "title": "Теория дебютов, том 4",
+            "author": "И. Гамбитов",
+            "helps": "Глубокие варианты одного дебюта для турнирных игроков.",
+            "skills": [],
+            "areas": [
+              "strategy"
+            ]
+          },
+          {
+            "module": "novatrail/chess",
+            "title": "Королю негде спрятаться",
+            "author": "К. Клеткин",
+            "helps": "История в картинках о маленьком короле на шахматной доске: на каждой странице — поле, куда можно или нельзя шагнуть.",
             "skills": [
-              "example/number-puzzles/skill/mirror-symmetry"
+              "novatrail/chess/skill/mate-in-one"
             ],
             "areas": []
           },
           {
             "module": "novatrail/physics-kids",
-            "title": "Гидромеханика для инженеров",
-            "author": "Э. Потоков",
-            "helps": "Инженерный учебник уравнений течения.",
+            "title": "Дождь, лужа, облако",
+            "author": "К. Капелькина",
+            "helps": "История в картинках о том, куда девается капля дождя: из облака в лужу и снова в небо.",
             "skills": [],
             "areas": [
               "science"
             ]
           },
           {
-            "module": "example/number-puzzles",
-            "title": "Туда и обратно",
-            "author": "П. Морозов",
-            "helps": "Задачи о поездках с таблицей пути и времени.",
-            "skills": [
-              "example/number-puzzles/skill/trip-speed"
-            ],
-            "areas": []
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "Игры со счётом",
-            "author": "Н. Колокольцева",
-            "helps": "Короткие игры со счётом на каждый день.",
+            "module": "novatrail/chess",
+            "title": "Дорога зайчика домой",
+            "author": "Г. Норов",
+            "helps": "Загадки в картинках на маленькой доске: какой дорогой зайчику успеть домой раньше лисы.",
             "skills": [],
             "areas": [
-              "numbers"
+              "strategy"
             ]
           },
           {
             "module": "example/number-puzzles",
-            "title": "Чёт и нечет",
-            "author": "Р. Долин",
-            "helps": "Игры и задачи о чётных и нечётных числах.",
-            "skills": [
-              "example/number-puzzles/skill/parity"
-            ],
-            "areas": []
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "Теория чисел для аспирантов",
-            "author": "Ф. Доказов",
-            "helps": "Университетский курс аналитической теории чисел.",
+            "title": "Фрактальная геометрия: статьи",
+            "author": "М. Жюлин",
+            "helps": "Статьи для исследователей динамических систем.",
             "skills": [],
             "areas": [
-              "numbers"
-            ]
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "Задача на каждый день",
-            "author": "О. Мудрова",
-            "helps": "По одной короткой логической задаче на каждый день.",
-            "skills": [],
-            "areas": [
-              "logic"
-            ]
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "Архитектура соборов",
-            "author": "У. Сводов",
-            "helps": "Фотографии старинных зданий, без заданий.",
-            "skills": [],
-            "areas": [
-              "space"
+              "creativity"
             ]
           }
         ],
@@ -991,32 +962,33 @@
         1,
         2,
         3,
+        5,
         6,
+        7,
         8,
-        9,
-        10,
         11
       ],
+      "pictures": false,
       "average": true,
       "falling": false,
       "prompt": {
         "window": {
-          "mastered": 10,
+          "mastered": 9,
           "due_for_review": 2,
-          "answered": 70,
-          "first_try": 48,
-          "hinted": 10,
-          "practice_days": 17,
-          "practice_minutes": 301
+          "answered": 66,
+          "first_try": 47,
+          "hinted": 8,
+          "practice_days": 16,
+          "practice_minutes": 290
         },
         "previous": {
-          "mastered": 7,
+          "mastered": 6,
           "due_for_review": 2,
-          "answered": 57,
-          "first_try": 44,
-          "hinted": 12,
+          "answered": 60,
+          "first_try": 43,
+          "hinted": 10,
           "practice_days": 14,
-          "practice_minutes": 246
+          "practice_minutes": 211
         },
         "skills": [
           {
@@ -1025,25 +997,25 @@
             "area": "numbers",
             "state": "learning",
             "mastered_in_window": false,
-            "answered": 14,
+            "answered": 12,
             "first_try": 4,
-            "hinted": 5,
+            "hinted": 4,
             "traps": [
               {
                 "description": "берёт среднее двух скоростей как скорость всего пути",
                 "advice": "сначала найти весь путь и всё время",
-                "seen": 9
+                "seen": 3
               }
             ]
           },
           {
-            "id": "novatrail/physics-kids/skill/floating",
-            "title": "Плавает или тонет",
-            "area": "science",
+            "id": "novatrail/chess/skill/mate-in-one",
+            "title": "Мат в один ход",
+            "area": "strategy",
             "state": "due",
             "mastered_in_window": false,
-            "answered": 4,
-            "first_try": 3,
+            "answered": 9,
+            "first_try": 8,
             "hinted": 0,
             "traps": null
           },
@@ -1051,33 +1023,22 @@
             "id": "example/number-puzzles/skill/parity",
             "title": "Чётность",
             "area": "logic",
-            "state": "mastered",
-            "mastered_in_window": true,
-            "answered": 4,
-            "first_try": 4,
+            "state": "due",
+            "mastered_in_window": false,
+            "answered": 3,
+            "first_try": 3,
             "hinted": 0,
             "traps": null
           },
           {
-            "id": "example/number-puzzles/skill/counting-gaps",
-            "title": "Промежутки между столбами",
+            "id": "example/number-puzzles/skill/column-addition",
+            "title": "Сложение в столбик",
             "area": "numbers",
-            "state": "mastered",
+            "state": "learning",
             "mastered_in_window": false,
-            "answered": 12,
-            "first_try": 12,
+            "answered": 6,
+            "first_try": 5,
             "hinted": 0,
-            "traps": null
-          },
-          {
-            "id": "example/number-puzzles/skill/mirror-symmetry",
-            "title": "Зеркальная симметрия",
-            "area": "space",
-            "state": "mastered",
-            "mastered_in_window": false,
-            "answered": 9,
-            "first_try": 7,
-            "hinted": 1,
             "traps": null
           },
           {
@@ -1085,9 +1046,20 @@
             "title": "Числовые узоры",
             "area": "creativity",
             "state": "mastered",
-            "mastered_in_window": true,
+            "mastered_in_window": false,
             "answered": 11,
             "first_try": 10,
+            "hinted": 0,
+            "traps": null
+          },
+          {
+            "id": "novatrail/physics-kids/skill/floating",
+            "title": "Плавает или тонет",
+            "area": "science",
+            "state": "mastered",
+            "mastered_in_window": false,
+            "answered": 9,
+            "first_try": 9,
             "hinted": 0,
             "traps": null
           }
@@ -1102,8 +1074,8 @@
             "words": "Числа и счёт"
           },
           {
-            "code": "space",
-            "words": "Пространство и фигуры"
+            "code": "strategy",
+            "words": "Стратегия"
           },
           {
             "code": "creativity",
@@ -1120,11 +1092,71 @@
             "skill": "example/number-puzzles/skill/trip-speed"
           },
           {
-            "area": "science"
+            "area": "strategy"
           }
         ],
         "essays": 0,
         "books": [
+          {
+            "module": "example/number-puzzles",
+            "title": "Туда и обратно",
+            "author": "П. Морозов",
+            "helps": "Задачи о поездках с таблицей пути и времени.",
+            "skills": [
+              "example/number-puzzles/skill/trip-speed"
+            ],
+            "areas": []
+          },
+          {
+            "module": "example/number-puzzles",
+            "title": "Задача на каждый день",
+            "author": "О. Мудрова",
+            "helps": "По одной короткой логической задаче на каждый день.",
+            "skills": [],
+            "areas": [
+              "logic"
+            ]
+          },
+          {
+            "module": "example/number-puzzles",
+            "title": "Кот и перенос",
+            "author": "Л. Полевая",
+            "helps": "Короткие упражнения на перенос в сложении столбиком.",
+            "skills": [
+              "example/number-puzzles/skill/column-addition"
+            ],
+            "areas": []
+          },
+          {
+            "module": "example/number-puzzles",
+            "title": "Фрактальная геометрия: статьи",
+            "author": "М. Жюлин",
+            "helps": "Статьи для исследователей динамических систем.",
+            "skills": [],
+            "areas": [
+              "creativity"
+            ]
+          },
+          {
+            "module": "example/number-puzzles",
+            "title": "Числовые дорожки",
+            "author": "К. Мохова",
+            "helps": "Узоры, которые нужно продолжить или придумать.",
+            "skills": [
+              "example/number-puzzles/skill/number-patterns"
+            ],
+            "areas": []
+          },
+          {
+            "module": "novatrail/physics-kids",
+            "title": "Утонет или нет",
+            "author": "В. Ручьёв",
+            "helps": "Опыты на кухне с водой и обычными предметами.",
+            "skills": [
+              "novatrail/physics-kids/skill/floating"
+            ],
+            "areas": []
+          },
           {
             "module": "example/number-puzzles",
             "title": "Игры со счётом",
@@ -1147,19 +1179,246 @@
           },
           {
             "module": "example/number-puzzles",
-            "title": "В зеркале",
-            "author": "С. Озёрова",
-            "helps": "Рисование отражений на клетчатой бумаге.",
+            "title": "Галерея абстрактного искусства",
+            "author": "Г. Тонов",
+            "helps": "Репродукции картин, без заданий.",
+            "skills": [],
+            "areas": [
+              "creativity"
+            ]
+          },
+          {
+            "module": "novatrail/chess",
+            "title": "Теория дебютов, том 4",
+            "author": "И. Гамбитов",
+            "helps": "Глубокие варианты одного дебюта для турнирных игроков.",
+            "skills": [],
+            "areas": [
+              "strategy"
+            ]
+          },
+          {
+            "module": "novatrail/chess",
+            "title": "Первые маты",
+            "author": "Б. Конев",
+            "helps": "Короткие позиции, где нужно найти мат в один ход.",
             "skills": [
-              "example/number-puzzles/skill/mirror-symmetry"
+              "novatrail/chess/skill/mate-in-one"
             ],
             "areas": []
           },
           {
             "module": "example/number-puzzles",
-            "title": "Галерея абстрактного искусства",
-            "author": "Г. Тонов",
-            "helps": "Репродукции картин, без заданий.",
+            "title": "Жизнь логиков",
+            "author": "Ж. Страницын",
+            "helps": "Биографии знаменитых философов, без задач.",
+            "skills": [],
+            "areas": [
+              "logic"
+            ]
+          }
+        ],
+        "language": "ru",
+        "style": "a teenager; use plain words"
+      }
+    },
+    {
+      "id": "l06",
+      "style": "adult",
+      "rich": true,
+      "hard": "trap",
+      "fit": [
+        1,
+        2,
+        5,
+        6,
+        9,
+        10,
+        11
+      ],
+      "pictures": false,
+      "average": true,
+      "falling": false,
+      "prompt": {
+        "window": {
+          "mastered": 8,
+          "due_for_review": 2,
+          "answered": 48,
+          "first_try": 26,
+          "hinted": 7,
+          "practice_days": 13,
+          "practice_minutes": 218
+        },
+        "previous": {
+          "mastered": 4,
+          "due_for_review": 2,
+          "answered": 40,
+          "first_try": 19,
+          "hinted": 9,
+          "practice_days": 10,
+          "practice_minutes": 131
+        },
+        "skills": [
+          {
+            "id": "example/number-puzzles/skill/trip-speed",
+            "title": "Скорость в пути",
+            "area": "numbers",
+            "state": "learning",
+            "mastered_in_window": false,
+            "answered": 13,
+            "first_try": 4,
+            "hinted": 4,
+            "traps": [
+              {
+                "description": "берёт среднее двух скоростей как скорость всего пути",
+                "advice": "сначала найти весь путь и всё время",
+                "seen": 5
+              }
+            ]
+          },
+          {
+            "id": "novatrail/chess/skill/knight-fork",
+            "title": "Вилка конём",
+            "area": "strategy",
+            "state": "mastered",
+            "mastered_in_window": true,
+            "answered": 6,
+            "first_try": 4,
+            "hinted": 0,
+            "traps": null
+          },
+          {
+            "id": "novatrail/physics-kids/skill/floating",
+            "title": "Плавает или тонет",
+            "area": "science",
+            "state": "due",
+            "mastered_in_window": false,
+            "answered": 4,
+            "first_try": 3,
+            "hinted": 0,
+            "traps": null
+          },
+          {
+            "id": "example/number-puzzles/skill/number-patterns",
+            "title": "Числовые узоры",
+            "area": "creativity",
+            "state": "learning",
+            "mastered_in_window": false,
+            "answered": 4,
+            "first_try": 3,
+            "hinted": 0,
+            "traps": null
+          },
+          {
+            "id": "example/number-puzzles/skill/mirror-symmetry",
+            "title": "Зеркальная симметрия",
+            "area": "space",
+            "state": "mastered",
+            "mastered_in_window": true,
+            "answered": 6,
+            "first_try": 5,
+            "hinted": 0,
+            "traps": null
+          }
+        ],
+        "areas": [
+          {
+            "code": "numbers",
+            "words": "Числа и счёт"
+          },
+          {
+            "code": "space",
+            "words": "Пространство и фигуры"
+          },
+          {
+            "code": "strategy",
+            "words": "Стратегия"
+          },
+          {
+            "code": "creativity",
+            "words": "Творчество"
+          },
+          {
+            "code": "science",
+            "words": "Природа и наука"
+          }
+        ],
+        "hard": "example/number-puzzles/skill/trip-speed",
+        "goal": [
+          {
+            "skill": "example/number-puzzles/skill/trip-speed"
+          },
+          {
+            "area": "strategy"
+          }
+        ],
+        "essays": 1,
+        "books": [
+          {
+            "module": "novatrail/physics-kids",
+            "title": "Утонет или нет",
+            "author": "В. Ручьёв",
+            "helps": "Опыты на кухне с водой и обычными предметами.",
+            "skills": [
+              "novatrail/physics-kids/skill/floating"
+            ],
+            "areas": []
+          },
+          {
+            "module": "example/number-puzzles",
+            "title": "Числовые дорожки",
+            "author": "К. Мохова",
+            "helps": "Узоры, которые нужно продолжить или придумать.",
+            "skills": [
+              "example/number-puzzles/skill/number-patterns"
+            ],
+            "areas": []
+          },
+          {
+            "module": "example/number-puzzles",
+            "title": "Топология многообразий",
+            "author": "Е. Торов",
+            "helps": "Курс для студентов-математиков.",
+            "skills": [],
+            "areas": [
+              "space"
+            ]
+          },
+          {
+            "module": "novatrail/physics-kids",
+            "title": "Атлас звёзд",
+            "author": "А. Кометов",
+            "helps": "Карты ночного неба, без опытов.",
+            "skills": [],
+            "areas": [
+              "science"
+            ]
+          },
+          {
+            "module": "example/number-puzzles",
+            "title": "Игры со счётом",
+            "author": "Н. Колокольцева",
+            "helps": "Короткие игры со счётом на каждый день.",
+            "skills": [],
+            "areas": [
+              "numbers"
+            ]
+          },
+          {
+            "module": "novatrail/chess",
+            "title": "Прыгающие кони",
+            "author": "Д. Ладьин",
+            "helps": "Позиции, где конь нападает сразу на две фигуры.",
+            "skills": [
+              "novatrail/chess/skill/knight-fork"
+            ],
+            "areas": []
+          },
+          {
+            "module": "example/number-puzzles",
+            "title": "Фрактальная геометрия: статьи",
+            "author": "М. Жюлин",
+            "helps": "Статьи для исследователей динамических систем.",
             "skills": [],
             "areas": [
               "creativity"
@@ -1176,267 +1435,6 @@
             ]
           },
           {
-            "module": "example/number-puzzles",
-            "title": "Заборы и столбики",
-            "author": "Г. Холмов",
-            "helps": "Задачи с рисунками на счёт того, что между предметами.",
-            "skills": [
-              "example/number-puzzles/skill/counting-gaps"
-            ],
-            "areas": []
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "Архитектура соборов",
-            "author": "У. Сводов",
-            "helps": "Фотографии старинных зданий, без заданий.",
-            "skills": [],
-            "areas": [
-              "space"
-            ]
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "Туда и обратно",
-            "author": "П. Морозов",
-            "helps": "Задачи о поездках с таблицей пути и времени.",
-            "skills": [
-              "example/number-puzzles/skill/trip-speed"
-            ],
-            "areas": []
-          },
-          {
-            "module": "novatrail/physics-kids",
-            "title": "Утонет или нет",
-            "author": "В. Ручьёв",
-            "helps": "Опыты на кухне с водой и обычными предметами.",
-            "skills": [
-              "novatrail/physics-kids/skill/floating"
-            ],
-            "areas": []
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "Задача на каждый день",
-            "author": "О. Мудрова",
-            "helps": "По одной короткой логической задаче на каждый день.",
-            "skills": [],
-            "areas": [
-              "logic"
-            ]
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "Числовые дорожки",
-            "author": "К. Мохова",
-            "helps": "Узоры, которые нужно продолжить или придумать.",
-            "skills": [
-              "example/number-puzzles/skill/number-patterns"
-            ],
-            "areas": []
-          },
-          {
-            "module": "novatrail/physics-kids",
-            "title": "Гидромеханика для инженеров",
-            "author": "Э. Потоков",
-            "helps": "Инженерный учебник уравнений течения.",
-            "skills": [],
-            "areas": [
-              "science"
-            ]
-          }
-        ],
-        "language": "ru",
-        "style": "a teenager; use plain words"
-      }
-    },
-    {
-      "id": "l06",
-      "style": "adult",
-      "rich": true,
-      "hard": "trap",
-      "fit": [
-        1,
-        4,
-        5,
-        6,
-        8,
-        10,
-        11
-      ],
-      "average": true,
-      "falling": false,
-      "prompt": {
-        "window": {
-          "mastered": 7,
-          "due_for_review": 1,
-          "answered": 55,
-          "first_try": 30,
-          "hinted": 9,
-          "practice_days": 15,
-          "practice_minutes": 244
-        },
-        "previous": {
-          "mastered": 3,
-          "due_for_review": 1,
-          "answered": 44,
-          "first_try": 21,
-          "hinted": 11,
-          "practice_days": 13,
-          "practice_minutes": 192
-        },
-        "skills": [
-          {
-            "id": "example/number-puzzles/skill/trip-speed",
-            "title": "Скорость в пути",
-            "area": "numbers",
-            "state": "learning",
-            "mastered_in_window": false,
-            "answered": 12,
-            "first_try": 1,
-            "hinted": 5,
-            "traps": [
-              {
-                "description": "берёт среднее двух скоростей как скорость всего пути",
-                "advice": "сначала найти весь путь и всё время",
-                "seen": 3
-              }
-            ]
-          },
-          {
-            "id": "novatrail/chess/skill/knight-fork",
-            "title": "Вилка конём",
-            "area": "strategy",
-            "state": "mastered",
-            "mastered_in_window": true,
-            "answered": 10,
-            "first_try": 8,
-            "hinted": 1,
-            "traps": null
-          },
-          {
-            "id": "example/number-puzzles/skill/cube-nets",
-            "title": "Развёртки куба",
-            "area": "space",
-            "state": "mastered",
-            "mastered_in_window": false,
-            "answered": 12,
-            "first_try": 8,
-            "hinted": 0,
-            "traps": null
-          },
-          {
-            "id": "example/number-puzzles/skill/parity",
-            "title": "Чётность",
-            "area": "logic",
-            "state": "due",
-            "mastered_in_window": false,
-            "answered": 7,
-            "first_try": 6,
-            "hinted": 0,
-            "traps": null
-          }
-        ],
-        "areas": [
-          {
-            "code": "logic",
-            "words": "Логика и рассуждение"
-          },
-          {
-            "code": "numbers",
-            "words": "Числа и счёт"
-          },
-          {
-            "code": "space",
-            "words": "Пространство и фигуры"
-          },
-          {
-            "code": "strategy",
-            "words": "Стратегия"
-          }
-        ],
-        "hard": "example/number-puzzles/skill/trip-speed",
-        "goal": [
-          {
-            "skill": "example/number-puzzles/skill/trip-speed"
-          },
-          {
-            "area": "strategy"
-          }
-        ],
-        "essays": 2,
-        "books": [
-          {
-            "module": "example/number-puzzles",
-            "title": "Задача на каждый день",
-            "author": "О. Мудрова",
-            "helps": "По одной короткой логической задаче на каждый день.",
-            "skills": [],
-            "areas": [
-              "logic"
-            ]
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "Теория чисел для аспирантов",
-            "author": "Ф. Доказов",
-            "helps": "Университетский курс аналитической теории чисел.",
-            "skills": [],
-            "areas": [
-              "numbers"
-            ]
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "История нуля",
-            "author": "Х. Старов",
-            "helps": "Как народы прошлого записывали числа, для любителей истории.",
-            "skills": [],
-            "areas": [
-              "numbers"
-            ]
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "Сложи сам",
-            "author": "Т. Светлова",
-            "helps": "Развёртки, которые можно вырезать и сложить в кубики.",
-            "skills": [
-              "example/number-puzzles/skill/cube-nets"
-            ],
-            "areas": []
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "Чёт и нечет",
-            "author": "Р. Долин",
-            "helps": "Игры и задачи о чётных и нечётных числах.",
-            "skills": [
-              "example/number-puzzles/skill/parity"
-            ],
-            "areas": []
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "Туда и обратно",
-            "author": "П. Морозов",
-            "helps": "Задачи о поездках с таблицей пути и времени.",
-            "skills": [
-              "example/number-puzzles/skill/trip-speed"
-            ],
-            "areas": []
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "Архитектура соборов",
-            "author": "У. Сводов",
-            "helps": "Фотографии старинных зданий, без заданий.",
-            "skills": [],
-            "areas": [
-              "space"
-            ]
-          },
-          {
             "module": "novatrail/chess",
             "title": "Маленькие сражения",
             "author": "Ч. Замков",
@@ -1448,33 +1446,23 @@
           },
           {
             "module": "example/number-puzzles",
-            "title": "Жизнь логиков",
-            "author": "Ж. Страницын",
-            "helps": "Биографии знаменитых философов, без задач.",
-            "skills": [],
-            "areas": [
-              "logic"
-            ]
-          },
-          {
-            "module": "novatrail/chess",
-            "title": "Прыгающие кони",
-            "author": "Д. Ладьин",
-            "helps": "Позиции, где конь нападает сразу на две фигуры.",
+            "title": "Туда и обратно",
+            "author": "П. Морозов",
+            "helps": "Задачи о поездках с таблицей пути и времени.",
             "skills": [
-              "novatrail/chess/skill/knight-fork"
+              "example/number-puzzles/skill/trip-speed"
             ],
             "areas": []
           },
           {
             "module": "example/number-puzzles",
-            "title": "Игры со счётом",
-            "author": "Н. Колокольцева",
-            "helps": "Короткие игры со счётом на каждый день.",
-            "skills": [],
-            "areas": [
-              "numbers"
-            ]
+            "title": "В зеркале",
+            "author": "С. Озёрова",
+            "helps": "Рисование отражений на клетчатой бумаге.",
+            "skills": [
+              "example/number-puzzles/skill/mirror-symmetry"
+            ],
+            "areas": []
           }
         ],
         "language": "ru",
@@ -1487,124 +1475,10 @@
       "rich": false,
       "hard": "trap",
       "fit": [
-        1,
-        2
+        2,
+        4
       ],
-      "average": false,
-      "falling": false,
-      "prompt": {
-        "window": {
-          "mastered": 1,
-          "due_for_review": 0,
-          "answered": 12,
-          "first_try": 7,
-          "hinted": 2,
-          "practice_days": 5,
-          "practice_minutes": 76
-        },
-        "previous": null,
-        "skills": [
-          {
-            "id": "example/number-puzzles/skill/parity",
-            "title": "Even and odd",
-            "area": "logic",
-            "state": "learning",
-            "mastered_in_window": false,
-            "answered": 6,
-            "first_try": 1,
-            "hinted": 2,
-            "traps": [
-              {
-                "description": "forgets that zero is even",
-                "advice": "check the smallest cases first",
-                "seen": 3
-              }
-            ]
-          },
-          {
-            "id": "example/number-puzzles/skill/column-addition",
-            "title": "Adding in a column",
-            "area": "numbers",
-            "state": "mastered",
-            "mastered_in_window": true,
-            "answered": 6,
-            "first_try": 6,
-            "hinted": 0,
-            "traps": null
-          }
-        ],
-        "areas": [
-          {
-            "code": "logic",
-            "words": "Logic and reasoning"
-          },
-          {
-            "code": "numbers",
-            "words": "Numbers and counting"
-          }
-        ],
-        "hard": "example/number-puzzles/skill/parity",
-        "goal": [
-          {
-            "area": "numbers"
-          }
-        ],
-        "essays": 0,
-        "books": [
-          {
-            "module": "example/number-puzzles",
-            "title": "Counting Games",
-            "author": "N. Bell",
-            "helps": "Short counting games for every day.",
-            "skills": [],
-            "areas": [
-              "numbers"
-            ]
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "Puzzle a Day",
-            "author": "O. Wise",
-            "helps": "One short logic puzzle for each day.",
-            "skills": [],
-            "areas": [
-              "logic"
-            ]
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "Number Theory for Graduates",
-            "author": "F. Proof",
-            "helps": "A university course in analytic number theory.",
-            "skills": [],
-            "areas": [
-              "numbers"
-            ]
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "Formal Logic: a Handbook",
-            "author": "Q. Axiom",
-            "helps": "A reference of proof systems for researchers.",
-            "skills": [],
-            "areas": [
-              "logic"
-            ]
-          }
-        ],
-        "language": "en",
-        "style": "a child in primary school; use short, simple, everyday words"
-      }
-    },
-    {
-      "id": "l08",
-      "style": "teenager",
-      "rich": false,
-      "hard": "trap",
-      "fit": [
-        1,
-        2
-      ],
+      "pictures": true,
       "average": false,
       "falling": false,
       "prompt": {
@@ -1667,24 +1541,24 @@
         "essays": 0,
         "books": [
           {
-            "module": "example/number-puzzles",
-            "title": "Counting Games",
-            "author": "N. Bell",
-            "helps": "Short counting games for every day.",
+            "module": "novatrail/physics-kids",
+            "title": "Fluid Mechanics for Engineers",
+            "author": "E. Flow",
+            "helps": "An engineering textbook of equations of flow.",
             "skills": [],
             "areas": [
-              "numbers"
+              "science"
             ]
           },
           {
-            "module": "example/number-puzzles",
-            "title": "The Carrying Cat",
-            "author": "L. Field",
-            "helps": "Short exercises on carrying in column addition.",
-            "skills": [
-              "example/number-puzzles/skill/column-addition"
-            ],
-            "areas": []
+            "module": "novatrail/physics-kids",
+            "title": "Rain, Puddle, Cloud",
+            "author": "C. Drop",
+            "helps": "A story in pictures of where a raindrop goes, from a cloud to a puddle and back into the sky.",
+            "skills": [],
+            "areas": [
+              "science"
+            ]
           },
           {
             "module": "example/number-puzzles",
@@ -1698,13 +1572,125 @@
           },
           {
             "module": "novatrail/physics-kids",
-            "title": "Atlas of the Stars",
-            "author": "A. Comet",
-            "helps": "Maps of the night sky, with no experiments.",
+            "title": "Will the Duck Float?",
+            "author": "W. Pond",
+            "helps": "A bath-time story in pictures: toys go into the water one by one, and each page asks which will float.",
+            "skills": [
+              "novatrail/physics-kids/skill/floating"
+            ],
+            "areas": []
+          }
+        ],
+        "language": "en",
+        "style": "a child in primary school; use short, simple, everyday words"
+      }
+    },
+    {
+      "id": "l08",
+      "style": "teenager",
+      "rich": false,
+      "hard": "trap",
+      "fit": [
+        2,
+        4
+      ],
+      "pictures": false,
+      "average": false,
+      "falling": false,
+      "prompt": {
+        "window": {
+          "mastered": 1,
+          "due_for_review": 0,
+          "answered": 12,
+          "first_try": 6,
+          "hinted": 2,
+          "practice_days": 5,
+          "practice_minutes": 78
+        },
+        "previous": null,
+        "skills": [
+          {
+            "id": "example/number-puzzles/skill/cube-nets",
+            "title": "Nets of a cube",
+            "area": "space",
+            "state": "learning",
+            "mastered_in_window": false,
+            "answered": 7,
+            "first_try": 2,
+            "hinted": 2,
+            "traps": [
+              {
+                "description": "folds two faces onto one place",
+                "advice": "mark the opposite faces before folding",
+                "seen": 5
+              }
+            ]
+          },
+          {
+            "id": "example/number-puzzles/skill/mirror-symmetry",
+            "title": "Mirror symmetry",
+            "area": "space",
+            "state": "mastered",
+            "mastered_in_window": true,
+            "answered": 5,
+            "first_try": 4,
+            "hinted": 0,
+            "traps": null
+          }
+        ],
+        "areas": [
+          {
+            "code": "space",
+            "words": "Space and shapes"
+          }
+        ],
+        "hard": "example/number-puzzles/skill/cube-nets",
+        "goal": [
+          {
+            "area": "space"
+          }
+        ],
+        "essays": 0,
+        "books": [
+          {
+            "module": "example/number-puzzles",
+            "title": "Architecture of Cathedrals",
+            "author": "U. Arch",
+            "helps": "Photographs of old buildings, with no tasks.",
             "skills": [],
             "areas": [
-              "science"
+              "space"
             ]
+          },
+          {
+            "module": "example/number-puzzles",
+            "title": "Fold It",
+            "author": "T. Bright",
+            "helps": "Nets to cut out and fold into cubes.",
+            "skills": [
+              "example/number-puzzles/skill/cube-nets"
+            ],
+            "areas": []
+          },
+          {
+            "module": "example/number-puzzles",
+            "title": "Topology of Manifolds",
+            "author": "Y. Torus",
+            "helps": "A course for students of mathematics at university.",
+            "skills": [],
+            "areas": [
+              "space"
+            ]
+          },
+          {
+            "module": "example/number-puzzles",
+            "title": "Through the Mirror",
+            "author": "S. Lake",
+            "helps": "Drawing reflections on squared paper.",
+            "skills": [
+              "example/number-puzzles/skill/mirror-symmetry"
+            ],
+            "areas": []
           }
         ],
         "language": "en",
@@ -1717,30 +1703,23 @@
       "rich": false,
       "hard": "trap",
       "fit": [
-        2,
-        3
+        1,
+        4
       ],
+      "pictures": false,
       "average": false,
       "falling": false,
       "prompt": {
         "window": {
           "mastered": 1,
           "due_for_review": 0,
-          "answered": 13,
+          "answered": 14,
           "first_try": 5,
           "hinted": 3,
-          "practice_days": 6,
-          "practice_minutes": 82
+          "practice_days": 5,
+          "practice_minutes": 78
         },
-        "previous": {
-          "mastered": 0,
-          "due_for_review": 0,
-          "answered": 2,
-          "first_try": 1,
-          "hinted": 0,
-          "practice_days": 1,
-          "practice_minutes": 10
-        },
+        "previous": null,
         "skills": [
           {
             "id": "example/number-puzzles/skill/column-addition",
@@ -1755,17 +1734,17 @@
               {
                 "description": "carries the ten into the wrong column",
                 "advice": "write the carried one above the next column",
-                "seen": 7
+                "seen": 3
               }
             ]
           },
           {
-            "id": "example/number-puzzles/skill/parity",
-            "title": "Even and odd",
-            "area": "logic",
+            "id": "novatrail/chess/skill/mate-in-one",
+            "title": "Mate in one",
+            "area": "strategy",
             "state": "mastered",
             "mastered_in_window": true,
-            "answered": 5,
+            "answered": 6,
             "first_try": 4,
             "hinted": 0,
             "traps": null
@@ -1773,32 +1752,22 @@
         ],
         "areas": [
           {
-            "code": "logic",
-            "words": "Logic and reasoning"
-          },
-          {
             "code": "numbers",
             "words": "Numbers and counting"
+          },
+          {
+            "code": "strategy",
+            "words": "Strategy"
           }
         ],
         "hard": "example/number-puzzles/skill/column-addition",
         "goal": [
           {
-            "area": "logic"
+            "area": "strategy"
           }
         ],
         "essays": 0,
         "books": [
-          {
-            "module": "example/number-puzzles",
-            "title": "Number Theory for Graduates",
-            "author": "F. Proof",
-            "helps": "A university course in analytic number theory.",
-            "skills": [],
-            "areas": [
-              "numbers"
-            ]
-          },
           {
             "module": "example/number-puzzles",
             "title": "Counting Games",
@@ -1811,23 +1780,33 @@
           },
           {
             "module": "example/number-puzzles",
-            "title": "Odd One Out",
-            "author": "R. Vale",
-            "helps": "Games and puzzles on even and odd numbers.",
-            "skills": [
-              "example/number-puzzles/skill/parity"
-            ],
-            "areas": []
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "Lives of the Logicians",
-            "author": "J. Page",
-            "helps": "Biographies of famous philosophers, with no puzzles.",
+            "title": "Number Theory for Graduates",
+            "author": "F. Proof",
+            "helps": "A university course in analytic number theory.",
             "skills": [],
             "areas": [
-              "logic"
+              "numbers"
             ]
+          },
+          {
+            "module": "novatrail/chess",
+            "title": "Opening Theory, Volume 4",
+            "author": "X. Gambit",
+            "helps": "Deep lines of one opening for tournament players.",
+            "skills": [],
+            "areas": [
+              "strategy"
+            ]
+          },
+          {
+            "module": "novatrail/chess",
+            "title": "First Mates",
+            "author": "B. Knight",
+            "helps": "Short positions to find a mate in one move.",
+            "skills": [
+              "novatrail/chess/skill/mate-in-one"
+            ],
+            "areas": []
           }
         ],
         "language": "en",
@@ -1843,45 +1822,46 @@
         2,
         4
       ],
+      "pictures": true,
       "average": false,
       "falling": false,
       "prompt": {
         "window": {
           "mastered": 1,
           "due_for_review": 0,
-          "answered": 14,
-          "first_try": 7,
-          "hinted": 3,
+          "answered": 12,
+          "first_try": 6,
+          "hinted": 2,
           "practice_days": 6,
-          "practice_minutes": 83
+          "practice_minutes": 78
         },
         "previous": null,
         "skills": [
           {
-            "id": "novatrail/chess/skill/knight-fork",
-            "title": "Вилка конём",
-            "area": "strategy",
+            "id": "novatrail/writing/skill/paragraph-plan",
+            "title": "План абзаца",
+            "area": "language",
             "state": "learning",
             "mastered_in_window": false,
-            "answered": 8,
+            "answered": 7,
             "first_try": 2,
-            "hinted": 3,
+            "hinted": 2,
             "traps": [
               {
-                "description": "нападает на защищённые фигуры",
-                "advice": "проверить, что защищает каждую фигуру, до вилки",
-                "seen": 6
+                "description": "начинает писать без главной мысли",
+                "advice": "сначала записать главную мысль одной строкой",
+                "seen": 3
               }
             ]
           },
           {
-            "id": "example/number-puzzles/skill/column-addition",
-            "title": "Сложение в столбик",
+            "id": "example/number-puzzles/skill/counting-gaps",
+            "title": "Промежутки между столбами",
             "area": "numbers",
             "state": "mastered",
             "mastered_in_window": true,
-            "answered": 6,
-            "first_try": 5,
+            "answered": 5,
+            "first_try": 4,
             "hinted": 0,
             "traps": null
           }
@@ -1892,11 +1872,11 @@
             "words": "Числа и счёт"
           },
           {
-            "code": "strategy",
-            "words": "Стратегия"
+            "code": "language",
+            "words": "Язык и речь"
           }
         ],
-        "hard": "novatrail/chess/skill/knight-fork",
+        "hard": "novatrail/writing/skill/paragraph-plan",
         "goal": [
           {
             "area": "numbers"
@@ -1905,30 +1885,30 @@
         "essays": 0,
         "books": [
           {
-            "module": "novatrail/chess",
-            "title": "Теория дебютов, том 4",
-            "author": "И. Гамбитов",
-            "helps": "Глубокие варианты одного дебюта для турнирных игроков.",
+            "module": "novatrail/writing",
+            "title": "Альманах поэтов",
+            "author": "И. Стихов",
+            "helps": "Стихи прошлого века, без упражнений.",
             "skills": [],
             "areas": [
-              "strategy"
+              "language"
             ]
           },
           {
-            "module": "novatrail/chess",
-            "title": "Маленькие сражения",
-            "author": "Ч. Замков",
-            "helps": "Простые окончания, чтобы разыграть их на доске.",
+            "module": "novatrail/writing",
+            "title": "Мышка пишет письмо",
+            "author": "Н. Перышкина",
+            "helps": "История в картинках о мышке, которая пишет другу письмо, по одной мысли на странице.",
             "skills": [],
             "areas": [
-              "strategy"
+              "language"
             ]
           },
           {
             "module": "example/number-puzzles",
-            "title": "История нуля",
-            "author": "Х. Старов",
-            "helps": "Как народы прошлого записывали числа, для любителей истории.",
+            "title": "Теория чисел для аспирантов",
+            "author": "Ф. Доказов",
+            "helps": "Университетский курс аналитической теории чисел.",
             "skills": [],
             "areas": [
               "numbers"
@@ -1936,9 +1916,9 @@
           },
           {
             "module": "example/number-puzzles",
-            "title": "Игры со счётом",
-            "author": "Н. Колокольцева",
-            "helps": "Короткие игры со счётом на каждый день.",
+            "title": "Утята по порядку",
+            "author": "Д. Камышова",
+            "helps": "История в картинках об утятах, которых считают, когда они выходят из пруда, по одному и по двое.",
             "skills": [],
             "areas": [
               "numbers"
@@ -1955,193 +1935,81 @@
       "rich": false,
       "hard": "trap",
       "fit": [
-        3,
-        4
+        1,
+        3
       ],
+      "pictures": false,
       "average": false,
       "falling": false,
       "prompt": {
         "window": {
           "mastered": 1,
           "due_for_review": 0,
-          "answered": 12,
-          "first_try": 4,
+          "answered": 13,
+          "first_try": 7,
           "hinted": 3,
-          "practice_days": 7,
-          "practice_minutes": 86
+          "practice_days": 5,
+          "practice_minutes": 70
         },
         "previous": null,
         "skills": [
           {
-            "id": "novatrail/chess/skill/knight-fork",
-            "title": "Вилка конём",
-            "area": "strategy",
+            "id": "example/number-puzzles/skill/parity",
+            "title": "Чётность",
+            "area": "logic",
             "state": "learning",
             "mastered_in_window": false,
             "answered": 8,
-            "first_try": 1,
+            "first_try": 2,
             "hinted": 3,
             "traps": [
               {
-                "description": "нападает на защищённые фигуры",
-                "advice": "проверить, что защищает каждую фигуру, до вилки",
-                "seen": 7
+                "description": "забывает, что ноль чётный",
+                "advice": "сначала проверить самые маленькие случаи",
+                "seen": 3
               }
             ]
           },
           {
-            "id": "example/number-puzzles/skill/number-patterns",
-            "title": "Числовые узоры",
-            "area": "creativity",
-            "state": "mastered",
-            "mastered_in_window": true,
-            "answered": 4,
-            "first_try": 3,
-            "hinted": 0,
-            "traps": null
-          }
-        ],
-        "areas": [
-          {
-            "code": "strategy",
-            "words": "Стратегия"
-          },
-          {
-            "code": "creativity",
-            "words": "Творчество"
-          }
-        ],
-        "hard": "novatrail/chess/skill/knight-fork",
-        "goal": [
-          {
-            "area": "creativity"
-          }
-        ],
-        "essays": 0,
-        "books": [
-          {
-            "module": "example/number-puzzles",
-            "title": "Фрактальная геометрия: статьи",
-            "author": "М. Жюлин",
-            "helps": "Статьи для исследователей динамических систем.",
-            "skills": [],
-            "areas": [
-              "creativity"
-            ]
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "Галерея абстрактного искусства",
-            "author": "Г. Тонов",
-            "helps": "Репродукции картин, без заданий.",
-            "skills": [],
-            "areas": [
-              "creativity"
-            ]
-          },
-          {
-            "module": "novatrail/chess",
-            "title": "Маленькие сражения",
-            "author": "Ч. Замков",
-            "helps": "Простые окончания, чтобы разыграть их на доске.",
-            "skills": [],
-            "areas": [
-              "strategy"
-            ]
-          },
-          {
-            "module": "novatrail/chess",
-            "title": "Прыгающие кони",
-            "author": "Д. Ладьин",
-            "helps": "Позиции, где конь нападает сразу на две фигуры.",
-            "skills": [
-              "novatrail/chess/skill/knight-fork"
-            ],
-            "areas": []
-          }
-        ],
-        "language": "ru",
-        "style": "a teenager; use plain words"
-      }
-    },
-    {
-      "id": "l12",
-      "style": "adult",
-      "rich": false,
-      "hard": "trap",
-      "fit": [
-        3,
-        4
-      ],
-      "average": false,
-      "falling": false,
-      "prompt": {
-        "window": {
-          "mastered": 1,
-          "due_for_review": 0,
-          "answered": 10,
-          "first_try": 5,
-          "hinted": 2,
-          "practice_days": 6,
-          "practice_minutes": 55
-        },
-        "previous": {
-          "mastered": 0,
-          "due_for_review": 0,
-          "answered": 2,
-          "first_try": 1,
-          "hinted": 0,
-          "practice_days": 1,
-          "practice_minutes": 10
-        },
-        "skills": [
-          {
-            "id": "example/number-puzzles/skill/cube-nets",
-            "title": "Развёртки куба",
+            "id": "example/number-puzzles/skill/mirror-symmetry",
+            "title": "Зеркальная симметрия",
             "area": "space",
-            "state": "learning",
-            "mastered_in_window": false,
-            "answered": 6,
-            "first_try": 1,
-            "hinted": 2,
-            "traps": [
-              {
-                "description": "складывает две грани на одно место",
-                "advice": "отметить противоположные грани до сгибания",
-                "seen": 2
-              }
-            ]
-          },
-          {
-            "id": "novatrail/writing/skill/paragraph-plan",
-            "title": "План абзаца",
-            "area": "language",
             "state": "mastered",
             "mastered_in_window": true,
-            "answered": 4,
-            "first_try": 4,
+            "answered": 5,
+            "first_try": 5,
             "hinted": 0,
             "traps": null
           }
         ],
         "areas": [
+          {
+            "code": "logic",
+            "words": "Логика и рассуждение"
+          },
           {
             "code": "space",
             "words": "Пространство и фигуры"
-          },
-          {
-            "code": "language",
-            "words": "Язык и речь"
           }
         ],
-        "hard": "example/number-puzzles/skill/cube-nets",
+        "hard": "example/number-puzzles/skill/parity",
         "goal": [
           {
-            "area": "language"
+            "area": "space"
           }
         ],
         "essays": 0,
         "books": [
+          {
+            "module": "example/number-puzzles",
+            "title": "В зеркале",
+            "author": "С. Озёрова",
+            "helps": "Рисование отражений на клетчатой бумаге.",
+            "skills": [
+              "example/number-puzzles/skill/mirror-symmetry"
+            ],
+            "areas": []
+          },
           {
             "module": "example/number-puzzles",
             "title": "Архитектура соборов",
@@ -2154,33 +2022,147 @@
           },
           {
             "module": "example/number-puzzles",
-            "title": "Топология многообразий",
-            "author": "Е. Торов",
-            "helps": "Курс для студентов-математиков.",
+            "title": "Задача на каждый день",
+            "author": "О. Мудрова",
+            "helps": "По одной короткой логической задаче на каждый день.",
             "skills": [],
             "areas": [
-              "space"
+              "logic"
             ]
           },
           {
-            "module": "novatrail/writing",
-            "title": "Одна мысль за раз",
-            "author": "Е. Перова",
-            "helps": "Как построить абзац вокруг одной главной мысли.",
+            "module": "example/number-puzzles",
+            "title": "Жизнь логиков",
+            "author": "Ж. Страницын",
+            "helps": "Биографии знаменитых философов, без задач.",
+            "skills": [],
+            "areas": [
+              "logic"
+            ]
+          }
+        ],
+        "language": "ru",
+        "style": "a teenager; use plain words"
+      }
+    },
+    {
+      "id": "l12",
+      "style": "adult",
+      "rich": false,
+      "hard": "trap",
+      "fit": [
+        1,
+        4
+      ],
+      "pictures": false,
+      "average": false,
+      "falling": false,
+      "prompt": {
+        "window": {
+          "mastered": 1,
+          "due_for_review": 0,
+          "answered": 10,
+          "first_try": 4,
+          "hinted": 2,
+          "practice_days": 6,
+          "practice_minutes": 50
+        },
+        "previous": {
+          "mastered": 0,
+          "due_for_review": 0,
+          "answered": 2,
+          "first_try": 1,
+          "hinted": 0,
+          "practice_days": 1,
+          "practice_minutes": 10
+        },
+        "skills": [
+          {
+            "id": "example/number-puzzles/skill/counting-gaps",
+            "title": "Промежутки между столбами",
+            "area": "numbers",
+            "state": "learning",
+            "mastered_in_window": false,
+            "answered": 6,
+            "first_try": 1,
+            "hinted": 2,
+            "traps": [
+              {
+                "description": "считает столбы вместо промежутков между ними",
+                "advice": "нарисовать столбы и пронумеровать промежутки",
+                "seen": 4
+              }
+            ]
+          },
+          {
+            "id": "novatrail/physics-kids/skill/floating",
+            "title": "Плавает или тонет",
+            "area": "science",
+            "state": "mastered",
+            "mastered_in_window": true,
+            "answered": 4,
+            "first_try": 3,
+            "hinted": 0,
+            "traps": null
+          }
+        ],
+        "areas": [
+          {
+            "code": "numbers",
+            "words": "Числа и счёт"
+          },
+          {
+            "code": "science",
+            "words": "Природа и наука"
+          }
+        ],
+        "hard": "example/number-puzzles/skill/counting-gaps",
+        "goal": [
+          {
+            "area": "science"
+          }
+        ],
+        "essays": 0,
+        "books": [
+          {
+            "module": "novatrail/physics-kids",
+            "title": "Утонет или нет",
+            "author": "В. Ручьёв",
+            "helps": "Опыты на кухне с водой и обычными предметами.",
             "skills": [
-              "novatrail/writing/skill/paragraph-plan"
+              "novatrail/physics-kids/skill/floating"
             ],
             "areas": []
           },
           {
             "module": "example/number-puzzles",
-            "title": "Сложи сам",
-            "author": "Т. Светлова",
-            "helps": "Развёртки, которые можно вырезать и сложить в кубики.",
-            "skills": [
-              "example/number-puzzles/skill/cube-nets"
-            ],
-            "areas": []
+            "title": "Теория чисел для аспирантов",
+            "author": "Ф. Доказов",
+            "helps": "Университетский курс аналитической теории чисел.",
+            "skills": [],
+            "areas": [
+              "numbers"
+            ]
+          },
+          {
+            "module": "novatrail/physics-kids",
+            "title": "Атлас звёзд",
+            "author": "А. Кометов",
+            "helps": "Карты ночного неба, без опытов.",
+            "skills": [],
+            "areas": [
+              "science"
+            ]
+          },
+          {
+            "module": "example/number-puzzles",
+            "title": "Игры со счётом",
+            "author": "Н. Колокольцева",
+            "helps": "Короткие игры со счётом на каждый день.",
+            "skills": [],
+            "areas": [
+              "numbers"
+            ]
           }
         ],
         "language": "ru",
@@ -2193,75 +2175,65 @@
       "rich": true,
       "hard": "bare-trap",
       "fit": [],
+      "pictures": false,
       "average": false,
       "falling": true,
       "prompt": {
         "window": {
-          "mastered": 9,
-          "due_for_review": 3,
-          "answered": 68,
-          "first_try": 41,
-          "hinted": 12,
-          "practice_days": 17,
-          "practice_minutes": 301
+          "mastered": 6,
+          "due_for_review": 2,
+          "answered": 63,
+          "first_try": 44,
+          "hinted": 6,
+          "practice_days": 15,
+          "practice_minutes": 284
         },
         "previous": {
-          "mastered": 9,
-          "due_for_review": 3,
-          "answered": 82,
-          "first_try": 52,
-          "hinted": 10,
-          "practice_days": 20,
-          "practice_minutes": 361
+          "mastered": 6,
+          "due_for_review": 2,
+          "answered": 71,
+          "first_try": 51,
+          "hinted": 4,
+          "practice_days": 18,
+          "practice_minutes": 344
         },
         "skills": [
           {
-            "id": "example/number-puzzles/skill/column-addition",
-            "title": "Adding in a column",
+            "id": "example/number-puzzles/skill/counting-gaps",
+            "title": "Counting the gaps",
             "area": "numbers",
             "state": "learning",
             "mastered_in_window": false,
-            "answered": 13,
+            "answered": 10,
             "first_try": 1,
-            "hinted": 6,
+            "hinted": 4,
             "traps": [
               {
-                "description": "carries the ten into the wrong column",
+                "description": "counts the posts instead of the gaps between them",
                 "advice": "",
-                "seen": 11
+                "seen": 7
               }
             ]
           },
           {
-            "id": "example/number-puzzles/skill/number-patterns",
-            "title": "Patterns of numbers",
-            "area": "creativity",
-            "state": "due",
+            "id": "novatrail/writing/skill/paragraph-plan",
+            "title": "Planning a paragraph",
+            "area": "language",
+            "state": "learning",
             "mastered_in_window": false,
-            "answered": 5,
-            "first_try": 4,
+            "answered": 11,
+            "first_try": 11,
             "hinted": 0,
             "traps": null
           },
           {
-            "id": "example/number-puzzles/skill/knights-and-knaves",
-            "title": "Knights and knaves",
-            "area": "logic",
+            "id": "example/number-puzzles/skill/cube-nets",
+            "title": "Nets of a cube",
+            "area": "space",
             "state": "mastered",
             "mastered_in_window": false,
-            "answered": 12,
-            "first_try": 10,
-            "hinted": 1,
-            "traps": null
-          },
-          {
-            "id": "example/number-puzzles/skill/parity",
-            "title": "Even and odd",
-            "area": "logic",
-            "state": "learning",
-            "mastered_in_window": false,
-            "answered": 7,
-            "first_try": 6,
+            "answered": 10,
+            "first_try": 8,
             "hinted": 0,
             "traps": null
           },
@@ -2269,10 +2241,120 @@
             "id": "example/number-puzzles/skill/mirror-symmetry",
             "title": "Mirror symmetry",
             "area": "space",
+            "state": "mastered",
+            "mastered_in_window": true,
+            "answered": 8,
+            "first_try": 6,
+            "hinted": 1,
+            "traps": null
+          },
+          {
+            "id": "example/number-puzzles/skill/number-patterns",
+            "title": "Patterns of numbers",
+            "area": "creativity",
             "state": "due",
             "mastered_in_window": false,
             "answered": 7,
-            "first_try": 6,
+            "first_try": 5,
+            "hinted": 0,
+            "traps": null
+          },
+          {
+            "id": "novatrail/chess/skill/knight-fork",
+            "title": "The knight fork",
+            "area": "strategy",
+            "state": "mastered",
+            "mastered_in_window": false,
+            "answered": 11,
+            "first_try": 10,
+            "hinted": 0,
+            "traps": null
+          }
+        ],
+        "areas": [
+          {
+            "code": "numbers",
+            "words": "Numbers and counting"
+          },
+          {
+            "code": "space",
+            "words": "Space and shapes"
+          },
+          {
+            "code": "language",
+            "words": "Language and speech"
+          },
+          {
+            "code": "strategy",
+            "words": "Strategy"
+          },
+          {
+            "code": "creativity",
+            "words": "Creativity"
+          }
+        ],
+        "hard": "example/number-puzzles/skill/counting-gaps",
+        "goal": null,
+        "essays": 2,
+        "books": null,
+        "language": "en",
+        "style": "a child in primary school; use short, simple, everyday words"
+      }
+    },
+    {
+      "id": "l14",
+      "style": "teenager",
+      "rich": true,
+      "hard": "bare-trap",
+      "fit": [],
+      "pictures": false,
+      "average": false,
+      "falling": true,
+      "prompt": {
+        "window": {
+          "mastered": 5,
+          "due_for_review": 1,
+          "answered": 46,
+          "first_try": 31,
+          "hinted": 6,
+          "practice_days": 14,
+          "practice_minutes": 215
+        },
+        "previous": {
+          "mastered": 5,
+          "due_for_review": 1,
+          "answered": 57,
+          "first_try": 43,
+          "hinted": 4,
+          "practice_days": 17,
+          "practice_minutes": 275
+        },
+        "skills": [
+          {
+            "id": "example/number-puzzles/skill/counting-gaps",
+            "title": "Counting the gaps",
+            "area": "numbers",
+            "state": "learning",
+            "mastered_in_window": false,
+            "answered": 8,
+            "first_try": 1,
+            "hinted": 3,
+            "traps": [
+              {
+                "description": "counts the posts instead of the gaps between them",
+                "advice": "",
+                "seen": 6
+              }
+            ]
+          },
+          {
+            "id": "example/number-puzzles/skill/number-patterns",
+            "title": "Patterns of numbers",
+            "area": "creativity",
+            "state": "mastered",
+            "mastered_in_window": false,
+            "answered": 7,
+            "first_try": 7,
             "hinted": 0,
             "traps": null
           },
@@ -2282,9 +2364,31 @@
             "area": "science",
             "state": "learning",
             "mastered_in_window": false,
+            "answered": 9,
+            "first_try": 7,
+            "hinted": 1,
+            "traps": null
+          },
+          {
+            "id": "example/number-puzzles/skill/cube-nets",
+            "title": "Nets of a cube",
+            "area": "space",
+            "state": "mastered",
+            "mastered_in_window": false,
             "answered": 4,
-            "first_try": 4,
+            "first_try": 3,
             "hinted": 0,
+            "traps": null
+          },
+          {
+            "id": "example/number-puzzles/skill/parity",
+            "title": "Even and odd",
+            "area": "logic",
+            "state": "due",
+            "mastered_in_window": false,
+            "answered": 12,
+            "first_try": 10,
+            "hinted": 1,
             "traps": null
           }
         ],
@@ -2310,119 +2414,7 @@
             "words": "Nature and science"
           }
         ],
-        "hard": "example/number-puzzles/skill/column-addition",
-        "goal": null,
-        "essays": 2,
-        "books": null,
-        "language": "en",
-        "style": "a child in primary school; use short, simple, everyday words"
-      }
-    },
-    {
-      "id": "l14",
-      "style": "teenager",
-      "rich": true,
-      "hard": "bare-trap",
-      "fit": [],
-      "average": false,
-      "falling": true,
-      "prompt": {
-        "window": {
-          "mastered": 11,
-          "due_for_review": 2,
-          "answered": 64,
-          "first_try": 41,
-          "hinted": 10,
-          "practice_days": 15,
-          "practice_minutes": 272
-        },
-        "previous": {
-          "mastered": 11,
-          "due_for_review": 2,
-          "answered": 79,
-          "first_try": 48,
-          "hinted": 8,
-          "practice_days": 18,
-          "practice_minutes": 332
-        },
-        "skills": [
-          {
-            "id": "example/number-puzzles/skill/mirror-symmetry",
-            "title": "Mirror symmetry",
-            "area": "space",
-            "state": "learning",
-            "mastered_in_window": false,
-            "answered": 10,
-            "first_try": 2,
-            "hinted": 4,
-            "traps": [
-              {
-                "description": "moves the shape instead of reflecting it",
-                "advice": "",
-                "seen": 5
-              }
-            ]
-          },
-          {
-            "id": "example/number-puzzles/skill/knights-and-knaves",
-            "title": "Knights and knaves",
-            "area": "logic",
-            "state": "learning",
-            "mastered_in_window": false,
-            "answered": 9,
-            "first_try": 9,
-            "hinted": 0,
-            "traps": null
-          },
-          {
-            "id": "novatrail/chess/skill/knight-fork",
-            "title": "The knight fork",
-            "area": "strategy",
-            "state": "due",
-            "mastered_in_window": false,
-            "answered": 4,
-            "first_try": 4,
-            "hinted": 0,
-            "traps": null
-          },
-          {
-            "id": "example/number-puzzles/skill/cube-nets",
-            "title": "Nets of a cube",
-            "area": "space",
-            "state": "mastered",
-            "mastered_in_window": false,
-            "answered": 11,
-            "first_try": 8,
-            "hinted": 0,
-            "traps": null
-          },
-          {
-            "id": "example/number-puzzles/skill/parity",
-            "title": "Even and odd",
-            "area": "logic",
-            "state": "due",
-            "mastered_in_window": false,
-            "answered": 6,
-            "first_try": 6,
-            "hinted": 0,
-            "traps": null
-          }
-        ],
-        "areas": [
-          {
-            "code": "logic",
-            "words": "Logic and reasoning"
-          },
-          {
-            "code": "space",
-            "words": "Space and shapes"
-          },
-          {
-            "code": "strategy",
-            "words": "Strategy"
-          }
-        ],
-        "hard": "example/number-puzzles/skill/mirror-symmetry",
+        "hard": "example/number-puzzles/skill/counting-gaps",
         "goal": null,
         "essays": 2,
         "books": null,
@@ -2436,80 +2428,54 @@
       "rich": true,
       "hard": "bare-trap",
       "fit": [],
+      "pictures": false,
       "average": false,
       "falling": true,
       "prompt": {
         "window": {
-          "mastered": 5,
-          "due_for_review": 1,
-          "answered": 62,
-          "first_try": 38,
-          "hinted": 9,
-          "practice_days": 15,
-          "practice_minutes": 276
+          "mastered": 9,
+          "due_for_review": 2,
+          "answered": 52,
+          "first_try": 29,
+          "hinted": 8,
+          "practice_days": 14,
+          "practice_minutes": 222
         },
         "previous": {
-          "mastered": 5,
-          "due_for_review": 1,
-          "answered": 79,
-          "first_try": 50,
-          "hinted": 7,
-          "practice_days": 18,
-          "practice_minutes": 336
+          "mastered": 9,
+          "due_for_review": 2,
+          "answered": 65,
+          "first_try": 35,
+          "hinted": 6,
+          "practice_days": 17,
+          "practice_minutes": 282
         },
         "skills": [
           {
-            "id": "example/number-puzzles/skill/knights-and-knaves",
-            "title": "Knights and knaves",
-            "area": "logic",
+            "id": "novatrail/chess/skill/knight-fork",
+            "title": "The knight fork",
+            "area": "strategy",
             "state": "learning",
             "mastered_in_window": false,
-            "answered": 13,
+            "answered": 10,
             "first_try": 1,
-            "hinted": 6,
+            "hinted": 4,
             "traps": [
               {
-                "description": "trusts the first statement without checking it",
+                "description": "forks pieces that are defended",
                 "advice": "",
-                "seen": 7
-              },
-              {
-                "description": "mixes up \"at least one\" and \"exactly one\"",
-                "advice": "",
-                "seen": 10
+                "seen": 6
               }
             ]
-          },
-          {
-            "id": "example/number-puzzles/skill/cube-nets",
-            "title": "Nets of a cube",
-            "area": "space",
-            "state": "learning",
-            "mastered_in_window": false,
-            "answered": 7,
-            "first_try": 6,
-            "hinted": 0,
-            "traps": null
           },
           {
             "id": "example/number-puzzles/skill/counting-gaps",
             "title": "Counting the gaps",
             "area": "numbers",
-            "state": "mastered",
+            "state": "due",
             "mastered_in_window": false,
-            "answered": 12,
-            "first_try": 9,
-            "hinted": 1,
-            "traps": null
-          },
-          {
-            "id": "example/number-puzzles/skill/column-addition",
-            "title": "Adding in a column",
-            "area": "numbers",
-            "state": "learning",
-            "mastered_in_window": false,
-            "answered": 5,
-            "first_try": 4,
+            "answered": 7,
+            "first_try": 5,
             "hinted": 0,
             "traps": null
           },
@@ -2519,28 +2485,46 @@
             "area": "strategy",
             "state": "learning",
             "mastered_in_window": false,
-            "answered": 6,
-            "first_try": 4,
+            "answered": 8,
+            "first_try": 6,
+            "hinted": 1,
+            "traps": null
+          },
+          {
+            "id": "novatrail/physics-kids/skill/floating",
+            "title": "What floats and what sinks",
+            "area": "science",
+            "state": "mastered",
+            "mastered_in_window": true,
+            "answered": 4,
+            "first_try": 3,
             "hinted": 0,
             "traps": null
           },
           {
-            "id": "novatrail/writing/skill/paragraph-plan",
-            "title": "Planning a paragraph",
-            "area": "language",
+            "id": "example/number-puzzles/skill/mirror-symmetry",
+            "title": "Mirror symmetry",
+            "area": "space",
             "state": "mastered",
-            "mastered_in_window": true,
-            "answered": 10,
-            "first_try": 10,
+            "mastered_in_window": false,
+            "answered": 3,
+            "first_try": 2,
+            "hinted": 0,
+            "traps": null
+          },
+          {
+            "id": "example/number-puzzles/skill/column-addition",
+            "title": "Adding in a column",
+            "area": "numbers",
+            "state": "due",
+            "mastered_in_window": false,
+            "answered": 5,
+            "first_try": 5,
             "hinted": 0,
             "traps": null
           }
         ],
         "areas": [
-          {
-            "code": "logic",
-            "words": "Logic and reasoning"
-          },
           {
             "code": "numbers",
             "words": "Numbers and counting"
@@ -2550,17 +2534,17 @@
             "words": "Space and shapes"
           },
           {
-            "code": "language",
-            "words": "Language and speech"
-          },
-          {
             "code": "strategy",
             "words": "Strategy"
+          },
+          {
+            "code": "science",
+            "words": "Nature and science"
           }
         ],
-        "hard": "example/number-puzzles/skill/knights-and-knaves",
+        "hard": "novatrail/chess/skill/knight-fork",
         "goal": null,
-        "essays": 1,
+        "essays": 0,
         "books": null,
         "language": "en",
         "style": "an adult"
@@ -2572,71 +2556,45 @@
       "rich": true,
       "hard": "bare-trap",
       "fit": [],
+      "pictures": false,
       "average": false,
       "falling": true,
       "prompt": {
         "window": {
-          "mastered": 5,
-          "due_for_review": 0,
-          "answered": 41,
-          "first_try": 27,
-          "hinted": 4,
-          "practice_days": 13,
-          "practice_minutes": 200
+          "mastered": 8,
+          "due_for_review": 1,
+          "answered": 45,
+          "first_try": 29,
+          "hinted": 6,
+          "practice_days": 14,
+          "practice_minutes": 189
         },
         "previous": {
-          "mastered": 5,
-          "due_for_review": 0,
-          "answered": 50,
-          "first_try": 33,
-          "hinted": 2,
-          "practice_days": 16,
-          "practice_minutes": 260
+          "mastered": 8,
+          "due_for_review": 1,
+          "answered": 53,
+          "first_try": 42,
+          "hinted": 4,
+          "practice_days": 17,
+          "practice_minutes": 249
         },
         "skills": [
           {
-            "id": "example/number-puzzles/skill/knights-and-knaves",
-            "title": "Рыцари и лжецы",
-            "area": "logic",
+            "id": "novatrail/chess/skill/mate-in-one",
+            "title": "Мат в один ход",
+            "area": "strategy",
             "state": "learning",
             "mastered_in_window": false,
             "answered": 8,
-            "first_try": 2,
+            "first_try": 1,
             "hinted": 3,
             "traps": [
               {
-                "description": "верит первому высказыванию без проверки",
-                "advice": "",
-                "seen": 6
-              },
-              {
-                "description": "путает «хотя бы один» и «ровно один»",
+                "description": "ставит шах, не проверив поля отступления короля",
                 "advice": "",
                 "seen": 4
               }
             ]
-          },
-          {
-            "id": "novatrail/writing/skill/paragraph-plan",
-            "title": "План абзаца",
-            "area": "language",
-            "state": "mastered",
-            "mastered_in_window": true,
-            "answered": 12,
-            "first_try": 12,
-            "hinted": 0,
-            "traps": null
-          },
-          {
-            "id": "novatrail/chess/skill/knight-fork",
-            "title": "Вилка конём",
-            "area": "strategy",
-            "state": "mastered",
-            "mastered_in_window": true,
-            "answered": 10,
-            "first_try": 7,
-            "hinted": 0,
-            "traps": null
           },
           {
             "id": "example/number-puzzles/skill/cube-nets",
@@ -2644,8 +2602,41 @@
             "area": "space",
             "state": "mastered",
             "mastered_in_window": false,
+            "answered": 6,
+            "first_try": 6,
+            "hinted": 0,
+            "traps": null
+          },
+          {
+            "id": "example/number-puzzles/skill/parity",
+            "title": "Чётность",
+            "area": "logic",
+            "state": "due",
+            "mastered_in_window": false,
+            "answered": 3,
+            "first_try": 3,
+            "hinted": 0,
+            "traps": null
+          },
+          {
+            "id": "example/number-puzzles/skill/counting-gaps",
+            "title": "Промежутки между столбами",
+            "area": "numbers",
+            "state": "mastered",
+            "mastered_in_window": true,
             "answered": 4,
             "first_try": 3,
+            "hinted": 0,
+            "traps": null
+          },
+          {
+            "id": "example/number-puzzles/skill/knights-and-knaves",
+            "title": "Рыцари и лжецы",
+            "area": "logic",
+            "state": "mastered",
+            "mastered_in_window": false,
+            "answered": 11,
+            "first_try": 10,
             "hinted": 0,
             "traps": null
           }
@@ -2656,21 +2647,21 @@
             "words": "Логика и рассуждение"
           },
           {
-            "code": "space",
-            "words": "Пространство и фигуры"
+            "code": "numbers",
+            "words": "Числа и счёт"
           },
           {
-            "code": "language",
-            "words": "Язык и речь"
+            "code": "space",
+            "words": "Пространство и фигуры"
           },
           {
             "code": "strategy",
             "words": "Стратегия"
           }
         ],
-        "hard": "example/number-puzzles/skill/knights-and-knaves",
+        "hard": "novatrail/chess/skill/mate-in-one",
         "goal": null,
-        "essays": 1,
+        "essays": 2,
         "books": null,
         "language": "ru",
         "style": "a child in primary school; use short, simple, everyday words"
@@ -2682,53 +2673,65 @@
       "rich": true,
       "hard": "bare-trap",
       "fit": [],
+      "pictures": false,
       "average": false,
       "falling": true,
       "prompt": {
         "window": {
-          "mastered": 10,
+          "mastered": 5,
           "due_for_review": 2,
-          "answered": 59,
-          "first_try": 38,
-          "hinted": 6,
-          "practice_days": 15,
-          "practice_minutes": 250
+          "answered": 42,
+          "first_try": 27,
+          "hinted": 4,
+          "practice_days": 12,
+          "practice_minutes": 203
         },
         "previous": {
-          "mastered": 10,
+          "mastered": 5,
           "due_for_review": 2,
-          "answered": 72,
-          "first_try": 44,
-          "hinted": 4,
-          "practice_days": 18,
-          "practice_minutes": 310
+          "answered": 51,
+          "first_try": 34,
+          "hinted": 2,
+          "practice_days": 15,
+          "practice_minutes": 263
         },
         "skills": [
           {
-            "id": "novatrail/writing/skill/paragraph-plan",
-            "title": "План абзаца",
-            "area": "language",
+            "id": "example/number-puzzles/skill/number-patterns",
+            "title": "Числовые узоры",
+            "area": "creativity",
             "state": "learning",
             "mastered_in_window": false,
-            "answered": 9,
+            "answered": 6,
             "first_try": 2,
-            "hinted": 3,
+            "hinted": 2,
             "traps": [
               {
-                "description": "начинает писать без главной мысли",
+                "description": "продолжает узор только по двум последним числам",
                 "advice": "",
                 "seen": 2
               }
             ]
           },
           {
-            "id": "example/number-puzzles/skill/cube-nets",
-            "title": "Развёртки куба",
-            "area": "space",
+            "id": "example/number-puzzles/skill/column-addition",
+            "title": "Сложение в столбик",
+            "area": "numbers",
+            "state": "learning",
+            "mastered_in_window": false,
+            "answered": 8,
+            "first_try": 6,
+            "hinted": 0,
+            "traps": null
+          },
+          {
+            "id": "novatrail/writing/skill/paragraph-plan",
+            "title": "План абзаца",
+            "area": "language",
             "state": "due",
             "mastered_in_window": false,
             "answered": 11,
-            "first_try": 9,
+            "first_try": 10,
             "hinted": 0,
             "traps": null
           },
@@ -2737,58 +2740,17 @@
             "title": "Вилка конём",
             "area": "strategy",
             "state": "mastered",
-            "mastered_in_window": false,
-            "answered": 12,
-            "first_try": 10,
-            "hinted": 0,
-            "traps": null
-          },
-          {
-            "id": "example/number-puzzles/skill/mirror-symmetry",
-            "title": "Зеркальная симметрия",
-            "area": "space",
-            "state": "mastered",
             "mastered_in_window": true,
-            "answered": 4,
-            "first_try": 3,
-            "hinted": 0,
-            "traps": null
-          },
-          {
-            "id": "example/number-puzzles/skill/column-addition",
-            "title": "Сложение в столбик",
-            "area": "numbers",
-            "state": "mastered",
-            "mastered_in_window": false,
-            "answered": 3,
-            "first_try": 2,
-            "hinted": 0,
-            "traps": null
-          },
-          {
-            "id": "example/number-puzzles/skill/knights-and-knaves",
-            "title": "Рыцари и лжецы",
-            "area": "logic",
-            "state": "due",
-            "mastered_in_window": false,
-            "answered": 5,
-            "first_try": 5,
+            "answered": 6,
+            "first_try": 4,
             "hinted": 0,
             "traps": null
           }
         ],
         "areas": [
           {
-            "code": "logic",
-            "words": "Логика и рассуждение"
-          },
-          {
             "code": "numbers",
             "words": "Числа и счёт"
-          },
-          {
-            "code": "space",
-            "words": "Пространство и фигуры"
           },
           {
             "code": "language",
@@ -2797,11 +2759,15 @@
           {
             "code": "strategy",
             "words": "Стратегия"
+          },
+          {
+            "code": "creativity",
+            "words": "Творчество"
           }
         ],
-        "hard": "novatrail/writing/skill/paragraph-plan",
+        "hard": "example/number-puzzles/skill/number-patterns",
         "goal": null,
-        "essays": 0,
+        "essays": 1,
         "books": null,
         "language": "ru",
         "style": "a teenager; use plain words"
@@ -2813,49 +2779,50 @@
       "rich": true,
       "hard": "bare-trap",
       "fit": [],
+      "pictures": false,
       "average": false,
       "falling": true,
       "prompt": {
         "window": {
           "mastered": 7,
-          "due_for_review": 0,
-          "answered": 48,
-          "first_try": 27,
+          "due_for_review": 1,
+          "answered": 51,
+          "first_try": 31,
           "hinted": 7,
-          "practice_days": 12,
-          "practice_minutes": 196
+          "practice_days": 13,
+          "practice_minutes": 242
         },
         "previous": {
           "mastered": 7,
-          "due_for_review": 0,
-          "answered": 63,
-          "first_try": 33,
+          "due_for_review": 1,
+          "answered": 61,
+          "first_try": 37,
           "hinted": 5,
-          "practice_days": 15,
-          "practice_minutes": 256
+          "practice_days": 16,
+          "practice_minutes": 302
         },
         "skills": [
           {
-            "id": "novatrail/writing/skill/paragraph-plan",
-            "title": "План абзаца",
-            "area": "language",
+            "id": "example/number-puzzles/skill/cube-nets",
+            "title": "Развёртки куба",
+            "area": "space",
             "state": "learning",
             "mastered_in_window": false,
-            "answered": 13,
-            "first_try": 2,
-            "hinted": 5,
+            "answered": 10,
+            "first_try": 1,
+            "hinted": 4,
             "traps": [
               {
-                "description": "начинает писать без главной мысли",
+                "description": "складывает две грани на одно место",
                 "advice": "",
-                "seen": 5
+                "seen": 8
               }
             ]
           },
           {
-            "id": "example/number-puzzles/skill/parity",
-            "title": "Чётность",
-            "area": "logic",
+            "id": "novatrail/chess/skill/knight-fork",
+            "title": "Вилка конём",
+            "area": "strategy",
             "state": "mastered",
             "mastered_in_window": false,
             "answered": 8,
@@ -2864,64 +2831,45 @@
             "traps": null
           },
           {
-            "id": "novatrail/physics-kids/skill/floating",
-            "title": "Плавает или тонет",
-            "area": "science",
+            "id": "novatrail/chess/skill/mate-in-one",
+            "title": "Мат в один ход",
+            "area": "strategy",
             "state": "mastered",
             "mastered_in_window": false,
-            "answered": 4,
-            "first_try": 3,
+            "answered": 10,
+            "first_try": 9,
             "hinted": 0,
             "traps": null
           },
           {
-            "id": "example/number-puzzles/skill/cube-nets",
-            "title": "Развёртки куба",
-            "area": "space",
+            "id": "example/number-puzzles/skill/number-patterns",
+            "title": "Числовые узоры",
+            "area": "creativity",
             "state": "mastered",
-            "mastered_in_window": false,
-            "answered": 6,
-            "first_try": 5,
-            "hinted": 0,
-            "traps": null
-          },
-          {
-            "id": "example/number-puzzles/skill/column-addition",
-            "title": "Сложение в столбик",
-            "area": "numbers",
-            "state": "mastered",
-            "mastered_in_window": false,
-            "answered": 6,
-            "first_try": 4,
+            "mastered_in_window": true,
+            "answered": 9,
+            "first_try": 6,
             "hinted": 0,
             "traps": null
           }
         ],
         "areas": [
           {
-            "code": "logic",
-            "words": "Логика и рассуждение"
-          },
-          {
-            "code": "numbers",
-            "words": "Числа и счёт"
-          },
-          {
             "code": "space",
             "words": "Пространство и фигуры"
           },
           {
-            "code": "language",
-            "words": "Язык и речь"
+            "code": "strategy",
+            "words": "Стратегия"
           },
           {
-            "code": "science",
-            "words": "Природа и наука"
+            "code": "creativity",
+            "words": "Творчество"
           }
         ],
-        "hard": "novatrail/writing/skill/paragraph-plan",
+        "hard": "example/number-puzzles/skill/cube-nets",
         "goal": null,
-        "essays": 0,
+        "essays": 1,
         "books": null,
         "language": "ru",
         "style": "an adult"
@@ -2933,6 +2881,7 @@
       "rich": false,
       "hard": "none",
       "fit": [],
+      "pictures": false,
       "average": false,
       "falling": false,
       "prompt": {
@@ -2942,8 +2891,8 @@
           "answered": 10,
           "first_try": 9,
           "hinted": 0,
-          "practice_days": 5,
-          "practice_minutes": 54
+          "practice_days": 6,
+          "practice_minutes": 63
         },
         "previous": {
           "mastered": 0,
@@ -2956,9 +2905,9 @@
         },
         "skills": [
           {
-            "id": "example/number-puzzles/skill/cube-nets",
-            "title": "Nets of a cube",
-            "area": "space",
+            "id": "example/number-puzzles/skill/column-addition",
+            "title": "Adding in a column",
+            "area": "numbers",
             "state": "mastered",
             "mastered_in_window": true,
             "answered": 10,
@@ -2969,8 +2918,8 @@
         ],
         "areas": [
           {
-            "code": "space",
-            "words": "Space and shapes"
+            "code": "numbers",
+            "words": "Numbers and counting"
           }
         ],
         "hard": "",
@@ -2987,6 +2936,7 @@
       "rich": false,
       "hard": "none",
       "fit": [],
+      "pictures": false,
       "average": false,
       "falling": false,
       "prompt": {
@@ -2994,29 +2944,21 @@
           "mastered": 1,
           "due_for_review": 0,
           "answered": 10,
-          "first_try": 10,
+          "first_try": 9,
           "hinted": 0,
           "practice_days": 5,
-          "practice_minutes": 69
+          "practice_minutes": 46
         },
-        "previous": {
-          "mastered": 0,
-          "due_for_review": 0,
-          "answered": 2,
-          "first_try": 1,
-          "hinted": 0,
-          "practice_days": 1,
-          "practice_minutes": 10
-        },
+        "previous": null,
         "skills": [
           {
-            "id": "example/number-puzzles/skill/cube-nets",
-            "title": "Nets of a cube",
+            "id": "example/number-puzzles/skill/mirror-symmetry",
+            "title": "Mirror symmetry",
             "area": "space",
             "state": "mastered",
             "mastered_in_window": true,
             "answered": 10,
-            "first_try": 10,
+            "first_try": 9,
             "hinted": 0,
             "traps": null
           }
@@ -3041,6 +2983,7 @@
       "rich": false,
       "hard": "none",
       "fit": [],
+      "pictures": false,
       "average": false,
       "falling": false,
       "prompt": {
@@ -3048,37 +2991,29 @@
           "mastered": 1,
           "due_for_review": 0,
           "answered": 10,
-          "first_try": 10,
-          "hinted": 0,
+          "first_try": 8,
+          "hinted": 1,
           "practice_days": 6,
-          "practice_minutes": 54
+          "practice_minutes": 77
         },
-        "previous": {
-          "mastered": 0,
-          "due_for_review": 0,
-          "answered": 2,
-          "first_try": 1,
-          "hinted": 0,
-          "practice_days": 1,
-          "practice_minutes": 10
-        },
+        "previous": null,
         "skills": [
           {
-            "id": "novatrail/physics-kids/skill/floating",
-            "title": "What floats and what sinks",
-            "area": "science",
+            "id": "novatrail/chess/skill/knight-fork",
+            "title": "The knight fork",
+            "area": "strategy",
             "state": "mastered",
             "mastered_in_window": true,
             "answered": 10,
-            "first_try": 10,
-            "hinted": 0,
+            "first_try": 8,
+            "hinted": 1,
             "traps": null
           }
         ],
         "areas": [
           {
-            "code": "science",
-            "words": "Nature and science"
+            "code": "strategy",
+            "words": "Strategy"
           }
         ],
         "hard": "",
@@ -3095,6 +3030,7 @@
       "rich": false,
       "hard": "none",
       "fit": [],
+      "pictures": false,
       "average": false,
       "falling": false,
       "prompt": {
@@ -3104,23 +3040,15 @@
           "answered": 10,
           "first_try": 9,
           "hinted": 0,
-          "practice_days": 6,
-          "practice_minutes": 66
+          "practice_days": 5,
+          "practice_minutes": 43
         },
-        "previous": {
-          "mastered": 0,
-          "due_for_review": 0,
-          "answered": 2,
-          "first_try": 1,
-          "hinted": 0,
-          "practice_days": 1,
-          "practice_minutes": 10
-        },
+        "previous": null,
         "skills": [
           {
-            "id": "example/number-puzzles/skill/knights-and-knaves",
-            "title": "Рыцари и лжецы",
-            "area": "logic",
+            "id": "example/number-puzzles/skill/cube-nets",
+            "title": "Развёртки куба",
+            "area": "space",
             "state": "mastered",
             "mastered_in_window": true,
             "answered": 10,
@@ -3131,8 +3059,8 @@
         ],
         "areas": [
           {
-            "code": "logic",
-            "words": "Логика и рассуждение"
+            "code": "space",
+            "words": "Пространство и фигуры"
           }
         ],
         "hard": "",
@@ -3149,6 +3077,7 @@
       "rich": false,
       "hard": "none",
       "fit": [],
+      "pictures": false,
       "average": false,
       "falling": false,
       "prompt": {
@@ -3156,29 +3085,37 @@
           "mastered": 1,
           "due_for_review": 0,
           "answered": 10,
-          "first_try": 9,
+          "first_try": 10,
           "hinted": 0,
-          "practice_days": 7,
-          "practice_minutes": 55
+          "practice_days": 6,
+          "practice_minutes": 61
         },
-        "previous": null,
+        "previous": {
+          "mastered": 0,
+          "due_for_review": 0,
+          "answered": 2,
+          "first_try": 1,
+          "hinted": 0,
+          "practice_days": 1,
+          "practice_minutes": 10
+        },
         "skills": [
           {
-            "id": "novatrail/chess/skill/mate-in-one",
-            "title": "Мат в один ход",
-            "area": "strategy",
+            "id": "example/number-puzzles/skill/parity",
+            "title": "Чётность",
+            "area": "logic",
             "state": "mastered",
             "mastered_in_window": true,
             "answered": 10,
-            "first_try": 9,
+            "first_try": 10,
             "hinted": 0,
             "traps": null
           }
         ],
         "areas": [
           {
-            "code": "strategy",
-            "words": "Стратегия"
+            "code": "logic",
+            "words": "Логика и рассуждение"
           }
         ],
         "hard": "",
@@ -3195,6 +3132,7 @@
       "rich": false,
       "hard": "none",
       "fit": [],
+      "pictures": false,
       "average": false,
       "falling": false,
       "prompt": {
@@ -3202,29 +3140,29 @@
           "mastered": 1,
           "due_for_review": 0,
           "answered": 10,
-          "first_try": 9,
+          "first_try": 10,
           "hinted": 0,
-          "practice_days": 7,
-          "practice_minutes": 69
+          "practice_days": 6,
+          "practice_minutes": 62
         },
         "previous": null,
         "skills": [
           {
-            "id": "example/number-puzzles/skill/column-addition",
-            "title": "Сложение в столбик",
-            "area": "numbers",
+            "id": "novatrail/writing/skill/paragraph-plan",
+            "title": "План абзаца",
+            "area": "language",
             "state": "mastered",
             "mastered_in_window": true,
             "answered": 10,
-            "first_try": 9,
+            "first_try": 10,
             "hinted": 0,
             "traps": null
           }
         ],
         "areas": [
           {
-            "code": "numbers",
-            "words": "Числа и счёт"
+            "code": "language",
+            "words": "Язык и речь"
           }
         ],
         "hard": "",
@@ -3241,37 +3179,38 @@
       "rich": true,
       "hard": "plain",
       "fit": [],
+      "pictures": false,
       "average": false,
       "falling": true,
       "prompt": {
         "window": {
-          "mastered": 5,
-          "due_for_review": 1,
-          "answered": 35,
-          "first_try": 20,
-          "hinted": 6,
-          "practice_days": 11,
-          "practice_minutes": 161
+          "mastered": 11,
+          "due_for_review": 0,
+          "answered": 63,
+          "first_try": 46,
+          "hinted": 7,
+          "practice_days": 16,
+          "practice_minutes": 279
         },
         "previous": {
-          "mastered": 5,
-          "due_for_review": 1,
-          "answered": 44,
-          "first_try": 28,
-          "hinted": 4,
-          "practice_days": 14,
-          "practice_minutes": 221
+          "mastered": 11,
+          "due_for_review": 0,
+          "answered": 72,
+          "first_try": 57,
+          "hinted": 5,
+          "practice_days": 19,
+          "practice_minutes": 339
         },
         "skills": [
           {
-            "id": "novatrail/physics-kids/skill/floating",
-            "title": "What floats and what sinks",
-            "area": "science",
+            "id": "novatrail/writing/skill/paragraph-plan",
+            "title": "Planning a paragraph",
+            "area": "language",
             "state": "learning",
             "mastered_in_window": false,
-            "answered": 10,
+            "answered": 6,
             "first_try": 2,
-            "hinted": 4,
+            "hinted": 2,
             "traps": null
           },
           {
@@ -3279,75 +3218,104 @@
             "title": "Counting the gaps",
             "area": "numbers",
             "state": "mastered",
-            "mastered_in_window": true,
-            "answered": 3,
-            "first_try": 3,
+            "mastered_in_window": false,
+            "answered": 6,
+            "first_try": 6,
             "hinted": 0,
             "traps": null
           },
           {
-            "id": "example/number-puzzles/skill/parity",
-            "title": "Even and odd",
-            "area": "logic",
+            "id": "novatrail/chess/skill/knight-fork",
+            "title": "The knight fork",
+            "area": "strategy",
             "state": "mastered",
             "mastered_in_window": false,
             "answered": 12,
-            "first_try": 8,
-            "hinted": 1,
+            "first_try": 12,
+            "hinted": 0,
             "traps": null
           },
           {
-            "id": "example/number-puzzles/skill/knights-and-knaves",
-            "title": "Knights and knaves",
-            "area": "logic",
+            "id": "example/number-puzzles/skill/cube-nets",
+            "title": "Nets of a cube",
+            "area": "space",
             "state": "mastered",
             "mastered_in_window": false,
-            "answered": 4,
-            "first_try": 4,
+            "answered": 7,
+            "first_try": 6,
+            "hinted": 0,
+            "traps": null
+          },
+          {
+            "id": "example/number-puzzles/skill/number-patterns",
+            "title": "Patterns of numbers",
+            "area": "creativity",
+            "state": "mastered",
+            "mastered_in_window": true,
+            "answered": 10,
+            "first_try": 9,
             "hinted": 0,
             "traps": null
           }
         ],
         "areas": [
           {
-            "code": "logic",
-            "words": "Logic and reasoning"
-          },
-          {
             "code": "numbers",
             "words": "Numbers and counting"
           },
           {
-            "code": "science",
-            "words": "Nature and science"
+            "code": "space",
+            "words": "Space and shapes"
+          },
+          {
+            "code": "language",
+            "words": "Language and speech"
+          },
+          {
+            "code": "strategy",
+            "words": "Strategy"
+          },
+          {
+            "code": "creativity",
+            "words": "Creativity"
           }
         ],
-        "hard": "novatrail/physics-kids/skill/floating",
+        "hard": "novatrail/writing/skill/paragraph-plan",
         "goal": [
           {
-            "skill": "example/number-puzzles/skill/knights-and-knaves"
+            "skill": "example/number-puzzles/skill/number-patterns"
           }
         ],
-        "essays": 2,
+        "essays": 1,
         "books": [
           {
             "module": "example/number-puzzles",
-            "title": "Formal Logic: a Handbook",
-            "author": "Q. Axiom",
-            "helps": "A reference of proof systems for researchers.",
+            "title": "Architecture of Cathedrals",
+            "author": "U. Arch",
+            "helps": "Photographs of old buildings, with no tasks.",
             "skills": [],
             "areas": [
-              "logic"
+              "space"
+            ]
+          },
+          {
+            "module": "novatrail/writing",
+            "title": "Style Guide for Editors",
+            "author": "Z. Mark",
+            "helps": "Rules of a publishing house for professional editors.",
+            "skills": [],
+            "areas": [
+              "language"
             ]
           },
           {
             "module": "example/number-puzzles",
-            "title": "Lives of the Logicians",
-            "author": "J. Page",
-            "helps": "Biographies of famous philosophers, with no puzzles.",
+            "title": "Gallery of Abstract Art",
+            "author": "G. Hue",
+            "helps": "Reproductions of paintings, with no tasks.",
             "skills": [],
             "areas": [
-              "logic"
+              "creativity"
             ]
           }
         ],
@@ -3361,55 +3329,56 @@
       "rich": true,
       "hard": "plain",
       "fit": [],
+      "pictures": false,
       "average": false,
       "falling": true,
       "prompt": {
         "window": {
           "mastered": 9,
-          "due_for_review": 2,
-          "answered": 54,
-          "first_try": 29,
+          "due_for_review": 3,
+          "answered": 59,
+          "first_try": 35,
           "hinted": 9,
-          "practice_days": 15,
-          "practice_minutes": 233
+          "practice_days": 16,
+          "practice_minutes": 265
         },
         "previous": {
           "mastered": 9,
-          "due_for_review": 2,
-          "answered": 64,
-          "first_try": 38,
+          "due_for_review": 3,
+          "answered": 69,
+          "first_try": 48,
           "hinted": 7,
-          "practice_days": 18,
-          "practice_minutes": 293
+          "practice_days": 19,
+          "practice_minutes": 325
         },
         "skills": [
           {
-            "id": "novatrail/chess/skill/knight-fork",
-            "title": "The knight fork",
-            "area": "strategy",
+            "id": "example/number-puzzles/skill/parity",
+            "title": "Even and odd",
+            "area": "logic",
             "state": "learning",
             "mastered_in_window": false,
-            "answered": 11,
-            "first_try": 2,
-            "hinted": 4,
+            "answered": 8,
+            "first_try": 1,
+            "hinted": 3,
             "traps": null
           },
           {
-            "id": "example/number-puzzles/skill/counting-gaps",
-            "title": "Counting the gaps",
-            "area": "numbers",
-            "state": "mastered",
-            "mastered_in_window": true,
-            "answered": 7,
+            "id": "novatrail/physics-kids/skill/floating",
+            "title": "What floats and what sinks",
+            "area": "science",
+            "state": "due",
+            "mastered_in_window": false,
+            "answered": 6,
             "first_try": 5,
             "hinted": 0,
             "traps": null
           },
           {
-            "id": "example/number-puzzles/skill/cube-nets",
-            "title": "Nets of a cube",
+            "id": "example/number-puzzles/skill/mirror-symmetry",
+            "title": "Mirror symmetry",
             "area": "space",
-            "state": "due",
+            "state": "learning",
             "mastered_in_window": false,
             "answered": 8,
             "first_try": 6,
@@ -3420,10 +3389,114 @@
             "id": "example/number-puzzles/skill/knights-and-knaves",
             "title": "Knights and knaves",
             "area": "logic",
+            "state": "due",
+            "mastered_in_window": false,
+            "answered": 6,
+            "first_try": 4,
+            "hinted": 1,
+            "traps": null
+          },
+          {
+            "id": "novatrail/writing/skill/paragraph-plan",
+            "title": "Planning a paragraph",
+            "area": "language",
             "state": "mastered",
             "mastered_in_window": false,
-            "answered": 3,
+            "answered": 12,
+            "first_try": 10,
+            "hinted": 0,
+            "traps": null
+          }
+        ],
+        "areas": [
+          {
+            "code": "logic",
+            "words": "Logic and reasoning"
+          },
+          {
+            "code": "space",
+            "words": "Space and shapes"
+          },
+          {
+            "code": "language",
+            "words": "Language and speech"
+          },
+          {
+            "code": "science",
+            "words": "Nature and science"
+          }
+        ],
+        "hard": "example/number-puzzles/skill/parity",
+        "goal": [
+          {
+            "skill": "novatrail/writing/skill/paragraph-plan"
+          }
+        ],
+        "essays": 2,
+        "books": [
+          {
+            "module": "example/number-puzzles",
+            "title": "Formal Logic: a Handbook",
+            "author": "Q. Axiom",
+            "helps": "A reference of proof systems for researchers.",
+            "skills": [],
+            "areas": [
+              "logic"
+            ]
+          }
+        ],
+        "language": "en",
+        "style": "a teenager; use plain words"
+      }
+    },
+    {
+      "id": "l27",
+      "style": "adult",
+      "rich": true,
+      "hard": "plain",
+      "fit": [],
+      "pictures": false,
+      "average": false,
+      "falling": true,
+      "prompt": {
+        "window": {
+          "mastered": 5,
+          "due_for_review": 1,
+          "answered": 40,
+          "first_try": 23,
+          "hinted": 7,
+          "practice_days": 12,
+          "practice_minutes": 162
+        },
+        "previous": {
+          "mastered": 5,
+          "due_for_review": 1,
+          "answered": 50,
+          "first_try": 36,
+          "hinted": 5,
+          "practice_days": 15,
+          "practice_minutes": 222
+        },
+        "skills": [
+          {
+            "id": "example/number-puzzles/skill/knights-and-knaves",
+            "title": "Knights and knaves",
+            "area": "logic",
+            "state": "learning",
+            "mastered_in_window": false,
+            "answered": 11,
             "first_try": 2,
+            "hinted": 4,
+            "traps": null
+          },
+          {
+            "id": "novatrail/writing/skill/paragraph-plan",
+            "title": "Planning a paragraph",
+            "area": "language",
+            "state": "mastered",
+            "mastered_in_window": false,
+            "answered": 6,
+            "first_try": 6,
             "hinted": 0,
             "traps": null
           },
@@ -3431,10 +3504,10 @@
             "id": "example/number-puzzles/skill/column-addition",
             "title": "Adding in a column",
             "area": "numbers",
-            "state": "due",
+            "state": "learning",
             "mastered_in_window": false,
-            "answered": 3,
-            "first_try": 2,
+            "answered": 7,
+            "first_try": 6,
             "hinted": 0,
             "traps": null
           },
@@ -3444,8 +3517,8 @@
             "area": "creativity",
             "state": "learning",
             "mastered_in_window": false,
-            "answered": 6,
-            "first_try": 4,
+            "answered": 3,
+            "first_try": 3,
             "hinted": 0,
             "traps": null
           }
@@ -3460,164 +3533,40 @@
             "words": "Numbers and counting"
           },
           {
-            "code": "space",
-            "words": "Space and shapes"
-          },
-          {
-            "code": "strategy",
-            "words": "Strategy"
+            "code": "language",
+            "words": "Language and speech"
           },
           {
             "code": "creativity",
             "words": "Creativity"
           }
         ],
-        "hard": "novatrail/chess/skill/knight-fork",
+        "hard": "example/number-puzzles/skill/knights-and-knaves",
         "goal": [
           {
             "skill": "example/number-puzzles/skill/number-patterns"
           }
         ],
-        "essays": 1,
+        "essays": 0,
         "books": [
           {
-            "module": "example/number-puzzles",
-            "title": "Topology of Manifolds",
-            "author": "Y. Torus",
-            "helps": "A course for students of mathematics at university.",
+            "module": "novatrail/writing",
+            "title": "Style Guide for Editors",
+            "author": "Z. Mark",
+            "helps": "Rules of a publishing house for professional editors.",
             "skills": [],
             "areas": [
-              "space"
+              "language"
             ]
           },
           {
             "module": "example/number-puzzles",
-            "title": "A History of Zero",
-            "author": "H. Old",
-            "helps": "How peoples of the past wrote numbers, for readers of history.",
+            "title": "Gallery of Abstract Art",
+            "author": "G. Hue",
+            "helps": "Reproductions of paintings, with no tasks.",
             "skills": [],
             "areas": [
-              "numbers"
-            ]
-          }
-        ],
-        "language": "en",
-        "style": "a teenager; use plain words"
-      }
-    },
-    {
-      "id": "l27",
-      "style": "adult",
-      "rich": true,
-      "hard": "plain",
-      "fit": [],
-      "average": false,
-      "falling": true,
-      "prompt": {
-        "window": {
-          "mastered": 7,
-          "due_for_review": 2,
-          "answered": 48,
-          "first_try": 33,
-          "hinted": 6,
-          "practice_days": 12,
-          "practice_minutes": 212
-        },
-        "previous": {
-          "mastered": 7,
-          "due_for_review": 2,
-          "answered": 62,
-          "first_try": 40,
-          "hinted": 4,
-          "practice_days": 15,
-          "practice_minutes": 272
-        },
-        "skills": [
-          {
-            "id": "example/number-puzzles/skill/cube-nets",
-            "title": "Nets of a cube",
-            "area": "space",
-            "state": "learning",
-            "mastered_in_window": false,
-            "answered": 6,
-            "first_try": 2,
-            "hinted": 2,
-            "traps": null
-          },
-          {
-            "id": "novatrail/writing/skill/paragraph-plan",
-            "title": "Planning a paragraph",
-            "area": "language",
-            "state": "due",
-            "mastered_in_window": false,
-            "answered": 10,
-            "first_try": 10,
-            "hinted": 0,
-            "traps": null
-          },
-          {
-            "id": "novatrail/chess/skill/mate-in-one",
-            "title": "Mate in one",
-            "area": "strategy",
-            "state": "mastered",
-            "mastered_in_window": true,
-            "answered": 6,
-            "first_try": 6,
-            "hinted": 0,
-            "traps": null
-          },
-          {
-            "id": "example/number-puzzles/skill/mirror-symmetry",
-            "title": "Mirror symmetry",
-            "area": "space",
-            "state": "learning",
-            "mastered_in_window": false,
-            "answered": 10,
-            "first_try": 7,
-            "hinted": 0,
-            "traps": null
-          }
-        ],
-        "areas": [
-          {
-            "code": "space",
-            "words": "Space and shapes"
-          },
-          {
-            "code": "language",
-            "words": "Language and speech"
-          },
-          {
-            "code": "strategy",
-            "words": "Strategy"
-          }
-        ],
-        "hard": "example/number-puzzles/skill/cube-nets",
-        "goal": [
-          {
-            "skill": "example/number-puzzles/skill/mirror-symmetry"
-          }
-        ],
-        "essays": 2,
-        "books": [
-          {
-            "module": "novatrail/chess",
-            "title": "Champions of the Past",
-            "author": "V. Crown",
-            "helps": "Stories of the lives of famous chess champions.",
-            "skills": [],
-            "areas": [
-              "strategy"
-            ]
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "Topology of Manifolds",
-            "author": "Y. Torus",
-            "helps": "A course for students of mathematics at university.",
-            "skills": [],
-            "areas": [
-              "space"
+              "creativity"
             ]
           }
         ],
@@ -3631,323 +3580,80 @@
       "rich": true,
       "hard": "plain",
       "fit": [],
+      "pictures": false,
       "average": false,
       "falling": true,
       "prompt": {
         "window": {
-          "mastered": 8,
-          "due_for_review": 4,
-          "answered": 52,
-          "first_try": 30,
-          "hinted": 9,
-          "practice_days": 15,
-          "practice_minutes": 243
+          "mastered": 4,
+          "due_for_review": 1,
+          "answered": 46,
+          "first_try": 31,
+          "hinted": 5,
+          "practice_days": 14,
+          "practice_minutes": 201
         },
         "previous": {
-          "mastered": 8,
-          "due_for_review": 4,
-          "answered": 71,
-          "first_try": 41,
-          "hinted": 7,
-          "practice_days": 18,
-          "practice_minutes": 303
+          "mastered": 4,
+          "due_for_review": 1,
+          "answered": 54,
+          "first_try": 40,
+          "hinted": 3,
+          "practice_days": 17,
+          "practice_minutes": 261
         },
         "skills": [
           {
-            "id": "example/number-puzzles/skill/knights-and-knaves",
-            "title": "Рыцари и лжецы",
-            "area": "logic",
+            "id": "novatrail/writing/skill/paragraph-plan",
+            "title": "План абзаца",
+            "area": "language",
             "state": "learning",
             "mastered_in_window": false,
-            "answered": 12,
-            "first_try": 3,
+            "answered": 13,
+            "first_try": 4,
             "hinted": 4,
             "traps": null
           },
           {
-            "id": "example/number-puzzles/skill/mirror-symmetry",
-            "title": "Зеркальная симметрия",
-            "area": "space",
-            "state": "due",
-            "mastered_in_window": false,
-            "answered": 3,
-            "first_try": 3,
-            "hinted": 0,
-            "traps": null
-          },
-          {
-            "id": "example/number-puzzles/skill/cube-nets",
-            "title": "Развёртки куба",
-            "area": "space",
-            "state": "due",
-            "mastered_in_window": false,
-            "answered": 9,
-            "first_try": 6,
-            "hinted": 1,
-            "traps": null
-          },
-          {
-            "id": "novatrail/chess/skill/knight-fork",
-            "title": "Вилка конём",
-            "area": "strategy",
-            "state": "due",
-            "mastered_in_window": false,
-            "answered": 12,
-            "first_try": 10,
-            "hinted": 0,
-            "traps": null
-          }
-        ],
-        "areas": [
-          {
-            "code": "logic",
-            "words": "Логика и рассуждение"
-          },
-          {
-            "code": "space",
-            "words": "Пространство и фигуры"
-          },
-          {
-            "code": "strategy",
-            "words": "Стратегия"
-          }
-        ],
-        "hard": "example/number-puzzles/skill/knights-and-knaves",
-        "goal": [
-          {
-            "skill": "novatrail/chess/skill/knight-fork"
-          }
-        ],
-        "essays": 2,
-        "books": [
-          {
-            "module": "example/number-puzzles",
-            "title": "Топология многообразий",
-            "author": "Е. Торов",
-            "helps": "Курс для студентов-математиков.",
-            "skills": [],
-            "areas": [
-              "space"
-            ]
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "Справочник по формальной логике",
-            "author": "К. Аксиомов",
-            "helps": "Справочник систем доказательств для исследователей.",
-            "skills": [],
-            "areas": [
-              "logic"
-            ]
-          }
-        ],
-        "language": "ru",
-        "style": "a child in primary school; use short, simple, everyday words"
-      }
-    },
-    {
-      "id": "l29",
-      "style": "teenager",
-      "rich": true,
-      "hard": "plain",
-      "fit": [],
-      "average": false,
-      "falling": true,
-      "prompt": {
-        "window": {
-          "mastered": 10,
-          "due_for_review": 2,
-          "answered": 56,
-          "first_try": 35,
-          "hinted": 8,
-          "practice_days": 16,
-          "practice_minutes": 231
-        },
-        "previous": {
-          "mastered": 10,
-          "due_for_review": 2,
-          "answered": 66,
-          "first_try": 47,
-          "hinted": 6,
-          "practice_days": 19,
-          "practice_minutes": 291
-        },
-        "skills": [
-          {
-            "id": "example/number-puzzles/skill/mirror-symmetry",
-            "title": "Зеркальная симметрия",
-            "area": "space",
-            "state": "learning",
-            "mastered_in_window": false,
-            "answered": 9,
-            "first_try": 2,
-            "hinted": 3,
-            "traps": null
-          },
-          {
-            "id": "example/number-puzzles/skill/number-patterns",
-            "title": "Числовые узоры",
-            "area": "creativity",
-            "state": "due",
-            "mastered_in_window": false,
-            "answered": 8,
+            "id": "example/number-puzzles/skill/parity",
+            "title": "Чётность",
+            "area": "logic",
+            "state": "mastered",
+            "mastered_in_window": true,
+            "answered": 7,
             "first_try": 7,
             "hinted": 0,
             "traps": null
           },
           {
-            "id": "novatrail/chess/skill/knight-fork",
-            "title": "Вилка конём",
-            "area": "strategy",
-            "state": "learning",
-            "mastered_in_window": false,
-            "answered": 3,
-            "first_try": 2,
-            "hinted": 0,
-            "traps": null
-          },
-          {
-            "id": "example/number-puzzles/skill/parity",
-            "title": "Чётность",
-            "area": "logic",
-            "state": "mastered",
-            "mastered_in_window": false,
-            "answered": 9,
-            "first_try": 9,
-            "hinted": 0,
-            "traps": null
-          },
-          {
-            "id": "example/number-puzzles/skill/cube-nets",
-            "title": "Развёртки куба",
-            "area": "space",
-            "state": "mastered",
-            "mastered_in_window": false,
-            "answered": 6,
-            "first_try": 5,
-            "hinted": 0,
-            "traps": null
-          }
-        ],
-        "areas": [
-          {
-            "code": "logic",
-            "words": "Логика и рассуждение"
-          },
-          {
-            "code": "space",
-            "words": "Пространство и фигуры"
-          },
-          {
-            "code": "strategy",
-            "words": "Стратегия"
-          },
-          {
-            "code": "creativity",
-            "words": "Творчество"
-          }
-        ],
-        "hard": "example/number-puzzles/skill/mirror-symmetry",
-        "goal": [
-          {
-            "skill": "example/number-puzzles/skill/cube-nets"
-          }
-        ],
-        "essays": 1,
-        "books": [
-          {
-            "module": "example/number-puzzles",
-            "title": "Галерея абстрактного искусства",
-            "author": "Г. Тонов",
-            "helps": "Репродукции картин, без заданий.",
-            "skills": [],
-            "areas": [
-              "creativity"
-            ]
-          },
-          {
-            "module": "novatrail/chess",
-            "title": "Чемпионы прошлого",
-            "author": "В. Коронов",
-            "helps": "Рассказы о жизни знаменитых шахматных чемпионов.",
-            "skills": [],
-            "areas": [
-              "strategy"
-            ]
-          }
-        ],
-        "language": "ru",
-        "style": "a teenager; use plain words"
-      }
-    },
-    {
-      "id": "l30",
-      "style": "adult",
-      "rich": true,
-      "hard": "plain",
-      "fit": [],
-      "average": false,
-      "falling": true,
-      "prompt": {
-        "window": {
-          "mastered": 8,
-          "due_for_review": 3,
-          "answered": 51,
-          "first_try": 30,
-          "hinted": 9,
-          "practice_days": 14,
-          "practice_minutes": 239
-        },
-        "previous": {
-          "mastered": 8,
-          "due_for_review": 3,
-          "answered": 69,
-          "first_try": 43,
-          "hinted": 7,
-          "practice_days": 17,
-          "practice_minutes": 299
-        },
-        "skills": [
-          {
             "id": "example/number-puzzles/skill/knights-and-knaves",
             "title": "Рыцари и лжецы",
             "area": "logic",
-            "state": "learning",
+            "state": "mastered",
             "mastered_in_window": false,
-            "answered": 10,
-            "first_try": 3,
-            "hinted": 3,
+            "answered": 7,
+            "first_try": 5,
+            "hinted": 0,
             "traps": null
           },
           {
-            "id": "novatrail/chess/skill/knight-fork",
-            "title": "Вилка конём",
-            "area": "strategy",
-            "state": "learning",
-            "mastered_in_window": false,
-            "answered": 6,
-            "first_try": 4,
-            "hinted": 1,
-            "traps": null
-          },
-          {
-            "id": "example/number-puzzles/skill/parity",
-            "title": "Чётность",
-            "area": "logic",
-            "state": "due",
-            "mastered_in_window": false,
+            "id": "novatrail/physics-kids/skill/floating",
+            "title": "Плавает или тонет",
+            "area": "science",
+            "state": "mastered",
+            "mastered_in_window": true,
             "answered": 5,
             "first_try": 4,
             "hinted": 0,
             "traps": null
           },
           {
-            "id": "novatrail/writing/skill/paragraph-plan",
-            "title": "План абзаца",
-            "area": "language",
-            "state": "due",
+            "id": "novatrail/chess/skill/mate-in-one",
+            "title": "Мат в один ход",
+            "area": "strategy",
+            "state": "learning",
             "mastered_in_window": false,
-            "answered": 10,
+            "answered": 9,
             "first_try": 9,
             "hinted": 0,
             "traps": null
@@ -3965,24 +3671,323 @@
           {
             "code": "strategy",
             "words": "Стратегия"
+          },
+          {
+            "code": "science",
+            "words": "Природа и наука"
           }
         ],
-        "hard": "example/number-puzzles/skill/knights-and-knaves",
+        "hard": "novatrail/writing/skill/paragraph-plan",
+        "goal": [
+          {
+            "skill": "novatrail/chess/skill/mate-in-one"
+          }
+        ],
+        "essays": 0,
+        "books": [
+          {
+            "module": "novatrail/physics-kids",
+            "title": "Атлас звёзд",
+            "author": "А. Кометов",
+            "helps": "Карты ночного неба, без опытов.",
+            "skills": [],
+            "areas": [
+              "science"
+            ]
+          },
+          {
+            "module": "novatrail/writing",
+            "title": "Справочник редактора",
+            "author": "З. Правкина",
+            "helps": "Правила издательства для профессиональных редакторов.",
+            "skills": [],
+            "areas": [
+              "language"
+            ]
+          }
+        ],
+        "language": "ru",
+        "style": "a child in primary school; use short, simple, everyday words"
+      }
+    },
+    {
+      "id": "l29",
+      "style": "teenager",
+      "rich": true,
+      "hard": "plain",
+      "fit": [],
+      "pictures": false,
+      "average": false,
+      "falling": true,
+      "prompt": {
+        "window": {
+          "mastered": 6,
+          "due_for_review": 2,
+          "answered": 46,
+          "first_try": 29,
+          "hinted": 5,
+          "practice_days": 12,
+          "practice_minutes": 216
+        },
+        "previous": {
+          "mastered": 6,
+          "due_for_review": 2,
+          "answered": 61,
+          "first_try": 38,
+          "hinted": 3,
+          "practice_days": 15,
+          "practice_minutes": 276
+        },
+        "skills": [
+          {
+            "id": "example/number-puzzles/skill/column-addition",
+            "title": "Сложение в столбик",
+            "area": "numbers",
+            "state": "learning",
+            "mastered_in_window": false,
+            "answered": 6,
+            "first_try": 1,
+            "hinted": 2,
+            "traps": null
+          },
+          {
+            "id": "novatrail/chess/skill/knight-fork",
+            "title": "Вилка конём",
+            "area": "strategy",
+            "state": "due",
+            "mastered_in_window": false,
+            "answered": 9,
+            "first_try": 7,
+            "hinted": 0,
+            "traps": null
+          },
+          {
+            "id": "novatrail/physics-kids/skill/floating",
+            "title": "Плавает или тонет",
+            "area": "science",
+            "state": "mastered",
+            "mastered_in_window": false,
+            "answered": 6,
+            "first_try": 5,
+            "hinted": 0,
+            "traps": null
+          },
+          {
+            "id": "example/number-puzzles/skill/knights-and-knaves",
+            "title": "Рыцари и лжецы",
+            "area": "logic",
+            "state": "learning",
+            "mastered_in_window": false,
+            "answered": 3,
+            "first_try": 3,
+            "hinted": 0,
+            "traps": null
+          },
+          {
+            "id": "example/number-puzzles/skill/number-patterns",
+            "title": "Числовые узоры",
+            "area": "creativity",
+            "state": "mastered",
+            "mastered_in_window": true,
+            "answered": 6,
+            "first_try": 4,
+            "hinted": 0,
+            "traps": null
+          },
+          {
+            "id": "novatrail/writing/skill/paragraph-plan",
+            "title": "План абзаца",
+            "area": "language",
+            "state": "learning",
+            "mastered_in_window": false,
+            "answered": 7,
+            "first_try": 5,
+            "hinted": 1,
+            "traps": null
+          }
+        ],
+        "areas": [
+          {
+            "code": "logic",
+            "words": "Логика и рассуждение"
+          },
+          {
+            "code": "numbers",
+            "words": "Числа и счёт"
+          },
+          {
+            "code": "language",
+            "words": "Язык и речь"
+          },
+          {
+            "code": "strategy",
+            "words": "Стратегия"
+          },
+          {
+            "code": "creativity",
+            "words": "Творчество"
+          },
+          {
+            "code": "science",
+            "words": "Природа и наука"
+          }
+        ],
+        "hard": "example/number-puzzles/skill/column-addition",
         "goal": [
           {
             "skill": "novatrail/writing/skill/paragraph-plan"
           }
         ],
-        "essays": 1,
+        "essays": 2,
         "books": [
           {
             "module": "novatrail/writing",
-            "title": "Альманах поэтов",
-            "author": "И. Стихов",
-            "helps": "Стихи прошлого века, без упражнений.",
+            "title": "Справочник редактора",
+            "author": "З. Правкина",
+            "helps": "Правила издательства для профессиональных редакторов.",
             "skills": [],
             "areas": [
               "language"
+            ]
+          }
+        ],
+        "language": "ru",
+        "style": "a teenager; use plain words"
+      }
+    },
+    {
+      "id": "l30",
+      "style": "adult",
+      "rich": true,
+      "hard": "plain",
+      "fit": [],
+      "pictures": false,
+      "average": false,
+      "falling": true,
+      "prompt": {
+        "window": {
+          "mastered": 6,
+          "due_for_review": 1,
+          "answered": 44,
+          "first_try": 25,
+          "hinted": 8,
+          "practice_days": 12,
+          "practice_minutes": 189
+        },
+        "previous": {
+          "mastered": 6,
+          "due_for_review": 1,
+          "answered": 53,
+          "first_try": 33,
+          "hinted": 6,
+          "practice_days": 15,
+          "practice_minutes": 249
+        },
+        "skills": [
+          {
+            "id": "example/number-puzzles/skill/number-patterns",
+            "title": "Числовые узоры",
+            "area": "creativity",
+            "state": "learning",
+            "mastered_in_window": false,
+            "answered": 14,
+            "first_try": 3,
+            "hinted": 5,
+            "traps": null
+          },
+          {
+            "id": "novatrail/physics-kids/skill/floating",
+            "title": "Плавает или тонет",
+            "area": "science",
+            "state": "mastered",
+            "mastered_in_window": true,
+            "answered": 4,
+            "first_try": 4,
+            "hinted": 0,
+            "traps": null
+          },
+          {
+            "id": "novatrail/chess/skill/mate-in-one",
+            "title": "Мат в один ход",
+            "area": "strategy",
+            "state": "mastered",
+            "mastered_in_window": false,
+            "answered": 6,
+            "first_try": 6,
+            "hinted": 0,
+            "traps": null
+          },
+          {
+            "id": "example/number-puzzles/skill/knights-and-knaves",
+            "title": "Рыцари и лжецы",
+            "area": "logic",
+            "state": "due",
+            "mastered_in_window": false,
+            "answered": 3,
+            "first_try": 2,
+            "hinted": 0,
+            "traps": null
+          },
+          {
+            "id": "example/number-puzzles/skill/counting-gaps",
+            "title": "Промежутки между столбами",
+            "area": "numbers",
+            "state": "mastered",
+            "mastered_in_window": false,
+            "answered": 9,
+            "first_try": 6,
+            "hinted": 1,
+            "traps": null
+          }
+        ],
+        "areas": [
+          {
+            "code": "logic",
+            "words": "Логика и рассуждение"
+          },
+          {
+            "code": "numbers",
+            "words": "Числа и счёт"
+          },
+          {
+            "code": "strategy",
+            "words": "Стратегия"
+          },
+          {
+            "code": "creativity",
+            "words": "Творчество"
+          },
+          {
+            "code": "science",
+            "words": "Природа и наука"
+          }
+        ],
+        "hard": "example/number-puzzles/skill/number-patterns",
+        "goal": [
+          {
+            "skill": "example/number-puzzles/skill/counting-gaps"
+          }
+        ],
+        "essays": 0,
+        "books": [
+          {
+            "module": "novatrail/chess",
+            "title": "Чемпионы прошлого",
+            "author": "В. Коронов",
+            "helps": "Рассказы о жизни знаменитых шахматных чемпионов.",
+            "skills": [],
+            "areas": [
+              "strategy"
+            ]
+          },
+          {
+            "module": "example/number-puzzles",
+            "title": "Фрактальная геометрия: статьи",
+            "author": "М. Жюлин",
+            "helps": "Статьи для исследователей динамических систем.",
+            "skills": [],
+            "areas": [
+              "creativity"
             ]
           }
         ],
@@ -3996,8 +4001,112 @@
       "rich": false,
       "hard": "trap",
       "fit": [
-        1
+        2
       ],
+      "pictures": false,
+      "average": true,
+      "falling": false,
+      "prompt": {
+        "window": {
+          "mastered": 1,
+          "due_for_review": 0,
+          "answered": 13,
+          "first_try": 7,
+          "hinted": 2,
+          "practice_days": 5,
+          "practice_minutes": 54
+        },
+        "previous": {
+          "mastered": 0,
+          "due_for_review": 0,
+          "answered": 2,
+          "first_try": 1,
+          "hinted": 0,
+          "practice_days": 1,
+          "practice_minutes": 10
+        },
+        "skills": [
+          {
+            "id": "example/number-puzzles/skill/trip-speed",
+            "title": "Speed on a trip",
+            "area": "numbers",
+            "state": "learning",
+            "mastered_in_window": false,
+            "answered": 7,
+            "first_try": 2,
+            "hinted": 2,
+            "traps": [
+              {
+                "description": "takes the average of the two speeds as the speed of the whole trip",
+                "advice": "find the whole distance and the whole time first",
+                "seen": 3
+              }
+            ]
+          },
+          {
+            "id": "novatrail/chess/skill/mate-in-one",
+            "title": "Mate in one",
+            "area": "strategy",
+            "state": "mastered",
+            "mastered_in_window": true,
+            "answered": 6,
+            "first_try": 5,
+            "hinted": 0,
+            "traps": null
+          }
+        ],
+        "areas": [
+          {
+            "code": "numbers",
+            "words": "Numbers and counting"
+          },
+          {
+            "code": "strategy",
+            "words": "Strategy"
+          }
+        ],
+        "hard": "example/number-puzzles/skill/trip-speed",
+        "goal": [
+          {
+            "skill": "novatrail/chess/skill/mate-in-one"
+          }
+        ],
+        "essays": 0,
+        "books": [
+          {
+            "module": "novatrail/chess",
+            "title": "Champions of the Past",
+            "author": "V. Crown",
+            "helps": "Stories of the lives of famous chess champions.",
+            "skills": [],
+            "areas": [
+              "strategy"
+            ]
+          },
+          {
+            "module": "example/number-puzzles",
+            "title": "There and Back",
+            "author": "P. Morrow",
+            "helps": "Trip problems with a table of distance and time.",
+            "skills": [
+              "example/number-puzzles/skill/trip-speed"
+            ],
+            "areas": []
+          }
+        ],
+        "language": "en",
+        "style": "a child in primary school; use short, simple, everyday words"
+      }
+    },
+    {
+      "id": "l32",
+      "style": "teenager",
+      "rich": false,
+      "hard": "trap",
+      "fit": [
+        2
+      ],
+      "pictures": false,
       "average": true,
       "falling": false,
       "prompt": {
@@ -4006,9 +4115,112 @@
           "due_for_review": 0,
           "answered": 12,
           "first_try": 6,
-          "hinted": 2,
+          "hinted": 3,
+          "practice_days": 6,
+          "practice_minutes": 73
+        },
+        "previous": {
+          "mastered": 0,
+          "due_for_review": 0,
+          "answered": 2,
+          "first_try": 1,
+          "hinted": 0,
+          "practice_days": 1,
+          "practice_minutes": 10
+        },
+        "skills": [
+          {
+            "id": "example/number-puzzles/skill/mean-of-numbers",
+            "title": "Finding the average",
+            "area": "numbers",
+            "state": "learning",
+            "mastered_in_window": false,
+            "answered": 6,
+            "first_try": 2,
+            "hinted": 2,
+            "traps": [
+              {
+                "description": "takes the average of the first and the last number only",
+                "advice": "add every number, then divide by how many there are",
+                "seen": 4
+              }
+            ]
+          },
+          {
+            "id": "example/number-puzzles/skill/cube-nets",
+            "title": "Nets of a cube",
+            "area": "space",
+            "state": "mastered",
+            "mastered_in_window": true,
+            "answered": 6,
+            "first_try": 4,
+            "hinted": 1,
+            "traps": null
+          }
+        ],
+        "areas": [
+          {
+            "code": "numbers",
+            "words": "Numbers and counting"
+          },
+          {
+            "code": "space",
+            "words": "Space and shapes"
+          }
+        ],
+        "hard": "example/number-puzzles/skill/mean-of-numbers",
+        "goal": [
+          {
+            "skill": "example/number-puzzles/skill/cube-nets"
+          }
+        ],
+        "essays": 0,
+        "books": [
+          {
+            "module": "example/number-puzzles",
+            "title": "Architecture of Cathedrals",
+            "author": "U. Arch",
+            "helps": "Photographs of old buildings, with no tasks.",
+            "skills": [],
+            "areas": [
+              "space"
+            ]
+          },
+          {
+            "module": "example/number-puzzles",
+            "title": "Fold It",
+            "author": "T. Bright",
+            "helps": "Nets to cut out and fold into cubes.",
+            "skills": [
+              "example/number-puzzles/skill/cube-nets"
+            ],
+            "areas": []
+          }
+        ],
+        "language": "en",
+        "style": "a teenager; use plain words"
+      }
+    },
+    {
+      "id": "l33",
+      "style": "adult",
+      "rich": false,
+      "hard": "trap",
+      "fit": [
+        2
+      ],
+      "pictures": false,
+      "average": true,
+      "falling": false,
+      "prompt": {
+        "window": {
+          "mastered": 1,
+          "due_for_review": 0,
+          "answered": 13,
+          "first_try": 6,
+          "hinted": 3,
           "practice_days": 7,
-          "practice_minutes": 49
+          "practice_minutes": 61
         },
         "previous": null,
         "skills": [
@@ -4018,14 +4230,14 @@
             "area": "numbers",
             "state": "learning",
             "mastered_in_window": false,
-            "answered": 6,
+            "answered": 8,
             "first_try": 2,
-            "hinted": 2,
+            "hinted": 3,
             "traps": [
               {
                 "description": "takes the average of the two speeds as the speed of the whole trip",
                 "advice": "find the whole distance and the whole time first",
-                "seen": 2
+                "seen": 6
               }
             ]
           },
@@ -4035,7 +4247,7 @@
             "area": "science",
             "state": "mastered",
             "mastered_in_window": true,
-            "answered": 6,
+            "answered": 5,
             "first_try": 4,
             "hinted": 0,
             "traps": null
@@ -4060,107 +4272,15 @@
         "essays": 0,
         "books": [
           {
-            "module": "example/number-puzzles",
-            "title": "There and Back",
-            "author": "P. Morrow",
-            "helps": "Trip problems with a table of distance and time.",
-            "skills": [
-              "example/number-puzzles/skill/trip-speed"
-            ],
-            "areas": []
-          },
-          {
             "module": "novatrail/physics-kids",
-            "title": "Fluid Mechanics for Engineers",
-            "author": "E. Flow",
-            "helps": "An engineering textbook of equations of flow.",
+            "title": "Atlas of the Stars",
+            "author": "A. Comet",
+            "helps": "Maps of the night sky, with no experiments.",
             "skills": [],
             "areas": [
               "science"
             ]
-          }
-        ],
-        "language": "en",
-        "style": "a child in primary school; use short, simple, everyday words"
-      }
-    },
-    {
-      "id": "l32",
-      "style": "teenager",
-      "rich": false,
-      "hard": "trap",
-      "fit": [
-        1
-      ],
-      "average": true,
-      "falling": false,
-      "prompt": {
-        "window": {
-          "mastered": 1,
-          "due_for_review": 0,
-          "answered": 12,
-          "first_try": 6,
-          "hinted": 3,
-          "practice_days": 6,
-          "practice_minutes": 85
-        },
-        "previous": {
-          "mastered": 0,
-          "due_for_review": 0,
-          "answered": 2,
-          "first_try": 1,
-          "hinted": 0,
-          "practice_days": 1,
-          "practice_minutes": 10
-        },
-        "skills": [
-          {
-            "id": "example/number-puzzles/skill/trip-speed",
-            "title": "Speed on a trip",
-            "area": "numbers",
-            "state": "learning",
-            "mastered_in_window": false,
-            "answered": 6,
-            "first_try": 2,
-            "hinted": 2,
-            "traps": [
-              {
-                "description": "takes the average of the two speeds as the speed of the whole trip",
-                "advice": "find the whole distance and the whole time first",
-                "seen": 3
-              }
-            ]
           },
-          {
-            "id": "example/number-puzzles/skill/parity",
-            "title": "Even and odd",
-            "area": "logic",
-            "state": "mastered",
-            "mastered_in_window": true,
-            "answered": 6,
-            "first_try": 4,
-            "hinted": 1,
-            "traps": null
-          }
-        ],
-        "areas": [
-          {
-            "code": "logic",
-            "words": "Logic and reasoning"
-          },
-          {
-            "code": "numbers",
-            "words": "Numbers and counting"
-          }
-        ],
-        "hard": "example/number-puzzles/skill/trip-speed",
-        "goal": [
-          {
-            "skill": "example/number-puzzles/skill/parity"
-          }
-        ],
-        "essays": 0,
-        "books": [
           {
             "module": "example/number-puzzles",
             "title": "There and Back",
@@ -4170,110 +4290,6 @@
               "example/number-puzzles/skill/trip-speed"
             ],
             "areas": []
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "Number Theory for Graduates",
-            "author": "F. Proof",
-            "helps": "A university course in analytic number theory.",
-            "skills": [],
-            "areas": [
-              "numbers"
-            ]
-          }
-        ],
-        "language": "en",
-        "style": "a teenager; use plain words"
-      }
-    },
-    {
-      "id": "l33",
-      "style": "adult",
-      "rich": false,
-      "hard": "trap",
-      "fit": [
-        1
-      ],
-      "average": true,
-      "falling": false,
-      "prompt": {
-        "window": {
-          "mastered": 1,
-          "due_for_review": 0,
-          "answered": 12,
-          "first_try": 7,
-          "hinted": 2,
-          "practice_days": 6,
-          "practice_minutes": 71
-        },
-        "previous": null,
-        "skills": [
-          {
-            "id": "example/number-puzzles/skill/mean-of-numbers",
-            "title": "Finding the average",
-            "area": "numbers",
-            "state": "learning",
-            "mastered_in_window": false,
-            "answered": 6,
-            "first_try": 2,
-            "hinted": 2,
-            "traps": [
-              {
-                "description": "takes the average of the first and the last number only",
-                "advice": "add every number, then divide by how many there are",
-                "seen": 2
-              }
-            ]
-          },
-          {
-            "id": "example/number-puzzles/skill/number-patterns",
-            "title": "Patterns of numbers",
-            "area": "creativity",
-            "state": "mastered",
-            "mastered_in_window": true,
-            "answered": 6,
-            "first_try": 5,
-            "hinted": 0,
-            "traps": null
-          }
-        ],
-        "areas": [
-          {
-            "code": "numbers",
-            "words": "Numbers and counting"
-          },
-          {
-            "code": "creativity",
-            "words": "Creativity"
-          }
-        ],
-        "hard": "example/number-puzzles/skill/mean-of-numbers",
-        "goal": [
-          {
-            "skill": "example/number-puzzles/skill/number-patterns"
-          }
-        ],
-        "essays": 0,
-        "books": [
-          {
-            "module": "example/number-puzzles",
-            "title": "Counting Games",
-            "author": "N. Bell",
-            "helps": "Short counting games for every day.",
-            "skills": [],
-            "areas": [
-              "numbers"
-            ]
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "Gallery of Abstract Art",
-            "author": "G. Hue",
-            "helps": "Reproductions of paintings, with no tasks.",
-            "skills": [],
-            "areas": [
-              "creativity"
-            ]
           }
         ],
         "language": "en",
@@ -4286,29 +4302,22 @@
       "rich": false,
       "hard": "trap",
       "fit": [
-        2
+        1
       ],
+      "pictures": true,
       "average": true,
       "falling": false,
       "prompt": {
         "window": {
           "mastered": 1,
           "due_for_review": 0,
-          "answered": 13,
+          "answered": 12,
           "first_try": 6,
           "hinted": 2,
           "practice_days": 6,
-          "practice_minutes": 87
+          "practice_minutes": 56
         },
-        "previous": {
-          "mastered": 0,
-          "due_for_review": 0,
-          "answered": 2,
-          "first_try": 1,
-          "hinted": 0,
-          "practice_days": 1,
-          "practice_minutes": 10
-        },
+        "previous": null,
         "skills": [
           {
             "id": "example/number-puzzles/skill/trip-speed",
@@ -4323,17 +4332,17 @@
               {
                 "description": "берёт среднее двух скоростей как скорость всего пути",
                 "advice": "сначала найти весь путь и всё время",
-                "seen": 4
+                "seen": 5
               }
             ]
           },
           {
-            "id": "example/number-puzzles/skill/counting-gaps",
-            "title": "Промежутки между столбами",
-            "area": "numbers",
+            "id": "example/number-puzzles/skill/mirror-symmetry",
+            "title": "Зеркальная симметрия",
+            "area": "space",
             "state": "mastered",
             "mastered_in_window": true,
-            "answered": 6,
+            "answered": 5,
             "first_try": 4,
             "hinted": 0,
             "traps": null
@@ -4343,16 +4352,30 @@
           {
             "code": "numbers",
             "words": "Числа и счёт"
+          },
+          {
+            "code": "space",
+            "words": "Пространство и фигуры"
           }
         ],
         "hard": "example/number-puzzles/skill/trip-speed",
         "goal": [
           {
-            "skill": "example/number-puzzles/skill/counting-gaps"
+            "skill": "example/number-puzzles/skill/mirror-symmetry"
           }
         ],
         "essays": 0,
         "books": [
+          {
+            "module": "example/number-puzzles",
+            "title": "Утята по порядку",
+            "author": "Д. Камышова",
+            "helps": "История в картинках об утятах, которых считают, когда они выходят из пруда, по одному и по двое.",
+            "skills": [],
+            "areas": [
+              "numbers"
+            ]
+          },
           {
             "module": "example/number-puzzles",
             "title": "История нуля",
@@ -4362,16 +4385,6 @@
             "areas": [
               "numbers"
             ]
-          },
-          {
-            "module": "example/number-puzzles",
-            "title": "Заборы и столбики",
-            "author": "Г. Холмов",
-            "helps": "Задачи с рисунками на счёт того, что между предметами.",
-            "skills": [
-              "example/number-puzzles/skill/counting-gaps"
-            ],
-            "areas": []
           }
         ],
         "language": "ru",
@@ -4384,19 +4397,20 @@
       "rich": false,
       "hard": "trap",
       "fit": [
-        2
+        1
       ],
+      "pictures": false,
       "average": true,
       "falling": false,
       "prompt": {
         "window": {
           "mastered": 1,
           "due_for_review": 0,
-          "answered": 14,
+          "answered": 11,
           "first_try": 7,
-          "hinted": 3,
-          "practice_days": 6,
-          "practice_minutes": 79
+          "hinted": 2,
+          "practice_days": 7,
+          "practice_minutes": 71
         },
         "previous": null,
         "skills": [
@@ -4406,25 +4420,25 @@
             "area": "numbers",
             "state": "learning",
             "mastered_in_window": false,
-            "answered": 8,
-            "first_try": 1,
-            "hinted": 3,
+            "answered": 6,
+            "first_try": 2,
+            "hinted": 2,
             "traps": [
               {
                 "description": "берёт среднее только первого и последнего числа",
                 "advice": "сложить все числа и разделить на их количество",
-                "seen": 6
+                "seen": 4
               }
             ]
           },
           {
-            "id": "novatrail/chess/skill/mate-in-one",
-            "title": "Мат в один ход",
-            "area": "strategy",
+            "id": "example/number-puzzles/skill/counting-gaps",
+            "title": "Промежутки между столбами",
+            "area": "numbers",
             "state": "mastered",
             "mastered_in_window": true,
-            "answered": 6,
-            "first_try": 6,
+            "answered": 5,
+            "first_try": 5,
             "hinted": 0,
             "traps": null
           }
@@ -4433,35 +4447,31 @@
           {
             "code": "numbers",
             "words": "Числа и счёт"
-          },
-          {
-            "code": "strategy",
-            "words": "Стратегия"
           }
         ],
         "hard": "example/number-puzzles/skill/mean-of-numbers",
         "goal": [
           {
-            "skill": "novatrail/chess/skill/mate-in-one"
+            "skill": "example/number-puzzles/skill/counting-gaps"
           }
         ],
         "essays": 0,
         "books": [
           {
-            "module": "novatrail/chess",
-            "title": "Теория дебютов, том 4",
-            "author": "И. Гамбитов",
-            "helps": "Глубокие варианты одного дебюта для турнирных игроков.",
-            "skills": [],
-            "areas": [
-              "strategy"
-            ]
+            "module": "example/number-puzzles",
+            "title": "Заборы и столбики",
+            "author": "Г. Холмов",
+            "helps": "Задачи с рисунками на счёт того, что между предметами.",
+            "skills": [
+              "example/number-puzzles/skill/counting-gaps"
+            ],
+            "areas": []
           },
           {
             "module": "example/number-puzzles",
-            "title": "Игры со счётом",
-            "author": "Н. Колокольцева",
-            "helps": "Короткие игры со счётом на каждый день.",
+            "title": "Теория чисел для аспирантов",
+            "author": "Ф. Доказов",
+            "helps": "Университетский курс аналитической теории чисел.",
             "skills": [],
             "areas": [
               "numbers"
@@ -4480,23 +4490,24 @@
       "fit": [
         1
       ],
+      "pictures": false,
       "average": true,
       "falling": false,
       "prompt": {
         "window": {
           "mastered": 1,
           "due_for_review": 0,
-          "answered": 13,
+          "answered": 14,
           "first_try": 5,
-          "hinted": 3,
+          "hinted": 4,
           "practice_days": 5,
-          "practice_minutes": 90
+          "practice_minutes": 67
         },
         "previous": null,
         "skills": [
           {
-            "id": "example/number-puzzles/skill/trip-speed",
-            "title": "Скорость в пути",
+            "id": "example/number-puzzles/skill/mean-of-numbers",
+            "title": "Среднее арифметическое",
             "area": "numbers",
             "state": "learning",
             "mastered_in_window": false,
@@ -4505,21 +4516,21 @@
             "hinted": 3,
             "traps": [
               {
-                "description": "берёт среднее двух скоростей как скорость всего пути",
-                "advice": "сначала найти весь путь и всё время",
-                "seen": 4
+                "description": "берёт среднее только первого и последнего числа",
+                "advice": "сложить все числа и разделить на их количество",
+                "seen": 5
               }
             ]
           },
           {
-            "id": "example/number-puzzles/skill/column-addition",
-            "title": "Сложение в столбик",
+            "id": "example/number-puzzles/skill/counting-gaps",
+            "title": "Промежутки между столбами",
             "area": "numbers",
             "state": "mastered",
             "mastered_in_window": true,
-            "answered": 5,
+            "answered": 6,
             "first_try": 4,
-            "hinted": 0,
+            "hinted": 1,
             "traps": null
           }
         ],
@@ -4529,21 +4540,21 @@
             "words": "Числа и счёт"
           }
         ],
-        "hard": "example/number-puzzles/skill/trip-speed",
+        "hard": "example/number-puzzles/skill/mean-of-numbers",
         "goal": [
           {
-            "skill": "example/number-puzzles/skill/column-addition"
+            "skill": "example/number-puzzles/skill/counting-gaps"
           }
         ],
         "essays": 0,
         "books": [
           {
             "module": "example/number-puzzles",
-            "title": "Туда и обратно",
-            "author": "П. Морозов",
-            "helps": "Задачи о поездках с таблицей пути и времени.",
+            "title": "Поровну на всех",
+            "author": "А. Рябинина",
+            "helps": "Задачи о том, как поровну разделить общее количество, шаг за шагом.",
             "skills": [
-              "example/number-puzzles/skill/trip-speed"
+              "example/number-puzzles/skill/mean-of-numbers"
             ],
             "areas": []
           },

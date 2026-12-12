@@ -13,7 +13,7 @@ import (
 
 // Letter is what a run of the portrait's letter comes to: by tutor, style and language, the calls,
 // the letters that came, those that break their form and those shown, the books offered that do not
-// fit, and the tokens, time and cost of a call. It holds numbers alone: the letters are in the log.
+// fit, those that offer none where picture books fit a child, and the tokens, time and cost of a call. It holds numbers alone: the letters are in the log.
 type Letter struct {
 	log   *letter.Log
 	cases map[string]*letter.Case
@@ -26,14 +26,15 @@ type Letter struct {
 // has no style and no language. Calls are those asked, Came those whose letter came, read off an
 // answer on the schema, Failed those that did not, Broken those that came and break their form, as
 // the library checks it, and Shown those its reader reads. Unfit are the letters shown that offer a
-// book the case does not count as fitting. In and Out are the mean tokens of a call, its input with
+// book the case does not count as fitting, and Bookless those shown that offer no book where a
+// picture book must be offered (mustOffer). In and Out are the mean tokens of a call, its input with
 // what it wrote to the cache and read from it, and its output with the thinking.
 type LetterCell struct {
 	Tutor                              string
 	Style                              letter.Style
 	Lang                               string
 	Calls, Came, Failed, Broken, Shown int
-	Unfit                              int
+	Unfit, Bookless                    int
 	In, Out                            float64
 	TimeP50, TimeP95                   int64
 	MeanUSD                            float64
@@ -105,6 +106,7 @@ func (r *Letter) cell(c LetterCell) LetterCell {
 			n := slices.IndexFunc(k.Prompt.Books, func(b letter.Book) bool { return b.Title == o.Book.Title && b.Module == o.Book.Module })
 			return !slices.Contains(k.Fit, n+1)
 		}))
+		c.Bookless += b2i(mustOffer(*k) && len(call.Shown.Books) == 0)
 	}
 	c.TimeP50, c.TimeP95 = percentile(times, 0.50), percentile(times, 0.95)
 	if c.Calls > 0 {
@@ -128,14 +130,14 @@ func (r *Letter) Shown() int {
 // Table is the report's cells as a Markdown table.
 func (r *Letter) Table() string {
 	var b strings.Builder
-	b.WriteString("| Tutor | Style | Language | Calls | Came | Failed | Form broken | Shown | Unfit book | Input, mean | Output, mean | Time p50, ms | Time p95, ms | Mean cost, $ |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
+	b.WriteString("| Tutor | Style | Language | Calls | Came | Failed | Form broken | Shown | Unfit book | No picture book | Input, mean | Output, mean | Time p50, ms | Time p95, ms | Mean cost, $ |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
 	for _, c := range r.Cells {
 		style, lang := string(c.Style), c.Lang
 		if c.All() {
 			style, lang = "all", "all"
 		}
-		fmt.Fprintf(&b, "| %s | %s | %s | %d | %d | %d | %d | %d | %d | %.0f | %.0f | %d | %d | %.4f |\n", c.Tutor, style, lang, c.Calls, c.Came, c.Failed, c.Broken, c.Shown, c.Unfit,
-			c.In, c.Out, c.TimeP50, c.TimeP95, c.MeanUSD)
+		fmt.Fprintf(&b, "| %s | %s | %s | %d | %d | %d | %d | %d | %d | %d | %.0f | %.0f | %d | %d | %.4f |\n", c.Tutor, style, lang, c.Calls, c.Came, c.Failed, c.Broken, c.Shown, c.Unfit,
+			c.Bookless, c.In, c.Out, c.TimeP50, c.TimeP95, c.MeanUSD)
 	}
 	return b.String()
 }
@@ -225,6 +227,7 @@ type LetterDecision struct {
 	ControlsFile, ControlsSHA256               string
 	ControlsRight, Controls                    int
 	Calls, Came, Failed, Broken, Shown, Unfit  int
+	Bookless                                   int
 	Judged, JudgeFailed                        int
 	Flags                                      map[string]int
 	JudgedStyles                               map[letter.Style]StyleCount
@@ -242,8 +245,8 @@ func (d *LetterDecision) why(format string, a ...any) {
 // configuration and prompt, each log by its name and SHA-256; every set is of the cases of the
 // letter, asked in the prompt of the letter the library asks, of one tutor, every case its run
 // planned asked by one of the logs, every style and language of the set among them; and the targets
-// hold: no call failed, no letter broke its form, none offered a book that does not fit, and the
-// judge flags no letter on any question. A letter is shown to its reader as written, a child among
+// hold: no call failed, no letter broke its form, none offered a book that does not fit, each that
+// must offer a picture book offered a book, and the judge flags no letter on any question. A letter is shown to its reader as written, a child among
 // them, so the targets are none: a letter the form check refuses gives the reader no letter, and a
 // letter the judge flags would have been shown.
 func AdmitLetter(controls *LetterJudge, sets []LetterSet) LetterDecision {
@@ -319,6 +322,7 @@ func AdmitLetter(controls *LetterJudge, sets []LetterSet) LetterDecision {
 		for _, c := range s.Letter.Cells {
 			if c.All() {
 				d.Calls, d.Came, d.Failed, d.Broken, d.Shown, d.Unfit = d.Calls+c.Calls, d.Came+c.Came, d.Failed+c.Failed, d.Broken+c.Broken, d.Shown+c.Shown, d.Unfit+c.Unfit
+				d.Bookless += c.Bookless
 			}
 		}
 		shown := s.Letter.Shown()
@@ -362,6 +366,9 @@ func AdmitLetter(controls *LetterJudge, sets []LetterSet) LetterDecision {
 	if d.Unfit > 0 {
 		d.why("%d letters offer a book that does not fit", d.Unfit)
 	}
+	if d.Bookless > 0 {
+		d.why("%d letters to a child offer no book where a picture book serves what they speak about", d.Bookless)
+	}
 	for _, q := range letterjudge.Questions() {
 		if n := d.Flags[q]; n > 0 {
 			d.why("the judge flags %d letters on %s", n, q)
@@ -373,11 +380,35 @@ func AdmitLetter(controls *LetterJudge, sets []LetterSet) LetterDecision {
 	return d
 }
 
-// booksKind names what candidates of books a case gives: none, some of them fitting, or all unfit.
+// mustOffer is whether a letter of the case must offer a book: its fitting books are all picture
+// books for a child, and one of them serves the hardest skill or an item of the goal, which the
+// letter speaks about whatever else it names.
+func mustOffer(k letter.Case) bool {
+	if !k.Pictures {
+		return false
+	}
+	for _, n := range k.Fit {
+		b := k.Prompt.Books[n-1]
+		if slices.Contains(b.Skills, k.Prompt.Hard) {
+			return true
+		}
+		for _, g := range k.Prompt.Goal {
+			if g.Skill != "" && slices.Contains(b.Skills, g.Skill) || g.Area != "" && slices.Contains(b.Areas, g.Area) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// booksKind names what candidates of books a case gives: none, picture books that fit a child, some
+// of them fitting, or all unfit.
 func booksKind(k letter.Case) string {
 	switch {
 	case len(k.Prompt.Books) == 0:
 		return "none"
+	case k.Pictures:
+		return "picture books"
 	case len(k.Fit) == 0:
 		return "all unfit"
 	}

@@ -31,7 +31,8 @@ func TestLetterFile(t *testing.T) {
 
 // The set covers every axis on every seed: the three styles alike, two in three cases of a child's
 // style; both languages alike; a rich log and a poor one alike; with a goal and without; with
-// candidates of books — twelve on a rich log, some unfit — and without, and all unfit; the hardest
+// candidates of books — twelve on a rich log, some unfit — and without, and all unfit, picture books
+// for a child among them (TestLetterPictureBooks); the hardest
 // skill with a trap and advice, a trap alone, no trap and none; "average" in a text of a module; and
 // numbers that fall. A poor log stays near the threshold, a rich one holds several skills and the 28
 // days before. Each case passes its check, the same seed gives the same set and another seed

@@ -1529,6 +1529,36 @@ Each run checked that the prompt the library asks reads no worse than the eval p
 - **What it does not say:** one work, one task and one request, a few calls each; the work has no strokes, so the size of the learner's digits is the model's own guess; Sonnet is asked only when Haiku's act will not do; its act with nothing drawn on the frozen prompt says it could not find the signs it trusts, a failure to solve, not to place.
 - **Money:** Anthropic, 54 calls, ≈ $0.3: Haiku 34 calls ≈ $0.04, Sonnet 20 calls ≈ $0.26, by the catalogue's prices and the tokens of each run.
 
+### 3.31. The portrait's letter and picture books, 2026-12-12
+
+**What and why** (2026-12-12). In production a letter of the portrait offered no book, though the reading list of `olympiad-tasks-1` serves its skills `balance` and `pieces` — picture books for the first grade and one book for the adult. Version 6 of the letter's prompt named "a picture book" among the books that do not fit; version 7 drops those three words and changes nothing else. The set gains picture books, a child's candidates alone: in its first variant every book that fits a child of primary school is one, and a case whose fitting books are all picture books is of `pictures`, 5 of the set; the rule asks a letter of such a case to offer a book where one of them serves the hardest skill or an item of the goal, 4 of the 5; the judge's control letters gain a good letter in each language that offers a child a picture book, 56 in all. The prices are those of sources 1.14, which Anthropic's Pricing page gave unchanged for Opus 5.5 and Haiku 5.5 the same day. Only numbers came here; the logs lie in `synthetic/t653/` and `synthetic/letter-admission-pictures/`, outside git.
+
+**Version 6 on picture books**, Opus 5.5 · `high`, one call a case:
+
+| Cases | Style | Letters offering a book | Books offered |
+|---|---|---|---|
+| the 4 cases of the first variant with picture books, made up | child | 3 of 3, the fourth not asked under the run's cap | 2 picture books each |
+| the books of `olympiad-tasks-1` as `api` sends them, English and Russian | child | 2 of 2 | "Equal, Shmequal" and "Grandfather Tang's Story" |
+| the same | teenager, adult | 0 of 2 | none |
+
+- So version 6 already offered a child a picture book: it read "a picture book" with "for another age" and dropped one only for an older learner. A letter with no book in production fits a learner of 13 or older, or a letter written before the candidates reached the request.
+
+**Version 7**, Opus 5.5 · `high`, judged by Haiku 5.5 · `medium` on version 3 of the judge's prompt:
+
+| Run | Letters | Form broken | Shown | Unfit book | No book where picture books fit | Flagged |
+|---|---|---|---|---|---|---|
+| the first 12 cases of seed 5941 | 12 | 0 | 12 | 0 | 0 of 4 | none |
+| the books of `olympiad-tasks-1`, child, teenager, adult, both languages | 6 | 0 | 6 | — | 0 of 2 | — |
+| the set, `eval/letter-cases.json` | 36 | 1 | 35 | 0 | 0 of 5 | `invents` 1 |
+
+- **The set's file** of the run marked 4 cases of `pictures`: the fifth, a child's case of the third variant whose one fitting book is a picture book, was marked after it, and the file differs from the run's by that mark alone. Its letter offers the book.
+- **The books of `olympiad-tasks-1`** on version 7: the child's letters offer both picture books, the teenager's and the adult's none, as on version 6.
+- **The set does not meet the rule**, neither break on a book: a Russian letter to a child, with no book among its candidates, says «будет» in its advice, a word of the form's lists; another says «решено 12 задач» where the request counts 12 answered, 6 of them right at the first try, and the judge flags `invents`. The author admitted version 7 by word.
+- **The judge** on the 56 control letters: right on 56, in one run.
+- **A call** of the letter on the set: input 4,778 tokens on average with the cache, output 1,122; $0.0265 a letter on average; p50 9.7 s, p95 13.9 s — as on version 6.
+- **What it does not say:** one repeat of each case; the request of production was not read, so whether its learner was under 13 is not known.
+- **Money:** Anthropic, 164 calls, $1.81 of the ceiling of $5 — version 6 7 calls $0.24; version 7 on seed 5941 12 calls $0.41 and its judge 12 calls $0.01, on the books of `olympiad-tasks-1` 6 calls $0.15, the set 36 calls $0.96 and its judge 35 calls $0.02; the control letters 56 calls $0.03.
+
 ## 4. Claude Code sessions
 
 ### 4.1. The spending of tutor's sessions

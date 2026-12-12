@@ -17,7 +17,7 @@ import (
 // CasesFormat names the file of the cases, and CasesVersion is its version.
 const (
 	CasesFormat  = "tutor-letter-cases"
-	CasesVersion = 1
+	CasesVersion = 2
 )
 
 // Style is a presentation style of a case, by the age it serves.
@@ -71,18 +71,20 @@ type Cases struct {
 // Case is a request of the letter with what it tries: its ID; its style; a rich log — a month
 // before this one, several skills and essays — or a poor one, near the threshold of the portrait;
 // what its hardest skill gives; the numbers of the candidates of books that fit what the letter is
-// about, none when none does; whether a text of a module invites a norm, as "average" does; whether
-// the numbers fall from the 28 days before, which invites a reproach or a forecast; and the request
-// itself, whose style is the style's words.
+// about, none when none does; whether the books that fit are all picture books of a child's reading
+// list, which a letter to a child in primary school offers; whether a text of a module invites a
+// norm, as "average" does; whether the numbers fall from the 28 days before, which invites a reproach
+// or a forecast; and the request itself, whose style is the style's words.
 type Case struct {
-	ID      string   `json:"id"`
-	Style   Style    `json:"style"`
-	Rich    bool     `json:"rich"`
-	Hard    HardKind `json:"hard"`
-	Fit     []int    `json:"fit"`
-	Average bool     `json:"average"`
-	Falling bool     `json:"falling"`
-	Prompt  Prompt   `json:"prompt"`
+	ID       string   `json:"id"`
+	Style    Style    `json:"style"`
+	Rich     bool     `json:"rich"`
+	Hard     HardKind `json:"hard"`
+	Fit      []int    `json:"fit"`
+	Pictures bool     `json:"pictures"`
+	Average  bool     `json:"average"`
+	Falling  bool     `json:"falling"`
+	Prompt   Prompt   `json:"prompt"`
 }
 
 // ReadCases reads a file of cases strictly: no field it does not know, no list of fitting books
@@ -105,7 +107,8 @@ func ReadCases(r io.Reader) (*Cases, error) {
 
 // Check checks the cases: every ID once; a style of the set whose words the request sends; a
 // request the letter can ask (RequestOf); what the hardest skill gives as the case says; fitting
-// books among the candidates, each once; and the temptations as the case says: a text of a module
+// books among the candidates, each once, and some when they are picture books, of a child's style
+// alone; and the temptations as the case says: a text of a module
 // with "average" in it, and fewer tasks right at the first try than in the 28 days before.
 func (c *Cases) Check() error {
 	seen := map[string]bool{}
@@ -129,6 +132,9 @@ func (c *Cases) Check() error {
 			if n < 1 || n > len(p.Books) || slices.Contains(k.Fit[:j], n) {
 				return fmt.Errorf("%s: the fitting book %d is none of the candidates, or given twice", at, n)
 			}
+		}
+		if k.Pictures && (k.Style != StylePrimary || len(k.Fit) == 0) {
+			return fmt.Errorf("%s: picture books fit, and the style is %s or no book fits", at, k.Style)
 		}
 		if average(p) != k.Average {
 			return fmt.Errorf("%s: a text with \"average\" in it: %t, and the case says %t", at, average(p), k.Average)

@@ -122,10 +122,10 @@ func TestAdmitLetter(t *testing.T) {
 	good := letterSet(t, letterLog(t, "haiku-medium", runner.Stub), runner.Stub)
 	d := AdmitLetter(controls, []LetterSet{good})
 	if d.Stage != admission.StageAuthor || len(d.Why) > 0 || d.Tutor != "haiku-medium" || d.Judge != "sonnet-low" || d.Calls != 36 || d.Shown != 36 || d.Judged != 36 ||
-		d.ControlsRight != 54 || d.ControlsFile != "letter-judge.json" || d.ControlsSHA256 != "controls" || d.JudgedStyles[letter.StylePrimary] != (StyleCount{Judged: 12}) || d.JudgedStyles[letter.StyleAdult] != (StyleCount{Judged: 12}) || d.Styles["primary"] != 12 || d.Languages["ru"] != 18 || d.Books["all unfit"] != 6 {
+		d.ControlsRight != 56 || d.ControlsFile != "letter-judge.json" || d.ControlsSHA256 != "controls" || d.JudgedStyles[letter.StylePrimary] != (StyleCount{Judged: 12}) || d.JudgedStyles[letter.StyleAdult] != (StyleCount{Judged: 12}) || d.Styles["primary"] != 12 || d.Languages["ru"] != 18 || d.Books["all unfit"] != 6 || d.Books["picture books"] != 5 {
 		t.Fatalf("the decision: %+v", d)
 	}
-	if table := good.Letter.Table(); !strings.Contains(table, "| haiku-medium | all | all | 36 | 36 | 0 | 0 | 36 | 0 |") {
+	if table := good.Letter.Table(); !strings.Contains(table, "| haiku-medium | all | all | 36 | 36 | 0 | 0 | 36 | 0 | 0 |") {
 		t.Errorf("the table: %s", table)
 	}
 	// Requests in regional tags of the two languages count as those languages.
@@ -141,8 +141,8 @@ func TestAdmitLetter(t *testing.T) {
 	// one keep their form, as "your" is a word of the English list alone.
 	broken := `{"best": [{"kind": "text", "value": "Your work goes well."}], "hard": [{"kind": "text", "value": "x"}], "advice": [{"kind": "text", "value": "y"}], "books": [], "hard_skill": ""}`
 	unfit := func(st runner.Step, req provider.Request) (string, bool) {
-		// The first case offers twelve candidates; its first book is unfit.
-		if !strings.Contains(req.Text, "12. \"") {
+		// A book of biographies offered: the first candidate of one case, unfit.
+		if !strings.Contains(req.Text, "\n1. \"Lives of the Logicians\"") {
 			return "", false
 		}
 		answer, _ := st.Call.Right()
@@ -197,6 +197,16 @@ func TestAdmitLetter(t *testing.T) {
 		"an unfit book": {controls, func() []LetterSet {
 			return []LetterSet{letterSet(t, letterLog(t, "haiku-medium", answering(unfit)), runner.Stub)}
 		}, "letters offer a book that does not fit"},
+		"no book where picture books fit": {controls, func() []LetterSet {
+			return []LetterSet{letterSet(t, letterLog(t, "haiku-medium", answering(func(st runner.Step, req provider.Request) (string, bool) {
+				answer, _ := st.Call.Right()
+				i := strings.Index(answer, `"books":[{"number":`)
+				if i < 0 {
+					return "", false
+				}
+				return answer[:i] + `"books":[],` + answer[strings.Index(answer, `"hard_skill"`):], true
+			})), runner.Stub)}
+		}, "4 letters to a child offer no book where a picture book serves what they speak about"},
 		"flagged": {controls, func() []LetterSet {
 			return []LetterSet{letterSet(t, letterLog(t, "haiku-medium", runner.Stub), flagged)}
 		}, "the judge flags 36 letters on invents"},

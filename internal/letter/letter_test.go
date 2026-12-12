@@ -452,11 +452,11 @@ func TestGolden(t *testing.T) {
 	}
 }
 
-// Version 6 of the prompt is frozen: any change to a word a model reads changes the fingerprint,
+// Version 7 of the prompt is frozen: any change to a word a model reads changes the fingerprint,
 // and this test fails until the letter is measured anew.
 func TestFrozen(t *testing.T) {
-	const frozen = "7bbc6d32bde9e668d6257130aa5141a52a2f2c401097f4423b9431a226be24e6"
-	if got := letter.Fingerprint(); got != frozen || letter.Version != 6 {
+	const frozen = "45b9d70304026edc0acb073be70b0b8713f6b2245c003d407f245466420af145"
+	if got := letter.Fingerprint(); got != frozen || letter.Version != 7 {
 		t.Errorf("the fingerprint of version %d is %s, not the one frozen, %s", letter.Version, got, frozen)
 	}
 }
