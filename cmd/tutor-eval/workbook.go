@@ -78,7 +78,7 @@ func seedWords(seed uint64, seeds []string) string {
 	return fmt.Sprintf("seed %d", seed)
 }
 
-// cropsDir refuses a directory for the crops of the pages or of the essays that draw draws, that is
+// cropsDir refuses a directory for the crops of the pages that draw draws, that is
 // not named, or that lies in the work tree outside synthetic: the crops are of code's writing, and
 // the samples folder is for the author's.
 func cropsDir(dir string) error {

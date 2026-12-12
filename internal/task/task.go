@@ -1,5 +1,5 @@
-// Package task gives each task of tutor's measurements — a task of a bank, solved on a sheet; a
-// page of the workbook; an essay — the task of spec's module format 0.3 it is, with its checks:
+// Package task gives each task of tutor's measurements — a task of a bank, solved on a sheet, or a
+// page of the workbook — the task of spec's module format 0.3 it is, with its checks:
 // formatv0.Task. module-kit takes a task of the format alone: its open view and that view's digest,
 // by which a sample of the eval protocol names its task, and the verdicts on an observation, by
 // which the runner gets the outcome and the trap of the truth of a sample's markup. tutor's banks
@@ -24,12 +24,10 @@ const WorkbookStatement = "Впиши ответы в окошки."
 
 // The closed fields that task.schema.json requires of every task and that a measurement has no use
 // for: no engine picks a task of tutor's by its skills, band or difficulty, and no module gives
-// them. A task's skill is the kind of its task — SkillWorkbook and SkillEssay on a page and an
-// essay —, its band Band and its difficulty Difficulty. None of them is in the open view, so none
-// changes its digest.
+// them. A task's skill is the kind of its task — SkillWorkbook on a page —, its band Band and its
+// difficulty Difficulty. None of them is in the open view, so none changes its digest.
 const (
 	SkillWorkbook formatv0.SkillID = "workbook"
-	SkillEssay    formatv0.SkillID = "essay"
 	Band          formatv0.BandID  = "measurement"
 	Difficulty                     = 1
 )
@@ -40,7 +38,7 @@ type File struct {
 	Tasks    []formatv0.Task
 }
 
-// Read reads a file of tasks by the format it declares — a bank, the workbook or the essays —, as
+// Read reads a file of tasks by the format it declares — a bank or the workbook —, as
 // strictly as anywhere else, and builds its tasks. A bank whose key gives no number is refused: the
 // check of its sheet would have no key.
 func Read(data []byte) (*File, error) {
@@ -74,17 +72,8 @@ func Read(data []byte) (*File, error) {
 		for i := range wb.Pages {
 			f.Tasks = append(f.Tasks, Page(&wb.Pages[i]))
 		}
-	case sample.EssaysFormat:
-		es, err := sample.ReadEssays(r)
-		if err != nil {
-			return nil, err
-		}
-		f.Language = formatv0.LanguageTag(sample.LangEnglish)
-		for i := range es.Essays {
-			f.Tasks = append(f.Tasks, Essay(es.Rubric, &es.Essays[i]))
-		}
 	default:
-		return nil, fmt.Errorf("format %q is not %q, %q or %q", head.Format, sample.BankFormat, sample.WorkbookFormat, sample.EssaysFormat)
+		return nil, fmt.Errorf("format %q is not %q or %q", head.Format, sample.BankFormat, sample.WorkbookFormat)
 	}
 	return f, nil
 }
@@ -171,25 +160,6 @@ func lineOf(it sample.WorkbookItem) ([]formatv0.LinePart, string) {
 		}
 	}
 	return parts, solved.String()
-}
-
-// Essay is an essay's task, essay-01 for the first: its topic, a handwriting sheet with lines, and
-// one answer slot, the whole sheet, a work as a whole, whose check is the rubric: the texts of its
-// criteria in its order. The format gives a criterion no ID, and the eval protocol names a criterion
-// by its place in the rubric, from 1: sample.Criteria in that order. What code wrote for the essay,
-// its title and text, is no part of the task.
-func Essay(rubric []sample.Criterion, e *sample.Essay) formatv0.Task {
-	lines := formatv0.CanvasGridLines
-	check := formatv0.Check{Kind: formatv0.CheckKindRubric}
-	for _, c := range rubric {
-		check.Criteria = append(check.Criteria, formatv0.Criterion{Text: formatv0.Text(c.Text)})
-	}
-	return closed(formatv0.Task{
-		ID:        formatv0.TaskID(fmt.Sprintf("essay-%02d", e.Number)),
-		Statement: paragraphs(e.Topic),
-		Canvas:    formatv0.Canvas{Kind: formatv0.CanvasKindHandwritingSheet, Grid: &lines},
-		Items:     []formatv0.Item{{AnswerSlots: []formatv0.AnswerSlot{{Binding: formatv0.AnswerSlotBindingSheet, Check: check}}}},
-	}, SkillEssay)
 }
 
 // closed gives a task the closed fields that every task has: its skill, Band and Difficulty.

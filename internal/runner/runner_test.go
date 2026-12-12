@@ -591,8 +591,7 @@ func TestDoneRefuses(t *testing.T) {
 }
 
 // A log that its cap or an interruption stopped goes on too: its end is dropped from what stays,
-// and a step that takes what an earlier one came to has it again from the log, as the assessment
-// of an essay takes its reading.
+// and a step that takes what an earlier one came to has it again from the log.
 func TestRestAfterAStop(t *testing.T) {
 	var got []string
 	steps := func() []runner.Step {

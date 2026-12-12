@@ -39,16 +39,16 @@ Areas:
 - logic: "Логика"
 - strategy: "Стратегия"
 Skills:
-- novatrail/olympiad-math/skill/column-addition: "Adding in a column"; area numbers; mastered, mastered in the last 28 days; tasks answered 12, of them right at the first try 11 and with a hint 0
-- novatrail/olympiad-math/skill/counting-gaps: "Counting the gaps"; area numbers; being learnt, not mastered; tasks answered 9, of them right at the first try 2 and with a hint 5
+- example/number-puzzles/skill/column-addition: "Adding in a column"; area numbers; mastered, mastered in the last 28 days; tasks answered 12, of them right at the first try 11 and with a hint 0
+- example/number-puzzles/skill/counting-gaps: "Counting the gaps"; area numbers; being learnt, not mastered; tasks answered 9, of them right at the first try 2 and with a hint 5
   - trap: "counts the posts instead of the gaps between them"; seen 4 times; advice: "draw the posts and number the gaps"
-- novatrail/olympiad-math/skill/parity: "Even and odd"; area logic; mastered, due for review; tasks answered 3, of them right at the first try 3 and with a hint 0
+- example/number-puzzles/skill/parity: "Even and odd"; area logic; mastered, due for review; tasks answered 3, of them right at the first try 3 and with a hint 0
 - novatrail/chess/skill/mate-in-one: "Mate in one"; area strategy; being learnt, not mastered; tasks answered 18, of them right at the first try 14 and with a hint 3
-Hardest skill: novatrail/olympiad-math/skill/counting-gaps
+Hardest skill: example/number-puzzles/skill/counting-gaps
 Goal for the tutor:
-1. skill novatrail/olympiad-math/skill/counting-gaps
+1. skill example/number-puzzles/skill/counting-gaps
 2. area logic
 Books:
-1. "Fences and Posts", by "A. Writer"; serves skill novatrail/olympiad-math/skill/counting-gaps; helps with: "Puzzles on counting what lies between things."
+1. "Fences and Posts", by "A. Writer"; serves skill example/number-puzzles/skill/counting-gaps; helps with: "Puzzles on counting what lies between things."
 2. "First Mates", by "B. Player"; serves area strategy; helps with: "Short positions to find a mate in one move."
 </learner_data>

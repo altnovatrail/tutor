@@ -96,7 +96,7 @@ func TestAdmitRefuses(t *testing.T) {
 	}
 	cases := map[string]func(*evalv1.Report){
 		"verdicts":        func(r *evalv1.Report) { r.Verdicts.Code = evalv1.VerdictCode_VERDICT_CODE_RUNNER },
-		"handwriting":     func(r *evalv1.Report) { r.Capability = evalv1.Capability_CAPABILITY_RUBRIC_ASSESSMENT },
+		"handwriting":     func(r *evalv1.Report) { r.Capability = evalv1.Capability_CAPABILITY_UNSPECIFIED },
 		"names 0 readers": func(r *evalv1.Report) { r.Readers = nil },
 		"names 1 readers": func(r *evalv1.Report) { r.Readers = r.Readers[:1] },
 		"refused 1": func(r *evalv1.Report) {
@@ -111,20 +111,18 @@ func TestAdmitRefuses(t *testing.T) {
 		}
 	}
 	module := clean()
-	module.EvalSet = &evalv1.Report_Module{Module: &evalv1.ModuleEvalSet{Module: "olympiad-math", Commit: "abc"}}
-	if d := report.Admit(module); d.Set != "olympiad-math@abc" || d.Stage != admission.StageFull {
+	module.EvalSet = &evalv1.Report_Module{Module: &evalv1.ModuleEvalSet{Module: "number-puzzles", Commit: "abc"}}
+	if d := report.Admit(module); d.Set != "number-puzzles@abc" || d.Stage != admission.StageFull {
 		t.Errorf("a module's set is named %q, stage %q", d.Set, d.Stage)
 	}
 }
 
-// spec's example reports read as the rule reads any. Their verdicts are the runner's own, which
-// admit nothing; with module-kit's, the reading still refuses a child's sample, and the assessment
-// is no reading of handwriting.
+// spec's example report reads as the rule reads any. Its verdicts are the runner's own, which
+// admit nothing; with module-kit's, the reading still refuses a child's sample.
 func TestAdmitExamples(t *testing.T) {
 	ex := protocoltest.Examples(t)
 	for _, c := range []struct{ name, why string }{
 		{"report-reading.json", "refused 1"},
-		{"report-assessment.json", "not a run of reading"},
 	} {
 		f, err := ex.Open(c.name)
 		if err != nil {
@@ -233,7 +231,7 @@ func TestAdmitWorkbook(t *testing.T) {
 func TestAdmitWorkbookRefuses(t *testing.T) {
 	cases := map[string]func(*evalv1.Report){
 		"verdicts":        func(r *evalv1.Report) { r.Verdicts.Code = evalv1.VerdictCode_VERDICT_CODE_RUNNER },
-		"handwriting":     func(r *evalv1.Report) { r.Capability = evalv1.Capability_CAPABILITY_RUBRIC_ASSESSMENT },
+		"handwriting":     func(r *evalv1.Report) { r.Capability = evalv1.Capability_CAPABILITY_UNSPECIFIED },
 		"names 1 readers": func(r *evalv1.Report) { r.Readers = r.Readers[:1] },
 		"refused 1": func(r *evalv1.Report) {
 			r.Samples = append(r.Samples, &evalv1.SampleResult{Sample: "page-022", Result: &evalv1.SampleResult_Refused{Refused: evalv1.Refusal_REFUSAL_CHILD}})

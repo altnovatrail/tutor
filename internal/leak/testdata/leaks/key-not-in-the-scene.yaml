@@ -1,0 +1,28 @@
+# A task on a widget whose scene shows its key in no string: the number 3 of a hop is no text the
+# learner reads, so the key is searched as any task's.
+task:
+  id: hops-to-the-flag
+  statement:
+    - text: The frog jumps forward or back. How few jumps take it from the stone to the flag?
+  canvas:
+    kind: handwriting_sheet
+  widget:
+    kind: line
+    scene_schema: 1
+    scene:
+      places: 8
+      hops: [3, -1]
+      goal: {at: 5, fewest: true}
+  items:
+    - answer_slots:
+        - binding: anywhere
+          check: {kind: number, key: "3"}
+  solution:
+    - text: "Forward, forward and back: three jumps."
+  skills:
+    primary: [counting-gaps]
+  band: grades-1-2
+  difficulty: 1
+texts:
+  - text: It takes 3 jumps.
+    leaks: ["3"]

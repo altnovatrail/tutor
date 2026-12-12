@@ -16,7 +16,7 @@
 [![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=altnovatrail_tutor&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=altnovatrail_tutor)
 [![Vulnerabilities](https://sonarcloud.io/api/project_badges/measure?project=altnovatrail_tutor&metric=vulnerabilities)](https://sonarcloud.io/summary/new_code?id=altnovatrail_tutor)
 
-The AI side of the NovaTrail tutor. It reads the learner's work, handwriting or text, into an observation, reviews the working for the first mistake, assesses an essay against the module author's rubric, and words the tutor's replies for the rung of the hint ladder that the platform's program chose. It holds the platform's prompts, each with its own eval set, the adapters to AI providers, the models admitted for each capability and the one function that admits an AI route for the learner's age category; its eval runner works on the same code.
+The AI side of the NovaTrail tutor. It reads the learner's work, handwriting or text, into an observation, reviews the working for the first mistake, and words the tutor's replies for the rung of the hint ladder that the platform's program chose. It holds the platform's prompts, each with its own eval set, the adapters to AI providers, the models admitted for each capability and the one function that admits an AI route for the learner's age category; its eval runner works on the same code.
 
 It decides no verdict, picks no lesson or task and stores nothing, and its requests carry no identifier of the learner or the account: the model sees the work, never whose it is.
 

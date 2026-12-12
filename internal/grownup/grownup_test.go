@@ -12,10 +12,10 @@ import (
 	"github.com/altnovatrail/tutor/provider"
 )
 
-// Version 2 is frozen: the entry of the list admits this fingerprint.
-func TestFrozenV3(t *testing.T) {
-	const frozen = "4db845e2c5e392b7385fcbe6755402b21b802434344fe9f3df886fc2430a0440"
-	if got := Fingerprint(); got != frozen || Version != 3 {
+// Version 4 is frozen: the entry of the list admits this fingerprint.
+func TestFrozenV4(t *testing.T) {
+	const frozen = "e2ce6c455985f98cd890ce38907f01f06e9e7ed29d32bdf9dc1da2c3131af257"
+	if got := Fingerprint(); got != frozen || Version != 4 {
 		t.Errorf("the fingerprint of version %d is %s, not the one the list admits, %s", Version, got, frozen)
 	}
 }
@@ -259,13 +259,39 @@ func TestFree(t *testing.T) {
 	}
 	p.FreeBelow, p.FreeRight = Band{From: 700.2, To: 1900.7}, Band{From: 800, To: 1100}
 	r, err = RequestOf(p)
-	if err != nil || !strings.Contains(r.Text, "Below Image 1 the sheet is free: x from 0 to 800, y from 701 to 1900.\nTo the right of Image 1 the sheet is free: x from 800 to 1100, y from 0 to 600.") {
+	if err != nil || !strings.Contains(r.Text, "Below Image 1 the sheet is free, for new writing that no free area of Image 1 holds: x from 0 to 800, y from 701 to 1900.\nTo the right of Image 1 the sheet is free, for new writing that neither Image 1 nor the sheet below it holds: x from 800 to 1100, y from 0 to 600.") {
 		t.Errorf("a free sheet: %v, %q", err, r.Text[:min(len(r.Text), 400)])
 	}
 	for _, bad := range []Band{{From: 500, To: 900}, {From: 700, To: 700}, {From: 700, To: 700.5}, {From: 700, To: 5701}, {From: 99000, To: 100001}, {From: math.NaN(), To: 900}, {From: 700, To: math.Inf(1)}} {
 		p.FreeBelow = bad
 		if _, err := RequestOf(p); err == nil {
 			t.Errorf("a band %v below is taken", bad)
+		}
+	}
+}
+
+// The bands of the work blank across its width reach the model, top down, inward of their ends,
+// before the free sheet beyond it; a work with none says so.
+func TestBlank(t *testing.T) {
+	p := prompt
+	r, err := RequestOf(p)
+	if err != nil || !strings.Contains(r.Text, "Image 1 has no band blank across its whole width.\nBeyond Image 1") {
+		t.Errorf("no band: %v, %q", err, r.Text[:min(len(r.Text), 300)])
+	}
+	p.Blank = []Band{{From: 147, To: 300}, {From: 340.4, To: 600}}
+	r, err = RequestOf(p)
+	if err != nil || !strings.Contains(r.Text, "Image 1 is blank across its whole width in these bands, top down: y from 147 to 299, y from 341 to 599. New writing goes in the first of them that holds it, unless the grown-up asks for it beside something.\nBeyond Image 1") {
+		t.Errorf("two bands: %v, %q", err, r.Text[:min(len(r.Text), 400)])
+	}
+	for _, bad := range [][]Band{{{From: -1, To: 100}}, {{From: 100, To: 100}}, {{From: 500, To: 601}}, {{From: math.NaN(), To: 100}}, {{From: 300, To: 400}, {From: 100, To: 200}}} {
+		p.Blank = bad
+		if _, err := RequestOf(p); err == nil {
+			t.Errorf("the blank bands %v are taken", bad)
+		}
+	}
+	for _, rule := range []string{"measured from its pixels", "where they and the look of Image 1 disagree, they hold", "only when no free area of Image 1 holds the writing"} {
+		if !strings.Contains(Instructions(), rule) {
+			t.Errorf("the instructions lack %q", rule)
 		}
 	}
 }

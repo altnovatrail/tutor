@@ -14,7 +14,6 @@ import (
 	"github.com/altnovatrail/spec/types/formatv0"
 
 	"github.com/altnovatrail/tutor/admission"
-	"github.com/altnovatrail/tutor/internal/essay"
 	"github.com/altnovatrail/tutor/internal/evalsample"
 	"github.com/altnovatrail/tutor/internal/protocol"
 	"github.com/altnovatrail/tutor/internal/reading"
@@ -170,7 +169,7 @@ func repeatsOf(rd runner.ReaderRecord, repeats int, plain bool) int {
 }
 
 // setName is the name of a run's set of a capability, by the names of what it read and its part:
-// lines+free+near-dev, workbook-test, essays-all.
+// lines+free+near-dev, workbook-test.
 func setName(names []string, part string) string { return strings.Join(names, "+") + "-" + part }
 
 func fileName(file string) string { return strings.TrimSuffix(filepath.Base(file), ".json") }
@@ -402,111 +401,6 @@ func WorkbookReports(l *workbook.Log) []Named {
 			}
 			return readingsOf(pr, evalv1.UncheckedCause_UNCHECKED_CAUSE_UNSPECIFIED, j)
 		}, modelOf(p[0]), modelOf(p[1])))
-	}
-	return out
-}
-
-// EssayReports are the reports of a run of the assessment of essays, CAPABILITY_RUBRIC_ASSESSMENT,
-// one for each reader, which reads and assesses the essay, in one call or two: each essay with the
-// people's marks of its markup, and a reading for each repeat.
-func EssayReports(l *essay.Log) []Named {
-	type key struct {
-		essay, repeat int
-		reader        string
-	}
-	calls := map[key]*essay.CallRecord{}
-	read := map[key]*essay.CallRecord{}
-	asked := map[string]bool{}
-	for i := range l.Calls {
-		c := &l.Calls[i]
-		k := key{c.Essay, c.Repeat, c.Reader}
-		if c.Step == essay.StepRead {
-			read[k] = c
-			continue
-		}
-		calls[k] = c
-		asked[c.Reader] = true
-	}
-	var essays []*essay.EssayRecord
-	for i := range l.Sheets {
-		if l.Sheets[i].Sample != "" {
-			essays = append(essays, &l.Sheets[i])
-		}
-	}
-	if len(essays) == 0 {
-		return nil
-	}
-	set := setName([]string{fileName(l.Run.File)}, l.Run.Part)
-	// readingOf is what a repeat gave an essay: its assessment, with AI's mark of each criterion the
-	// people marked, or unchecked, with the cause.
-	readingOf := func(e *essay.EssayRecord, c, r *essay.CallRecord) *evalv1.EssayReading {
-		uncheckedBy := func(cs evalv1.UncheckedCause) *evalv1.EssayReading {
-			return &evalv1.EssayReading{Outcome: &evalv1.EssayReading_Unchecked{Unchecked: cs}}
-		}
-		if c == nil {
-			return uncheckedBy(notReached(l.End))
-		}
-		if r != nil && c.NotAsked {
-			// In two calls, an assessment not asked follows a reading that gave no text.
-			if cs := failure(r.NotAsked, r.Error, r.Invalid); cs != evalv1.UncheckedCause_UNCHECKED_CAUSE_UNSPECIFIED {
-				return uncheckedBy(cs)
-			}
-		}
-		if cs := failure(c.NotAsked, c.Error, c.Invalid); cs != evalv1.UncheckedCause_UNCHECKED_CAUSE_UNSPECIFIED {
-			return uncheckedBy(cs)
-		}
-		marks := map[string]*bool{}
-		for _, m := range c.Marks {
-			marks[m.ID] = m.Met
-		}
-		if !slices.ContainsFunc(c.Marks, func(m essay.Mark) bool { return m.Met != nil }) {
-			return uncheckedBy(evalv1.UncheckedCause_UNCHECKED_CAUSE_NO_MARK)
-		}
-		assessed := &evalv1.AssessedEssay{}
-		for _, p := range e.People {
-			a := evalv1.CriterionAssessment_CRITERION_ASSESSMENT_NONE
-			if p.Criterion >= 1 && p.Criterion <= len(l.Run.Rubric) {
-				switch met := marks[l.Run.Rubric[p.Criterion-1].ID]; {
-				case met == nil:
-				case *met:
-					a = evalv1.CriterionAssessment_CRITERION_ASSESSMENT_MET
-				default:
-					a = evalv1.CriterionAssessment_CRITERION_ASSESSMENT_NOT_MET
-				}
-			}
-			assessed.Criteria = append(assessed.Criteria, &evalv1.AssessedCriterion{Criterion: int32(p.Criterion), Assessment: a})
-		}
-		return &evalv1.EssayReading{Outcome: &evalv1.EssayReading_Assessment{Assessment: assessed}}
-	}
-	var out []Named
-	for _, rd := range l.Run.Readers {
-		if !asked[rd.Name] {
-			continue
-		}
-		var measured []*evalv1.SampleResult
-		for _, e := range essays {
-			res := &evalv1.EssayResult{}
-			if u, ok := observationv1.Unreadable_value[e.Unreadable]; ok && e.Unreadable != "" {
-				truth := observationv1.Unreadable(u)
-				res.Truth = &truth
-			}
-			for _, p := range e.People {
-				res.People = append(res.People, &evalv1.CriterionMark{Criterion: int32(p.Criterion), Met: p.Met})
-			}
-			for rep := 1; rep <= l.Run.Repeats; rep++ {
-				k := key{e.Essay, rep, rd.Name}
-				res.Readings = append(res.Readings, readingOf(e, calls[k], read[k]))
-			}
-			measured = append(measured, &evalv1.SampleResult{Sample: e.Sample, Result: &evalv1.SampleResult_Measured{Measured: &evalv1.Measurement{Essay: res}}})
-		}
-		m := modelOf(rd)
-		r := head(evalv1.Capability_CAPABILITY_RUBRIC_ASSESSMENT, l.Run.Runner, l.Run.ModuleKit, set, l.Run.Repeats, m)
-		r.Assessor = m
-		if a := l.Run.Assessor; a != nil {
-			// The text the reader read is assessed by the run's assessor.
-			r.Assessor = modelOf(*a)
-		}
-		out = append(out, Named{Name: rd.Name, Report: withRefused(r, measured, l.Run.Refused)})
 	}
 	return out
 }

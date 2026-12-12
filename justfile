@@ -126,7 +126,7 @@ live *args:
     exit "$status"
 
 # The file of the open views of the measurement's tasks, which tutor's release carries for canvas's
-# sample page: what the learner sees of each task of the banks, the workbook and the essays, and
+# sample page: what the learner sees of each task of the banks and the workbook, and
 # none of its key, solution, traps or checks. A change to one of those files fails the tests
 # until this recipe writes the file anew. The new file takes the old one's place only once it is
 # written whole.
@@ -136,7 +136,7 @@ open-tasks:
     set -euo pipefail
     new="$(mktemp -u eval/open-tasks.XXXXXX.json)"
     trap 'rm -f "$new"' EXIT
-    go run ./cmd/tutor-eval open -file "$new" eval/bank.json eval/free-bank.json eval/workbook.json eval/essays.json
+    go run ./cmd/tutor-eval open -file "$new" eval/bank.json eval/free-bank.json eval/workbook.json
     mv "$new" eval/open-tasks.json
 
 # What .github's shared release.yml runs to build a release, in the toolchain-core stage of the

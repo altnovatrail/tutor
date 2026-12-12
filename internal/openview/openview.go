@@ -39,7 +39,7 @@ const (
 // holds. It is written here rather than read from spec.Format: the committed file names it too, so
 // a tag that changes the format changes the file's bytes, and TestPatterns fails until the move
 // writes the file anew and reviews it.
-const ModuleFormatVersion formatv0.ModuleFormatVersion = "0.6"
+const ModuleFormatVersion formatv0.ModuleFormatVersion = "0.7"
 
 // File is the file of open views: the banks of the measurement, each with its tasks.
 type File struct {
@@ -66,8 +66,8 @@ type Input struct {
 	Data []byte
 }
 
-// Build builds the file of open views of the given files: banks of tasks, the workbook and the
-// essays, each read and checked as strictly as anywhere else. The file passes Check.
+// Build builds the file of open views of the given files: banks of tasks and the workbook, each
+// read and checked as strictly as anywhere else. The file passes Check.
 func Build(inputs []Input) (*File, error) {
 	f := &File{Format: Format, Version: Version, ModuleFormatVersion: ModuleFormatVersion}
 	for _, in := range inputs {
@@ -153,7 +153,7 @@ const maxID = 64
 // once, with its digest, its language and its tasks; each task's ID once in the file; and the rules
 // of spec's format for the open view of a task that its Go types do not carry (task.schema.json and
 // common.schema.json), for what the file carries: a statement of paragraphs, a canvas, and items of
-// a slot bound anywhere or sheet, or of a line with boxes.
+// a slot bound anywhere, or of a line with boxes.
 func (f *File) Check() error {
 	p := &problems{}
 	if f.Format != Format {
@@ -250,7 +250,7 @@ func checkTask(p *problems, at string, t *open.Task) {
 }
 
 // checkSheet checks a task on a handwriting sheet: its grid, and items of answer slots alone, each
-// bound anywhere or sheet, the task's only slot.
+// bound anywhere, the task's only slot.
 func checkSheet(p *problems, at string, t *open.Task) {
 	if g := t.Canvas.Grid; g != nil {
 		switch *g {
@@ -274,10 +274,10 @@ func checkSheet(p *problems, at string, t *open.Task) {
 		for j, s := range it.AnswerSlots {
 			sat := fmt.Sprintf("%s.answer_slots[%d]", iat, j)
 			if slots++; slots == 2 {
-				p.add(sat, "a slot bound anywhere or sheet is the task's only answer slot")
+				p.add(sat, "a slot bound anywhere is the task's only answer slot")
 			}
-			if s.Binding != formatv0.AnswerSlotBindingAnywhere && s.Binding != formatv0.AnswerSlotBindingSheet {
-				p.add(sat+".binding", "%q is not anywhere or sheet, the bindings of the measurement's tasks", s.Binding)
+			if s.Binding != formatv0.AnswerSlotBindingAnywhere {
+				p.add(sat+".binding", "%q is not anywhere, the binding of the measurement's tasks", s.Binding)
 			}
 			if s.Zone != nil {
 				p.add(sat+".zone", "the file carries no zone")

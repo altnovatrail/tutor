@@ -226,7 +226,7 @@ func TestCheckRefusesBrokenBanks(t *testing.T) {
 		{"a newer version", func(b *sample.Bank) { b.Version = intp(2) }, "version", "2 is not supported"},
 		{"no tasks", func(b *sample.Bank) { b.Tasks = nil }, "tasks", "are missing"},
 		{"a repeated task ID", func(b *sample.Bank) { b.Tasks[1].ID = b.Tasks[0].ID }, "tasks[1].id", "earlier task"},
-		{"an unknown kind", func(b *sample.Bank) { b.Tasks[0].Kind = "essay" }, "tasks[0].kind", `"essay"`},
+		{"an unknown kind", func(b *sample.Bank) { b.Tasks[0].Kind = "story" }, "tasks[0].kind", `"story"`},
 		{"no statement", func(b *sample.Bank) { b.Tasks[0].Statement = "" }, "tasks[0].statement", "is missing"},
 		{"no key", func(b *sample.Bank) { b.Tasks[0].Key = "" }, "tasks[0].key", "is missing"},
 		{"no solution", func(b *sample.Bank) { b.Tasks[0].Solution = nil }, "tasks[0].solution", "is missing"},

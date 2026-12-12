@@ -21,7 +21,7 @@ import (
 const tag = "v0.0.1"
 
 // tree writes tutor's tree of eval/ at the tag, as git archive does, from the files of eval/: the
-// banks, the workbook, the essays and the file of open tasks. It gives the folder of the trees.
+// banks, the workbook, a plan of sheets and the file of open tasks. It gives the folder of the trees.
 func tree(t *testing.T) string {
 	t.Helper()
 	dir := t.TempDir()
@@ -29,7 +29,7 @@ func tree(t *testing.T) string {
 	if err := os.MkdirAll(at, 0o700); err != nil {
 		t.Fatal(err)
 	}
-	for _, f := range []string{"bank.json", "free-bank.json", "workbook.json", "essays.json", "open-tasks.json"} {
+	for _, f := range []string{"bank.json", "free-bank.json", "workbook.json", "sheets.json", "open-tasks.json"} {
 		data, err := os.ReadFile(filepath.Join("../../eval", f))
 		if err != nil {
 			t.Fatal(err)
@@ -65,7 +65,7 @@ func ref(tg, bank string) *evalv1.TaskReference {
 // A sample of a release of tutor names its file of tasks at its tag, in the tree of that tag: a bank
 // or the workbook, read once, with the tag and the digest of the tree's file of open tasks. A
 // reference to no release, a tag of no version, a path out of the tree or of no file is another
-// task; the essays are no file the check reads; a tree that is not there, and a file of the tree
+// task; a plan of sheets is no file the check reads; a tree that is not there, and a file of the tree
 // that does not parse, are errors.
 func TestReleases(t *testing.T) {
 	trees := tree(t)
@@ -84,11 +84,11 @@ func TestReleases(t *testing.T) {
 	if _, w, r, err := rs.Of(ref(tag, "eval/workbook.json")); err != nil || r != nil || w == nil || w.Path != "eval/workbook.json" || w.Tag != tag {
 		t.Errorf("the workbook: %v %v %v", w, r, err)
 	}
-	if _, _, _, err := rs.Of(ref(tag, "eval/essays.json")); !errors.Is(err, evalsample.ErrOtherFile) {
-		t.Errorf("the essays: %v, want ErrOtherFile", err)
+	if _, _, _, err := rs.Of(ref(tag, "eval/sheets.json")); !errors.Is(err, evalsample.ErrOtherFile) {
+		t.Errorf("the plan: %v, want ErrOtherFile", err)
 	}
-	if _, _, _, err := rs.Of(ref(tag, "eval/essays.json")); !errors.Is(err, evalsample.ErrOtherFile) {
-		t.Errorf("the essays again: %v, want ErrOtherFile", err)
+	if _, _, _, err := rs.Of(ref(tag, "eval/sheets.json")); !errors.Is(err, evalsample.ErrOtherFile) {
+		t.Errorf("the plan again: %v, want ErrOtherFile", err)
 	}
 	file := &evalv1.TaskReference{Source: &evalv1.TaskReference_File{File: &evalv1.TaskFileSource{Bank: "eval/bank.json"}}}
 	for name, c := range map[string]struct {

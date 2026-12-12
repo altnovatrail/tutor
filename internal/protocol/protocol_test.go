@@ -17,7 +17,7 @@ import (
 	"github.com/altnovatrail/tutor/internal/sample"
 )
 
-// Every example of spec — five sample files and two reports — is read, written again and read back:
+// Every example of spec — five sample files and a report — is read, written again and read back:
 // what is written holds the same value as the example, as spec's check compares them, and reads
 // back into the same message.
 func TestExamplesReadBack(t *testing.T) {
@@ -26,8 +26,8 @@ func TestExamplesReadBack(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(names) != 8 {
-		t.Errorf("%d examples, want spec's 8: %v", len(names), names)
+	if len(names) != 6 {
+		t.Errorf("%d examples, want spec's 6: %v", len(names), names)
 	}
 	for _, name := range names {
 		t.Run(name, func(t *testing.T) {

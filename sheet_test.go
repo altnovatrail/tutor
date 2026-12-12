@@ -125,7 +125,6 @@ func TestReadSheetRefuses(t *testing.T) {
 	tasks := map[string]func(*open.Task){
 		"a workbook":       func(t *open.Task) { t.Canvas.Kind = formatv0.CanvasKindWorkbook },
 		"a zone":           func(t *open.Task) { t.Items[0].AnswerSlots[0].Binding = formatv0.AnswerSlotBindingZone },
-		"the whole sheet":  func(t *open.Task) { t.Items[0].AnswerSlots[0].Binding = formatv0.AnswerSlotBindingSheet },
 		"two anywhere":     func(t *open.Task) { t.Items[0].AnswerSlots[0].Binding = formatv0.AnswerSlotBindingAnywhere },
 		"nothing anywhere": func(t *open.Task) { t.Items = t.Items[:1] },
 		"no words": func(t *open.Task) {

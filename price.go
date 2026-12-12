@@ -12,7 +12,6 @@ import (
 	"github.com/altnovatrail/tutor/admission"
 	"github.com/altnovatrail/tutor/internal/checking"
 	"github.com/altnovatrail/tutor/internal/correct"
-	"github.com/altnovatrail/tutor/internal/essay"
 	"github.com/altnovatrail/tutor/internal/finding"
 	"github.com/altnovatrail/tutor/internal/grownup"
 	"github.com/altnovatrail/tutor/internal/hint"
@@ -52,8 +51,8 @@ func checkTextWithin(r provider.Request, most int) error {
 // tokens are the input and output tokens of a call of one model.
 type tokens struct{ in, out int64 }
 
-// Call is a kind of call of the library: the reading of a sheet, of a workbook page and of an essay,
-// the assessment of an essay by its rubric, the call of the words, with the work and without it, and
+// Call is a kind of call of the library: the reading of a sheet and of a workbook page, the call of
+// the words, with the work and without it, and
 // the words after a correct answer, the finding of the tasks on the photo of a page from paper, and
 // of a task from paper the reading of its statement, the Check of the work on it, the tutor's
 // words beyond it and the drawing of grown-up mode, and the portrait's letter.
@@ -67,8 +66,6 @@ const (
 	CallWorkbook Call = "workbook"
 	CallWords    Call = "words"
 	CallHint     Call = "hint"
-	CallEssay    Call = "essay"
-	CallRubric   Call = "rubric"
 	CallCorrect  Call = "correct"
 	CallFinding  Call = "finding"
 	// The calls of a task from paper: its statement read for Recognise, the Check of the work, and
@@ -103,8 +100,8 @@ type kind struct {
 
 // kinds are the kinds of call of the library. The expected tokens of the sheet, the words and the
 // words after a correct answer are those of the runs that admitted them, on the prompts they have
-// now. The workbook, the essay and the rubric were admitted by the author's word,
-// without a run: theirs are the averages of the runs that tried their prompts now. The
+// now. The workbook was admitted by the author's word, without a run: its tokens are
+// the averages of the runs that tried its prompt now. The
 // calls of a task from paper, admitted by the author's word too, had no run: theirs
 // are an estimate from the calls of the author's own pages, for each model of their cascade, so
 // that api reserves all three attempts; the finding's add those of the orientation before
@@ -146,22 +143,6 @@ var kinds = map[Call]kind{
 			"claude-opus-5-5":  {in: 1849, out: 1090},
 			"claude-haiku-5-5": {in: 1849, out: 1568},
 		},
-	},
-	CallEssay: {
-		capability: admissionv0.CapabilityHandwritingReading,
-		prompt:     essay.ReadFingerprint(),
-		maxIn:      maxTextBytes + tokensOf(maxCropSide, 1),
-		maxOut:     reading.MaxOutputTokens,
-		models:     1,
-		expected:   map[string]tokens{"claude-haiku-5-5": {in: 2067, out: 127}},
-	},
-	CallRubric: {
-		capability: admissionv0.CapabilityRubricAssessment,
-		prompt:     essay.TextFingerprint(),
-		maxIn:      maxTextBytes,
-		maxOut:     rubricMaxOutput,
-		models:     1,
-		expected:   map[string]tokens{"claude-haiku-5-5": {in: 1398, out: 962}},
 	},
 	CallWords: {
 		capability: admissionv0.CapabilitySolutionAnalysis,
@@ -261,10 +242,6 @@ func (k kind) asked(models []admission.Model) []admission.Model {
 	}
 	return models
 }
-
-// rubricMaxOutput is the most the assessment by a rubric may write, thinking included: the bound of
-// the runner's calls, as for every call of the library.
-const rubricMaxOutput = 16000
 
 // tokensOf are the tokens of the pictures of n crops of side pixels on each side (render.Tokens).
 func tokensOf(side, n int) int64 { return int64(n * render.Tokens(side, side)) }

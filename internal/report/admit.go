@@ -62,9 +62,8 @@ type Decision struct {
 // that refused a sample — a run that refuses a sample does not pass — on one that is not of a pair,
 // and on one of a set of the workbook, which AdmitWorkbook rules on. Then the stage full is
 // both bounds within FullTarget, and the stage author no false alarm and no false "correct" on
-// AuthorSlots and AuthorWrongSlots slots at least. The measures of the first error and the marks of
-// an essay, which a synthetic sample's code chose, a run of reading does not hold, and
-// the rule counts none.
+// AuthorSlots and AuthorWrongSlots slots at least. The measures of the first error, which a
+// synthetic sample's code chose, a run of reading does not hold, and the rule counts none.
 func Admit(r *evalv1.Report) Decision {
 	d, ok := admissible(r)
 	if !ok {
@@ -78,7 +77,7 @@ func Admit(r *evalv1.Report) Decision {
 	all := []*slotPair{&p}
 	refused, _ := admitSlots(r, func(*evalv1.AnswerSlotResult) []*slotPair { return all })
 	d.Alarm, d.Correct = p.alarm.share(), p.correct.share()
-	d.Measures = MeasuresOf(r).Reading
+	d.Measures = MeasuresOf(r)
 	d.Stage, d.Why = stageOf(refused, d.Alarm, d.Correct, true)
 	return d
 }
@@ -121,7 +120,7 @@ func AdmitWorkbook(r *evalv1.Report) WorkbookDecision {
 	w.Alarm, w.Correct = adult.alarm.share(), adult.correct.share()
 	w.Mirrored = Apart{mirrored.alarm.share(), mirrored.correct.share()}
 	w.CrossedOut = Apart{crossed.alarm.share(), crossed.correct.share()}
-	w.Measures = MeasuresOf(r).Reading
+	w.Measures = MeasuresOf(r)
 	w.Stage, w.Why = stageOf(refused, w.Alarm, w.Correct, false)
 	switch {
 	case refused > 0:

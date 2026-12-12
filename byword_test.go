@@ -25,8 +25,6 @@ var byWord = []struct {
 	models []string
 }{
 	{CallWorkbook, []string{"claude-opus-5-5 high", "claude-haiku-5-5 medium"}},
-	{CallEssay, []string{"claude-haiku-5-5 medium"}},
-	{CallRubric, []string{"claude-haiku-5-5 medium"}},
 	{CallFinding, []string{"claude-haiku-5-5 high", "claude-sonnet-5-5 medium", "claude-opus-5-5 medium"}},
 	{CallStatement, []string{"claude-haiku-5-5 high", "claude-sonnet-5-5 medium", "claude-opus-5-5 medium"}},
 	{CallChecking, []string{"claude-haiku-5-5 high", "claude-sonnet-5-5 medium", "claude-opus-5-5 medium"}},
@@ -42,8 +40,8 @@ func names(e admission.Entry) []string {
 	return out
 }
 
-// The list's own entries admit the workbook, the essay and the rubric at the least stage author, on
-// platform AI and on an adult's own key of Anthropic, and none of them at the least stage full, on
+// The list's own entries admit the kinds of byWord at the least stage author, on platform AI and on
+// an adult's own key of Anthropic, and none of them at the least stage full, on
 // an own key of OpenAI or for a child whose cells the deployment's facts do not open.
 func TestByWord(t *testing.T) {
 	fs := &fakes{models: map[string]*fake{"claude-opus-5-5": {}, "claude-haiku-5-5": {}, "claude-sonnet-5-5": {}}}
@@ -93,8 +91,7 @@ func TestByWord(t *testing.T) {
 }
 
 // The price of each kind admitted by the word is by the tokens of the runs that tried its prompt:
-// the workbook over both readers of the pair, or Haiku's alone in the mode of one reader, and the
-// essay and the rubric Haiku's.
+// the workbook over both readers of the pair, or Haiku's alone in the mode of one reader.
 func TestByWordPrice(t *testing.T) {
 	lib, _, _ := pricedPair(t)
 	page := float64(24000 + 20*19*19)
@@ -105,8 +102,6 @@ func TestByWordPrice(t *testing.T) {
 	}{
 		{CallWorkbook, ReadingPair, (1849*4+1090*20)/1e6 + (1849*0.1+1568*0.5)/1e6, (page*5+16000*20)/1e6 + (page*0.1+16000*0.5)/1e6},
 		{CallWorkbook, ReadingSingle, (1849*0.1 + 1568*0.5) / 1e6, (page*0.1 + 16000*0.5) / 1e6},
-		{CallEssay, ReadingPair, (2067*0.1 + 127*0.5) / 1e6, (float64(24000+147*147)*0.1 + 16000*0.5) / 1e6},
-		{CallRubric, ReadingSingle, (1398*0.1 + 962*0.5) / 1e6, (24000*0.1 + 16000*0.5) / 1e6},
 	} {
 		lib.reading = c.reading
 		p, a, err := lib.Price(c.call, platform)

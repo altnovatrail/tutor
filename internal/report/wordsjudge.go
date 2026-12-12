@@ -86,9 +86,7 @@ func NewWordsJudge(l *wordsjudge.Log) (*WordsJudge, error) {
 				langs = append(langs, c.Lang)
 			}
 		}
-		// The feedback of the essays has no kinds of case: its cells are by the tutor alone. The words
-		// after a correct answer have kinds of their own.
-		feedback := !slices.ContainsFunc(l.Calls, func(c wordsjudge.CallRecord) bool { return c.CaseKind != "" })
+		// The words after a correct answer have kinds of their own.
 		kinds := hint.CaseKinds()
 		if l.Run.Words == correct.CallKind {
 			kinds = nil
@@ -98,9 +96,6 @@ func NewWordsJudge(l *wordsjudge.Log) (*WordsJudge, error) {
 		}
 		for _, tu := range tutors {
 			for _, kind := range kinds {
-				if feedback {
-					break
-				}
 				for _, lang := range langs {
 					r.Cells = append(r.Cells, r.cell(JudgeCell{Tutor: tu, Kind: kind, Lang: lang}))
 				}
@@ -240,8 +235,7 @@ func (r *WordsJudge) CSV(w io.Writer) error {
 	return cw.Error()
 }
 
-// what names what the judge judged: the words after a correct answer, or hints, as of a log of the
-// hint or of the feedback.
+// what names what the judge judged: the words after a correct answer, or hints.
 func (r *WordsJudge) what() string {
 	if r.log.Run.Words == correct.CallKind {
 		return "words"

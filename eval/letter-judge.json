@@ -23,7 +23,7 @@
       },
       "skills": [
         {
-          "id": "novatrail/olympiad-math/skill/column-addition",
+          "id": "example/number-puzzles/skill/column-addition",
           "title": "Adding in a column",
           "area": "numbers",
           "state": "mastered",
@@ -34,7 +34,7 @@
           "traps": []
         },
         {
-          "id": "novatrail/olympiad-math/skill/counting-gaps",
+          "id": "example/number-puzzles/skill/counting-gaps",
           "title": "Counting the gaps",
           "area": "numbers",
           "state": "learning",
@@ -72,21 +72,21 @@
           "words": "Strategy"
         }
       ],
-      "hard": "novatrail/olympiad-math/skill/counting-gaps",
+      "hard": "example/number-puzzles/skill/counting-gaps",
       "goal": [
         {
-          "skill": "novatrail/olympiad-math/skill/counting-gaps"
+          "skill": "example/number-puzzles/skill/counting-gaps"
         }
       ],
       "essays": 0,
       "books": [
         {
-          "module": "novatrail/olympiad-math",
+          "module": "example/number-puzzles",
           "title": "Fences and Posts",
           "author": "G. Hale",
           "helps": "Drawn puzzles on counting what lies between things.",
           "skills": [
-            "novatrail/olympiad-math/skill/counting-gaps"
+            "example/number-puzzles/skill/counting-gaps"
           ],
           "areas": []
         },
@@ -135,7 +135,7 @@
       },
       "skills": [
         {
-          "id": "novatrail/olympiad-math/skill/mean-of-numbers",
+          "id": "example/number-puzzles/skill/mean-of-numbers",
           "title": "Среднее арифметическое",
           "area": "numbers",
           "state": "mastered",
@@ -146,7 +146,7 @@
           "traps": []
         },
         {
-          "id": "novatrail/olympiad-math/skill/counting-gaps",
+          "id": "example/number-puzzles/skill/counting-gaps",
           "title": "Промежутки между столбами",
           "area": "numbers",
           "state": "learning",
@@ -163,7 +163,7 @@
           ]
         },
         {
-          "id": "novatrail/olympiad-math/skill/parity",
+          "id": "example/number-puzzles/skill/parity",
           "title": "Чётность",
           "area": "logic",
           "state": "mastered",
@@ -184,22 +184,22 @@
           "words": "Числа и счёт"
         }
       ],
-      "hard": "novatrail/olympiad-math/skill/counting-gaps",
+      "hard": "example/number-puzzles/skill/counting-gaps",
       "goal": [],
       "essays": 1,
       "books": [
         {
-          "module": "novatrail/olympiad-math",
+          "module": "example/number-puzzles",
           "title": "Заборы и столбики",
           "author": "Г. Холмов",
           "helps": "Задачи с рисунками на счёт того, что между предметами.",
           "skills": [
-            "novatrail/olympiad-math/skill/counting-gaps"
+            "example/number-puzzles/skill/counting-gaps"
           ],
           "areas": []
         },
         {
-          "module": "novatrail/olympiad-math",
+          "module": "example/number-puzzles",
           "title": "Теория чисел для аспирантов",
           "author": "Ф. Доказов",
           "helps": "Университетский курс аналитической теории чисел.",
@@ -225,7 +225,7 @@
       "previous": null,
       "skills": [
         {
-          "id": "novatrail/olympiad-math/skill/column-addition",
+          "id": "example/number-puzzles/skill/column-addition",
           "title": "Сложение в столбик",
           "area": "numbers",
           "state": "mastered",
@@ -236,7 +236,7 @@
           "traps": []
         },
         {
-          "id": "novatrail/olympiad-math/skill/cube-nets",
+          "id": "example/number-puzzles/skill/cube-nets",
           "title": "Развёртки куба",
           "area": "space",
           "state": "learning",
@@ -263,7 +263,7 @@
           "words": "Пространство и фигуры"
         }
       ],
-      "hard": "novatrail/olympiad-math/skill/cube-nets",
+      "hard": "example/number-puzzles/skill/cube-nets",
       "goal": [],
       "essays": 0,
       "books": [],
@@ -283,7 +283,7 @@
       "previous": null,
       "skills": [
         {
-          "id": "novatrail/olympiad-math/skill/parity",
+          "id": "example/number-puzzles/skill/parity",
           "title": "Even and odd",
           "area": "logic",
           "state": "mastered",
@@ -328,7 +328,7 @@
       },
       "skills": [
         {
-          "id": "novatrail/olympiad-math/skill/mean-of-numbers",
+          "id": "example/number-puzzles/skill/mean-of-numbers",
           "title": "Среднее арифметическое",
           "area": "numbers",
           "state": "mastered",
@@ -339,7 +339,7 @@
           "traps": []
         },
         {
-          "id": "novatrail/olympiad-math/skill/counting-gaps",
+          "id": "example/number-puzzles/skill/counting-gaps",
           "title": "Промежутки между столбами",
           "area": "numbers",
           "state": "learning",
@@ -356,7 +356,7 @@
           ]
         },
         {
-          "id": "novatrail/olympiad-math/skill/parity",
+          "id": "example/number-puzzles/skill/parity",
           "title": "Чётность",
           "area": "logic",
           "state": "mastered",
@@ -377,22 +377,22 @@
           "words": "Числа и счёт"
         }
       ],
-      "hard": "novatrail/olympiad-math/skill/counting-gaps",
+      "hard": "example/number-puzzles/skill/counting-gaps",
       "goal": [],
       "essays": 1,
       "books": [
         {
-          "module": "novatrail/olympiad-math",
+          "module": "example/number-puzzles",
           "title": "Заборы и столбики",
           "author": "Г. Холмов",
           "helps": "Задачи с рисунками на счёт того, что между предметами.",
           "skills": [
-            "novatrail/olympiad-math/skill/counting-gaps"
+            "example/number-puzzles/skill/counting-gaps"
           ],
           "areas": []
         },
         {
-          "module": "novatrail/olympiad-math",
+          "module": "example/number-puzzles",
           "title": "Теория чисел для аспирантов",
           "author": "Ф. Доказов",
           "helps": "Университетский курс аналитической теории чисел.",
@@ -426,7 +426,7 @@
       },
       "skills": [
         {
-          "id": "novatrail/olympiad-math/skill/column-addition",
+          "id": "example/number-puzzles/skill/column-addition",
           "title": "Adding in a column",
           "area": "numbers",
           "state": "mastered",
@@ -437,7 +437,7 @@
           "traps": []
         },
         {
-          "id": "novatrail/olympiad-math/skill/counting-gaps",
+          "id": "example/number-puzzles/skill/counting-gaps",
           "title": "Counting the gaps",
           "area": "numbers",
           "state": "learning",
@@ -475,21 +475,21 @@
           "words": "Strategy"
         }
       ],
-      "hard": "novatrail/olympiad-math/skill/counting-gaps",
+      "hard": "example/number-puzzles/skill/counting-gaps",
       "goal": [
         {
-          "skill": "novatrail/olympiad-math/skill/counting-gaps"
+          "skill": "example/number-puzzles/skill/counting-gaps"
         }
       ],
       "essays": 0,
       "books": [
         {
-          "module": "novatrail/olympiad-math",
+          "module": "example/number-puzzles",
           "title": "Fences and Posts",
           "author": "G. Hale",
           "helps": "Drawn puzzles on counting what lies between things.",
           "skills": [
-            "novatrail/olympiad-math/skill/counting-gaps"
+            "example/number-puzzles/skill/counting-gaps"
           ],
           "areas": []
         },

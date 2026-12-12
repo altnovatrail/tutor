@@ -445,7 +445,7 @@ The plan of the reading measurements that follow the measurement of the course o
 | near key | 12 sheets | the result differs from the key by one similar digit, plan `eval/near-sheets.json`, bank `eval/near-bank.json`; split 4/8 ([near-sheets.md](near-sheets.md)) | `synthetic/near` | code |
 | the author's sheets | 3 sheets | free solutions of three tasks, one per layout, without a scenario of erasing and error | `samples/free` | the author, with a mouse |
 | workbook | 20 pages of 10 items and 11 boxes | a number, a fraction in any writing and an irreducible one; seven box scenarios; pages 1–5 development, 6–20 test ([workbook.md](workbook.md)) | drawn in memory from `eval/workbook.json` | code |
-| essays | 20 | 52–74 words in English, on made-up topics, without names; a rubric of six criteria, each with 5 not met; the Latin letters of the synthetic sheets are strokes of their own; essays 1–5 development, 6–20 test ([essays.md](essays.md)) | drawn in memory from `eval/essays.json` | the executor, strokes by code |
+| essays | 20 | 52–74 words in English, on made-up topics, without names; a rubric of six criteria, each with 5 not met; the Latin letters of the synthetic sheets are strokes of their own; essays 1–5 development, 6–20 test ([essays.md](https://github.com/altnovatrail/tutor/blob/v0.1.76/docs/essays.md)) | drawn in memory from `eval/essays.json` | the executor, strokes by code |
 
 - **Near key** — six tasks of the plan of the lines, copies word for word, but for the false keys. In each the false key is replaced by a near-false one: the last digit of the key by the similar digit of its pair, 1 and 7, 4 and 9, 8 and 3, 5 and 6, and in the solution the same digit is replaced in the last line. Two sheets per task, scenario `similar-digits`:
   - the correct one is read also with the near-false key — whether the model reads the key instead of what is written;
@@ -831,7 +831,7 @@ The estimate of "Reading the slots":
 How the set and the call kind `essay` are built is in [architecture.md](architecture.md).
 
 **Criterion of the essays** (written down on 2026-10-28, before the first run). The report is `report.NewEssays`, by a journal of kind `essay`. There is no threshold: О-22 has no goal in the first slice, and the goal will be set by the measurement on the essays of adult volunteers (П-16).
-- **The unit** is a criterion's assessment in a call, in all repeats. The truth is the plan ([essays.md](essays.md)). A criterion without an assessment goes into no share and is counted separately.
+- **The unit** is a criterion's assessment in a call, in all repeats. The truth is the plan ([essays.md](https://github.com/altnovatrail/tutor/blob/v0.1.76/docs/essays.md)). A criterion without an assessment goes into no share and is counted separately.
 - **The main measure of О-22** is the false alarm: "not met" on a met criterion. The share is among the assessments of met criteria, in all and by criterion, with a 95 % upper bound by essay, Clopper–Pearson on n / Deff, as for reading a sheet (measurements 1.6).
 - **The second measure** is agreement with the plan's truth by criterion: the share of matching assessments and Cohen's kappa, over all assessments of the criterion in all repeats. Beside it, a missed "not met": "met" on an unmet criterion, among the assessments of unmet ones.
 - **Stability** — of an essay's criteria assessed at least twice, those that the repeats assessed differently.
@@ -1509,6 +1509,25 @@ Each run checked that the prompt the library asks reads no worse than the eval p
 - **A call** of the letter in that run: input 4,788 tokens on average, 3,846 of them read from the cache and 110 written to it, output 1,080, 631 of them thinking; $0.0263 a letter on average, from $0.0176 to $0.0561; p50 9.5 s, p95 14.6 s. By style and language the means lie between $0.023 and $0.029. The request is about 420 tokens longer than version 5's.
 - **What it does not say:** one repeat of each case and one run of the judge on the set, by a judge whose verdict on a run of the set was once plainly wrong, so the rule met is no proof that none of 36 letters breaks a question; the run before it, on a wording that differs by the rule of the why alone, did not meet the rule; how often a why breaks the form, 1 of 62 letters on the cases of other seeds, is not measured on so few; in 6 cases of the set the total is the same at the window's start and end while a skill is marked as mastered within it, since the set draws the two apart, and a letter there may say both; no child read a letter.
 - **Money:** Anthropic, 673 calls, $4.0646 — the control letters 370 calls and $0.1889; the cases of other seeds 62 calls and $1.8755, their judge 61 calls and $0.0331; the set 72 calls and $1.9137; the letters of the set judged, three logs, 108 calls and $0.0534. With measurements 3.28, 1,773 calls and $6.7426 of the ceiling of $10.
+
+### 3.30. Where the drawing writes on a blank work, 2026-12-09
+
+**What and why** (2026-12-09). On a sheet with nothing but the task's picture at its top, the drawing asked to solve the task wrote its lines below the work, past its bottom edge, and `canvas` moved the view to show them just above the bar of buttons, with the work blank under the picture. One synthetic work of 940 × 1250 px, the picture of an olympiad task in grey across its rows 6 to 147 and nothing else, no strokes, the free sheet below from 1250 to 3000; the request «Реши задачу» in Russian; each model at `medium`, the call as `drawBy` makes it, by a program outside the repository. "Below" is an act whose first line of text has its baseline past 1250; "under the picture", one whose first baseline is between 180 and 260.
+
+| Prompt | Model | Calls | Under the picture | Below the work | Nothing drawn |
+|---|---|---|---|---|---|
+| version 3 | Haiku 5.5 | 6 | 0 | 6 | 0 |
+| first wording of version 4: the blank bands named | Haiku 5.5 | 6 | 3 | 3 | 0 |
+| second: the free sheet for writing no band holds | Haiku 5.5 | 6 | 6 | 0 | 0 |
+| second | Sonnet 5.5 | 6 | 4 | 2 | 0 |
+| third: the free sheet below only when no band holds it | Haiku 5.5 | 4 | 4 | 0 | 0 |
+| third | Sonnet 5.5 | 10 | 7 | 1 | 2 |
+| frozen: the bands hold over the look, a band between parts of the picture is the picture's, a note beside something stays there | Haiku 5.5 | 6 | 6 | 0 | 0 |
+| frozen | Sonnet 5.5 | 4 | 3 | 0 | 1 |
+
+- **The full work**, the same with a black bar 6 px high every 30 rows from 170 to 1230, so that only rows 147 to 180 and 1206 to 1250 are blank: Haiku wrote below the work in 2 calls of 2 on the second wording and on the frozen prompt, and on the third below it once of 2 and once one line at the baseline 1230, in the band at the bottom.
+- **What it does not say:** one work, one task and one request, a few calls each; the work has no strokes, so the size of the learner's digits is the model's own guess; Sonnet is asked only when Haiku's act will not do; its act with nothing drawn on the frozen prompt says it could not find the signs it trusts, a failure to solve, not to place.
+- **Money:** Anthropic, 54 calls, ≈ $0.3: Haiku 34 calls ≈ $0.04, Sonnet 20 calls ≈ $0.26, by the catalogue's prices and the tokens of each run.
 
 ## 4. Claude Code sessions
 

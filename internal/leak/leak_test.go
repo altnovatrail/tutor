@@ -11,12 +11,11 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// The test vectors of the leak check are copies of format/vectors/leaks of spec at v0.14.0 (commit
-// c318cb4), where they last changed in 8f12e24, under Apache-2.0 as spec is. CI checks the
-// repository out without the spec submodule, so the copies are what it tests; TestCopies holds them
-// to spec's wherever the submodule is there. The comment that opens a copy may differ: tutor's
-// documents check forbids a comment to cite a section, which some of spec's do, so a copy words it
-// itself, and the rest stays spec's byte for byte.
+// The test vectors of the leak check are copies of spec's format/vectors/leaks, under Apache-2.0 as
+// spec is. CI checks the repository out without the spec submodule, so the copies are what it tests;
+// TestCopies holds them to the submodule's wherever it is there. The comment that opens a copy may
+// differ, since tutor's documents check forbids a comment to cite a section, and a copy then words
+// it itself; the rest stays spec's byte for byte.
 const vectors = "testdata/leaks"
 
 // vector is a vector file: a task, as much of it as the leak check reads, and the texts searched,
@@ -36,6 +35,9 @@ type vector struct {
 				Check   check  `yaml:"check"`
 			} `yaml:"line"`
 		} `yaml:"items"`
+		Widget struct {
+			Scene any `yaml:"scene"`
+		} `yaml:"widget"`
 		LeakPhrases []string `yaml:"leak_phrases"`
 	} `yaml:"task"`
 	Texts []struct {
@@ -56,8 +58,9 @@ type check struct {
 }
 
 // task is the vector's task as the leak check reads it: the statement's paragraphs and alts, and
-// for each item its text, the text pieces of its line, the options of its answer slots bound choice
-// and the keys of its checks.
+// for each item its text, the text pieces of its line, the options of its answer slots bound
+// choice, every string of the scene of the task's widget, which the widget may draw, and the keys of
+// its checks.
 func (v *vector) task() Task {
 	var t Task
 	for _, p := range v.Task.Statement {
@@ -85,16 +88,39 @@ func (v *vector) task() Task {
 			}
 			item.Keys = append(item.Keys, Key{Kind: p.Check.Kind, Value: p.Check.Key})
 		}
+		item.Texts = append(item.Texts, stringsOf(v.Task.Widget.Scene)...)
 		t.Items = append(t.Items, item)
 	}
 	t.Phrases = v.Task.LeakPhrases
 	return t
 }
 
+// stringsOf is every string among the values of a scene, at any depth; a key of a map is no string
+// the widget draws.
+func stringsOf(value any) []string {
+	switch v := value.(type) {
+	case string:
+		return []string{v}
+	case []any:
+		var out []string
+		for _, e := range v {
+			out = append(out, stringsOf(e)...)
+		}
+		return out
+	case map[string]any:
+		var out []string
+		for _, e := range v {
+			out = append(out, stringsOf(e)...)
+		}
+		return out
+	}
+	return nil
+}
+
 // Every text of every vector gives what the vector says the check finds in it, in any order.
 func TestVectors(t *testing.T) {
 	paths, err := filepath.Glob(filepath.Join(vectors, "*.yaml"))
-	if err != nil || len(paths) != 19 {
+	if err != nil || len(paths) != 20 {
 		t.Fatalf("the vectors are %v, %v", paths, err)
 	}
 	texts := 0
@@ -116,8 +142,8 @@ func TestVectors(t *testing.T) {
 			}
 		}
 	}
-	if texts != 96 {
-		t.Errorf("the vectors hold %d texts, want 96", texts)
+	if texts != 97 {
+		t.Errorf("the vectors hold %d texts, want 97", texts)
 	}
 }
 
@@ -154,7 +180,7 @@ func TestCopies(t *testing.T) {
 		a, _ := os.ReadFile(filepath.Join(vectors, name))
 		b, _ := os.ReadFile(filepath.Join(spec, name))
 		if !bytes.Equal(withoutComments(a), withoutComments(b)) {
-			t.Errorf("%s is not spec's: copy it again, keep the opening comment of tutor's copy where spec's cites a section, and say which tag in the comment of the vectors", name)
+			t.Errorf("%s is not spec's: copy it again, and keep the opening comment of tutor's copy where spec's cites a section", name)
 		}
 	}
 }

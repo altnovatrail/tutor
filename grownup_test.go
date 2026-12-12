@@ -1,8 +1,11 @@
 package tutor
 
 import (
+	"bytes"
 	"context"
 	"errors"
+	"image"
+	"image/png"
 	"math"
 	"slices"
 	"strings"
@@ -141,8 +144,33 @@ func TestGrownUpBeyond(t *testing.T) {
 	if got.Outcome.Kind != Answered || timesAsked(m) != [3]int{1, 0, 0} || !endsAre(got.Strokes[0].Points, 20, 260, 380, 700) {
 		t.Errorf("drawn %+v, asked %v", got, timesAsked(m))
 	}
-	if r := m["claude-haiku-5-5"].asked[0]; !strings.Contains(r.Text, "Below Image 1 the sheet is free: x from 0 to 400, y from 240 to 800.") {
+	if r := m["claude-haiku-5-5"].asked[0]; !strings.Contains(r.Text, "Below Image 1 the sheet is free, for new writing that no free area of Image 1 holds: x from 0 to 400, y from 240 to 800.") {
 		t.Errorf("the request is %q", r.Text)
+	}
+}
+
+// The blank bands of the work, measured from its PNG, reach the model: on a white work, the rows
+// below a grey picture and below a stroke; on the black work of the other tests, none.
+func TestGrownUpBlank(t *testing.T) {
+	lib, m := drawingOf(t, goodAct, `{}`)
+	g := grownUpRequest(t)
+	if got := lib.GrownUp(context.Background(), g); got.Outcome.Kind != Answered || !strings.Contains(m["claude-haiku-5-5"].asked[0].Text, "Image 1 has no band blank across its whole width.") {
+		t.Errorf("a black work: %+v, %q", got, m["claude-haiku-5-5"].asked[0].Text)
+	}
+	img := image.NewGray(image.Rect(0, 0, 400, 200))
+	for i := range img.Pix {
+		img.Pix[i] = 0xff
+		if y := i / 400; y < 40 || y == 150 && i%400 < 30 {
+			img.Pix[i] = 0xc8
+		}
+	}
+	var b bytes.Buffer
+	if err := png.Encode(&b, img); err != nil {
+		t.Fatal(err)
+	}
+	g.Work = b.Bytes()
+	if got := lib.GrownUp(context.Background(), g); got.Outcome.Kind != Answered || !strings.Contains(m["claude-haiku-5-5"].asked[1].Text, "in these bands, top down: y from 40 to 149, y from 151 to 199.") {
+		t.Errorf("a white work: %+v, %q", got, m["claude-haiku-5-5"].asked[1].Text)
 	}
 }
 

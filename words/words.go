@@ -1,8 +1,8 @@
 // Package words holds the checks of the tutor's words that api makes before they reach the learner,
-// beside the leak check: the form of a hint, the form of the words after a correct
-// answer and the rule of feedback by a rubric. The eval of tutor measures the models by the same
+// beside the leak check: the form of a hint and the form of the words after a correct answer. The
+// eval of tutor measures the models by the same
 // code, so that what it admits is what the platform lets through. The checks only count: they read
-// no meaning, and what a word, a sentence and a quote are, this package decides.
+// no meaning, and what a word and a sentence are, this package decides.
 package words
 
 import (
@@ -28,8 +28,6 @@ const (
 	Last Breach = "last"
 	// Words: no word, or more than the limit of the language.
 	Words Breach = "words"
-	// Quote: a quoted span of QuoteWords words or more that the learner did not write.
-	Quote Breach = "quote"
 	// Script: a letter that is not of the script of the language.
 	Script Breach = "script"
 	// Language: the language is no tag a check can read, such as an empty one: the check fails
@@ -41,10 +39,6 @@ const (
 const (
 	// HintSentences is the most sentences a hint has.
 	HintSentences = 2
-	// FeedbackSentences is the most sentences feedback has.
-	FeedbackSentences = 3
-	// QuoteWords is how many words a quoted span has at least to be held to the learner's own.
-	QuoteWords = 4
 )
 
 // HintWords is the most words the platform's rule lets a hint have in a language, by the numbers of the
@@ -56,15 +50,6 @@ func HintWords(language string) int {
 		return 30
 	case "en":
 		return 35
-	}
-	return 0
-}
-
-// FeedbackWords is the most words the platform's rule lets feedback have: 80 in English, the one language the
-// measurement of essays measured, and 0, no limit, in another.
-func FeedbackWords(language string) int {
-	if base(language) == "en" {
-		return 80
 	}
 	return 0
 }
@@ -136,45 +121,6 @@ func rest(runes []rune, n int, language, statement string, maxWords int) []Breac
 
 // Over is whether n words break a limit: none at all, or more than the limit, 0 being no limit.
 func Over(n, limit int) bool { return n < 1 || limit > 0 && n > limit }
-
-// Feedback is what feedback by a rubric breaks of the rule the platform sets, in the order of the
-// breaches; nil when it keeps it: no more than FeedbackSentences sentences, 1 to FeedbackWords words
-// of its language, every quoted span of QuoteWords words or more the learner's own words in a row in
-// the text read — the text the assessment got, not the essay as written, which the platform does not
-// have —, and its letters of the script of its language.
-func Feedback(text, read, language string) []Breach {
-	breaches, _ := FeedbackForm(text, read, language, FeedbackWords(language))
-	return breaches
-}
-
-// FeedbackForm is Feedback with a limit of words of its own, 0 for none, against the learner's own
-// text, whatever it is, with the words the feedback has: the measurement of essays held feedback to
-// 60 words, against the essay as it was written. Its letters are read as written, not after
-// NFKC, as the measurement read them.
-func FeedbackForm(text, own, language string, maxWords int) (breaches []Breach, words int) {
-	sentences, _, n := Count(text)
-	var out []Breach
-	if sentences > FeedbackSentences {
-		out = append(out, Sentences)
-	}
-	if Over(n, maxWords) {
-		out = append(out, Words)
-	}
-	ownWords := " " + strings.Join(Plain(own), " ") + " "
-	for _, q := range quoted(text) {
-		if w := Plain(q); len(w) >= QuoteWords && !strings.Contains(ownWords, " "+strings.Join(w, " ")+" ") {
-			out = append(out, Quote)
-			break
-		}
-	}
-	if !ofScript([]rune(text), language, "") {
-		out = append(out, Script)
-	}
-	if !readable(language) {
-		out = append(out, Language)
-	}
-	return out, n
-}
 
 // base is the first subtag of a language tag, in small letters: before a "-" or a "_".
 func base(language string) string {
@@ -289,40 +235,8 @@ func ofScript(runes []rune, language, statement string) bool {
 	return true
 }
 
-// quotes are the quotation marks a feedback may quote the learner in, each opening mark with the
-// marks that close it, read after NFKC, so that a full-width ＂ is a straight one. A straight single
-// quote is an apostrophe too, as in "don't", and opens no quote.
-var quotes = map[rune]string{'"': `"`, '“': "”", '«': "»", '‘': "’", '„': "“”", '‹': "›"}
-
-// quoted are the spans of a text between a quotation mark and the mark that closes it. A ’ between
-// two letters is an apostrophe, as in "didn’t", and closes nothing; a quote that is never closed
-// runs to the end of the text, so that what it holds is checked all the same.
-func quoted(text string) []string {
-	var out []string
-	rs := []rune(norm.NFKC.String(text))
-	for i := 0; i < len(rs); i++ {
-		closing, ok := quotes[rs[i]]
-		if !ok {
-			continue
-		}
-		j := i + 1
-		for ; j < len(rs); j++ {
-			if !strings.ContainsRune(closing, rs[j]) {
-				continue
-			}
-			if rs[j] == '’' && j+1 < len(rs) && unicode.IsLetter(rs[j-1]) && unicode.IsLetter(rs[j+1]) {
-				continue
-			}
-			break
-		}
-		out = append(out, string(rs[i+1:min(j, len(rs))]))
-		i = j
-	}
-	return out
-}
-
-// Plain are the words of a text in small letters, without the marks around them: what quotes are
-// compared by, and the reading of an essay too. A typographic apostrophe is the straight one.
+// Plain are the words of a text in small letters, without the marks around them. A typographic
+// apostrophe is the straight one.
 func Plain(text string) []string {
 	var out []string
 	for _, f := range strings.Fields(strings.ReplaceAll(text, "’", "'")) {

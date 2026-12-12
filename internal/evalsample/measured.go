@@ -5,7 +5,6 @@ import (
 
 	"github.com/altnovatrail/module-kit/verdict"
 	evalv1 "github.com/altnovatrail/spec/contracts/novatrail/eval/v1"
-	observationv1 "github.com/altnovatrail/spec/contracts/novatrail/observation/v1"
 )
 
 // Truth is what the runner's report takes of an answer slot of a sample that a model reads and whose
@@ -19,13 +18,6 @@ type Truth struct {
 	Trap       string `json:"trap,omitempty"`
 	Mirrored   bool   `json:"mirrored,omitempty"`
 	CrossedOut bool   `json:"crossed_out,omitempty"`
-}
-
-// Mark is a criterion of an essay's rubric as the people marked it in the markup: its place in the
-// rubric, from 1, and whether the essay meets it.
-type Mark struct {
-	Criterion int  `json:"criterion"`
-	Met       bool `json:"met"`
 }
 
 // truthsOf are the truths of the answer slots of a task that read keeps, in the task's order, by
@@ -54,22 +46,6 @@ func truthsOf(items []verdict.ItemVerdict, m *evalv1.Markup, read func(item, slo
 		}
 	}
 	return out
-}
-
-// peopleOf are the marks of an essay's markup, in their order, and the reason its truth gives no
-// text, as the protocol names it, or "" when it gives the essay's text.
-func peopleOf(m *evalv1.Markup) ([]Mark, string) {
-	var marks []Mark
-	for _, mk := range m.GetMarks().GetMarks() {
-		marks = append(marks, Mark{Criterion: int(mk.GetCriterion()), Met: mk.GetMet()})
-	}
-	reason := ""
-	if slots := m.GetTruth().GetAnswerSlots(); len(slots) == 1 {
-		if u, ok := slots[0].GetRead().(*observationv1.AnswerSlotObservation_Unreadable); ok {
-			reason = u.Unreadable.String()
-		}
-	}
-	return marks, reason
 }
 
 // SampleID is the ID that a file of a sample names, read leniently, so that a sample refused because

@@ -21,13 +21,10 @@ import (
 // first: by the page's number in its file, which its task names too.
 func PageFile(number int) string { return fmt.Sprintf("page-%02d.json", number) }
 
-// EssayFile is the name of the sample of an essay in its directory, essay-01.json for the first.
-func EssayFile(number int) string { return fmt.Sprintf("essay-%02d.json", number) }
+// drawnFile is the form of the name of a sample in a directory of pages.
+var drawnFile = regexp.MustCompile(`^(page)-([0-9]{2,})\.json$`)
 
-// drawnFile is the form of the name of a sample in a directory of pages or essays.
-var drawnFile = regexp.MustCompile(`^(page|essay)-([0-9]{2,})\.json$`)
-
-// Drawn is a page or an essay of the file as a directory of samples holds it: its number, and the
+// Drawn is a page of the file as a directory of samples holds it: its number, and the
 // name of its sample's file, or "" when the directory holds none. Read is the sample read, once it
 // is refused for nothing and fits the file; Refused is why the runner refuses it, as the protocol
 // has it; Problems are where it is off its file, by paths alone, nothing of the handwriting; and
@@ -41,8 +38,8 @@ type Drawn[T any] struct {
 	Seed     string
 }
 
-// Dir is a directory of samples of pages or essays read against their file: each page or essay of
-// the file in its order, and the names of the other files of the directory, which are not read.
+// Dir is a directory of samples of pages read against their file: each page of the file in its
+// order, and the names of the other files of the directory, which are not read.
 type Dir[T any] struct {
 	Drawn []Drawn[T]
 	Other []string
@@ -91,31 +88,6 @@ func ReadPagesDir(dir string, w *Workbook, check samplecheck.Check) (*Dir[Page],
 			return nil, nil, off, nil
 		}
 		return p, nil, nil, nil
-	})
-}
-
-// ReadEssaysDir reads a directory of samples of the essays of a file, as ReadPagesDir reads one of pages:
-// the sample of each essay is essay-NN.json (EssayFile), read as ReadEssay reads it and held to its
-// file (EssayDifferences).
-func ReadEssaysDir(dir string, f *Essays, check samplecheck.Check) (*Dir[Essay], error) {
-	numbers := make([]int, len(f.Essays.Essays))
-	for i, e := range f.Essays.Essays {
-		numbers[i] = e.Number
-	}
-	return readDir(dir, "essay", numbers, check, func(i int, es *evalv1.Sample) (*Essay, *Refusal, []string, error) {
-		e, r, err := ReadEssay(es, f)
-		switch {
-		case errors.Is(err, ErrNotEssay):
-			return nil, nil, []string{"(the sample is no essay on a sheet with its history)"}, nil
-		case err != nil || r != nil:
-			return nil, r, nil, err
-		case e.Essay.Number != numbers[i]:
-			return nil, nil, []string{"task"}, nil
-		}
-		if off := EssayDifferences(es, f, e.Essay); len(off) > 0 {
-			return nil, nil, off, nil
-		}
-		return e, nil, nil, nil
 	})
 }
 

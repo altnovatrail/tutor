@@ -19,7 +19,6 @@ import (
 	"time"
 
 	"github.com/altnovatrail/tutor/internal/correct"
-	"github.com/altnovatrail/tutor/internal/essay"
 	"github.com/altnovatrail/tutor/internal/evalsample"
 	"github.com/altnovatrail/tutor/internal/hint"
 	"github.com/altnovatrail/tutor/internal/judge"
@@ -42,21 +41,20 @@ var partCaps = map[string]float64{"dev": 3, "test": 6, "all": 2, "recorded": 8}
 
 // plans are the kinds of call that run asks, by -kind, each with how it plans a run over a part of
 // its sets of sheets and says what the run asks: the judge, the reading, the hint, the reading of
-// the workbook, which reads the pages of the workbook and no sheets, the assessment by the rubric,
-// which reads the essays, the words after a correct answer, which ask the cases of their set, and
+// the workbook, which reads the pages of the workbook and no sheets, the words after a correct answer, which ask the cases of their set, and
 // the three calls of a task from paper, which ask the cases of its set.
 var plans = map[string]struct {
 	plan func(sets []sheetFlags, part string, o options) (*runner.Run, string, error)
 	// several is whether the kind runs over several sets: the judge runs on one, since its
 	// criterion counts the test part of one set.
 	several bool
-	// file names the flag of the file a kind reads in place of sets of sheets, with the samples of its
-	// pages or essays in -dir: workbook, the pages of the workbook, or essays; or paper, the set
+	// file names the flag of the file a kind reads in place of sets of sheets: workbook, the pages
+	// of the workbook, with their samples in -dir; or paper, the set
 	// of a task from paper, which draws its pictures itself and has no -dir; or letter, the cases
 	// of the letter, -cases, which have no pictures and no -dir. Its run logs in synthetic.
 	file string
-	// caps are the kind's own caps of the parts, where it plans other than partCaps: the essays,
-	// $8 for the test.
+	// caps are the kind's own caps of the parts, where it plans other than partCaps: the letter,
+	// $3 for all its cases.
 	caps map[string]float64
 }{
 	"judge":     {plan: planJudge},
@@ -64,7 +62,6 @@ var plans = map[string]struct {
 	"hint":      {plan: planHint, several: true},
 	"correct":   {plan: planCorrect},
 	"workbook":  {plan: planWorkbook, file: "workbook"},
-	"essay":     {plan: planEssays, file: "essays", caps: map[string]float64{"dev": 3, "test": 8, "all": 2}},
 	"statement": {plan: planPaper(paperset.CallStatement), file: "paper"},
 	"check":     {plan: planPaper(paperset.CallCheck), file: "paper"},
 	"finding":   {plan: planPaper(paperset.CallFinding), file: "paper"},
@@ -73,16 +70,12 @@ var plans = map[string]struct {
 
 // options are what a run is asked besides its sets and part: how many times each call is repeated,
 // what a reading reads, and for the workbook, the file of its pages, the directory of their samples
-// and what its reading reads; for the essays, their file and the directory of their samples,
-// and in two calls the configuration that assesses the text read, or "" for each reader its own.
+// and what its reading reads.
 type options struct {
-	two           bool
-	assessor      string
 	readers       []string
 	repeats       int
 	reads         reading.Reads
 	workbook      string
-	essays        string
 	dir           string
 	workbookReads workbook.Reads
 	// cases is the file of the cases of the set of the words, for a hint, or of the set of the words
@@ -121,20 +114,17 @@ func runRun(ctx context.Context, args []string, stdin io.Reader, stdout, stderr 
 	flags := flag.NewFlagSet("tutor-eval run", flag.ContinueOnError)
 	var f sheetFlags
 	f.add(flags)
-	kind := flags.String("kind", "judge", "the kind of call to run: judge, reading, hint, correct, workbook, essay, letter, or of a task from paper statement, check or finding")
+	kind := flags.String("kind", "judge", "the kind of call to run: judge, reading, hint, correct, workbook, letter, or of a task from paper statement, check or finding")
 	var setValues setsFlag
 	flags.Var(&setValues, "set", "a set of sheets, DIR,BANK,PLAN, in place of -dir, -bank and -plan; given once for each set, for a reading or a hint over several")
-	part := flags.String("part", "", "the part of the split to run, dev or test, or all for every sheet of the plan, without the split, or recorded for every sheet recorded so far, the rest of the plan left out; for the workbook and the essays, their pages and essays of that part, or all")
-	repeats := flags.Int("repeats", 3, "how many times each call is repeated: of every judge, every tutor of the hint and every assessor of the essays, and of every reader but Opus, which reads once")
+	part := flags.String("part", "", "the part of the split to run, dev or test, or all for every sheet of the plan, without the split, or recorded for every sheet recorded so far, the rest of the plan left out; for the workbook, its pages of that part, or all")
+	repeats := flags.Int("repeats", 3, "how many times each call is repeated: of every judge, every tutor of the hint, and of every reader but Opus, which reads once")
 	readsList := flags.String("reads", "keys", "what a reading reads, joined by commas: keys, the finished sheet without a key, with the right key and with the false keys; heights, at 16, 24 and 48 px; states, the sheet as it was while it was written; plain, alone, the run of admission: the finished sheet without a key, by every reader in every repeat, Opus too, and the reader that reads once in a measurement, Opus, paired with each other. For the workbook, bare, its pages at 32 px without the lines of the items; captions, with them and without, by default; heights, at 16, 24 and 48 px; and plain, alone, the run of admission: the bare pages at 32 px by every reader in every repeat, Opus too")
 	pagesFile := flags.String("workbook", workbookFile, "for -kind workbook, the file of the pages of the workbook")
-	essaysPath := flags.String("essays", essaysFile, "for -kind essay, the file of the essays")
 	paperPath := flags.String("paper", paperFile, "for -kind statement, check and finding, the file of the set of a task from paper, or, but for finding, a folder of exported cases, as eval/paper-cases")
-	maxUSD := flags.Float64("max-usd", 0, "start no call that could take the run past this many US dollars; $3 for dev, $6 for test ($8 for the essays), $2 for all and $8 for recorded by default")
-	logPath := flags.String("log", "", "the log of the run, a new file out of git: in samples or synthetic, and in samples alone for sheets there; by default in runs next to the directory of the sheets, and for the workbook and the essays in synthetic/runs")
+	maxUSD := flags.Float64("max-usd", 0, "start no call that could take the run past this many US dollars; $3 for dev, $6 for test, $2 for all and $8 for recorded by default")
+	logPath := flags.String("log", "", "the log of the run, a new file out of git: in samples or synthetic, and in samples alone for sheets there; by default in runs next to the directory of the sheets, and for the workbook in synthetic/runs")
 	rest := flags.String("rest", "", "the log of this run that stopped short — broke off, or stopped by its cap or an interruption —, in place of -log: the run is planned with the same flags, asks only the calls the log does not hold, and appends them and the end to it; -max-usd counts what the log spent, and the log's record keeps the cap and the moment of its first start")
-	two := flags.Bool("two", false, "for -kind essay, assess in two calls: read the essay, then assess the text read")
-	assessor := flags.String("assessor", "", "for -kind essay -two, the configuration that assesses the text every reader read, as the library asks a model of its own for it, such as haiku-medium on the reading of opus-high, the run of admission; each reader assesses its own reading by default")
 	casesPath := flags.String("cases", "", "for -kind hint, the file of the cases of the set of the words, such as eval/words-cases.json, and for -kind correct, of the set of the words after a correct answer, eval/correct-cases.json, on the one set of its plan, asked case by case; for -kind letter, of the set of the letter, eval/letter-cases.json, every case with -part all")
 	kindsList := flags.String("case-kinds", "", "with -cases, the kinds of case to ask, joined by commas: of a hint rung, otherwise, note; of the words after a correct answer work, choice, note; all of them by default")
 	stub := flags.Bool("stub", false, "ask no model: a stub answers by the markup, and the run needs no key and no network")
@@ -152,19 +142,6 @@ func runRun(ctx context.Context, args []string, stdin io.Reader, stdout, stderr 
 	for _, name := range strings.Split(*readersList, ",") {
 		names = append(names, strings.TrimSpace(name))
 	}
-	if *two && *kind != "essay" {
-		_, _ = fmt.Fprintf(stderr, "tutor-eval run: -two is for -kind essay, and the %s asks one call\n", *kind)
-		return exitUsage
-	}
-	*assessor = strings.TrimSpace(*assessor)
-	switch {
-	case set["assessor"] && !*two:
-		_, _ = fmt.Fprintln(stderr, "tutor-eval run: -assessor is for -kind essay -two, where the text read is assessed in a call of its own")
-		return exitUsage
-	case set["assessor"] && *assessor == "":
-		_, _ = fmt.Fprintln(stderr, "tutor-eval run: -assessor is empty: name the configuration that assesses the text read, or leave the flag out")
-		return exitUsage
-	}
 	if *casesPath != "" && *kind != "hint" && *kind != "correct" && *kind != "letter" {
 		_, _ = fmt.Fprintf(stderr, "tutor-eval run: -cases is for -kind hint, correct and letter, and the %s asks no case of the words\n", *kind)
 		return exitUsage
@@ -177,7 +154,7 @@ func runRun(ctx context.Context, args []string, stdin io.Reader, stdout, stderr 
 		_, _ = fmt.Fprintln(stderr, "tutor-eval run: -case-kinds is for the cases of the words, and the letter asks every case of its set")
 		return exitUsage
 	}
-	o := options{two: *two, assessor: *assessor, readers: names, repeats: *repeats, workbook: *pagesFile, essays: *essaysPath, cases: *casesPath, paper: *paperPath, readersGiven: set["readers"]}
+	o := options{readers: names, repeats: *repeats, workbook: *pagesFile, cases: *casesPath, paper: *paperPath, readersGiven: set["readers"]}
 	if *kindsList != "" {
 		if *casesPath == "" {
 			_, _ = fmt.Fprintln(stderr, "tutor-eval run: -case-kinds is for -cases, the cases of the set of the words")
@@ -198,8 +175,9 @@ func runRun(ctx context.Context, args []string, stdin io.Reader, stdout, stderr 
 		return exitUsage
 	}
 	var sets []sheetFlags
-	// own is the file a kind of the workbook or the essays reads, in place of sets of sheets.
-	own := map[string]string{"workbook": *pagesFile, "essays": *essaysPath, "paper": *paperPath, "letter": *casesPath}[k.file]
+	// own is the file a kind of the workbook, of paper or of the letter reads, in place of sets of
+	// sheets.
+	own := map[string]string{"workbook": *pagesFile, "paper": *paperPath, "letter": *casesPath}[k.file]
 	if k.file != "" {
 		if !fileFlags(*kind, k.file, set, stderr) {
 			return exitUsage
@@ -227,8 +205,8 @@ func runRun(ctx context.Context, args []string, stdin io.Reader, stdout, stderr 
 			}
 		}
 	} else {
-		if set["workbook"] || set["essays"] || set["paper"] {
-			_, _ = fmt.Fprintf(stderr, "tutor-eval run: -workbook, -essays and -paper are for -kind workbook, essay and those of paper, and the %s reads sheets\n", *kind)
+		if set["workbook"] || set["paper"] {
+			_, _ = fmt.Fprintf(stderr, "tutor-eval run: -workbook and -paper are for -kind workbook and those of paper, and the %s reads sheets\n", *kind)
 			return exitUsage
 		}
 		if sets, ok = setsOf(f, setValues, set, stderr); !ok {
@@ -294,7 +272,7 @@ func runRun(ctx context.Context, args []string, stdin io.Reader, stdout, stderr 
 	// name of its directory, joined by "+", and the part, so that the logs of two sets in one runs
 	// directory are told apart: whatever keeps it from being written is said before the author is
 	// asked.
-	// The pages of the workbook and the essays are code's, and their runs log in synthetic alone.
+	// The pages of the workbook are code's, and their runs log in synthetic alone.
 	path := *logPath
 	if *rest != "" {
 		if set["log"] {
@@ -435,7 +413,7 @@ func startFrom(ctx context.Context, name string, r *runner.Run, done *runner.Don
 }
 
 // fileFlags checks the flags of a run of a kind that reads a file of its own and no sets of sheets,
-// the workbook or the essays, with the directory of their samples, and says why it refuses: no flag
+// the workbook, with the directory of its samples, the set of paper or the cases of the letter, and says why it refuses: no flag
 // of the sheets, no file of the other kind, and -reads only for the workbook.
 func fileFlags(kind, file string, set map[string]bool, stderr io.Writer) bool {
 	// give is what such a run takes: the letter names its file by -cases, and neither it nor the
@@ -453,7 +431,7 @@ func fileFlags(kind, file string, set map[string]bool, stderr io.Writer) bool {
 			return false
 		}
 	}
-	for _, other := range []string{"workbook", "essays", "paper"} {
+	for _, other := range []string{"workbook", "paper"} {
 		if other != file && set[other] {
 			_, _ = fmt.Fprintf(stderr, "tutor-eval run: -%s is not for -kind %s: give %s\n", other, kind, give)
 			return false
@@ -901,65 +879,6 @@ func planWorkbook(_ []sheetFlags, part string, o options) (*runner.Run, string, 
 	}
 	return r, refusedLine(refused) + fmt.Sprintf("%s: %s of the workbook %s, drawn with the seed %d into %s, %s, a call a page, in version %d of the prompt of the workbook.\n",
 		partName(part), count(len(pages), "page"), o.workbook, seed, o.dir, strings.Join(what, "; and "), workbook.Version), nil
-}
-
-// planEssays plans a run of the assessment by the rubric over the essays of a part, as the samples
-// of the directory hold them, by every reader in every repeat. An essay whose sample the
-// runner refuses is named and not asked of.
-func planEssays(_ []sheetFlags, part string, o options) (*runner.Run, string, error) {
-	f, d, seed, err := readEssays(o.essays, o.dir, checkSamples)
-	if err != nil {
-		return nil, "", err
-	}
-	es := f.Essays
-	var numbers []int
-	for _, e := range essay.Essays(es, part) {
-		numbers = append(numbers, e.Number)
-	}
-	if len(numbers) == 0 {
-		return nil, "", fmt.Errorf("essay: no essay of the part %s", part)
-	}
-	essays, refused, err := partDrawn(d, "essay", numbers)
-	if err != nil {
-		return nil, "", err
-	}
-	readers, err := runner.Chosen(essay.Readers(), readerConfig, o.readers)
-	if err != nil {
-		return nil, "", err
-	}
-	newRun, calls := essay.New, "a call an essay"
-	version := essay.Version
-	if o.two {
-		var assessor *essay.Reader
-		calls = "two calls an essay, the reading and the assessment of the text it read"
-		if o.assessor != "" {
-			chosen, err := runner.Chosen(essay.Readers(), readerConfig, []string{o.assessor})
-			if err != nil {
-				return nil, "", fmt.Errorf("-assessor: %w", err)
-			}
-			assessor = &chosen[0]
-			calls += " by " + assessor.Name
-		}
-		newRun = func(part, file, dir string, seed uint64, es *sample.Essays, essays []*evalsample.Essay, readers []essay.Reader, repeats int) (*runner.Run, error) {
-			return essay.NewTwo(part, file, dir, seed, es, essays, readers, assessor, repeats)
-		}
-		version = essay.TwoVersion
-	}
-	r, err := newRun(part, o.essays, o.dir, seed, es, essays, readers, o.repeats)
-	if err != nil {
-		return nil, "", err
-	}
-	r.Refused = recordsOf(refused)
-	names := make([]string, len(readers))
-	for i, rd := range readers {
-		names[i] = rd.Name
-	}
-	prompt := "the prompt of the assessment by the rubric"
-	if o.two {
-		prompt = "the prompts of the assessment in two calls"
-	}
-	return r, refusedLine(refused) + fmt.Sprintf("%s: %s of %s, drawn with the seed %d into %s, at %d px, by %s in %s, %s, in version %d of %s.\n",
-		partName(part), count(len(essays), "essay"), o.essays, seed, o.dir, render.Digit, strings.Join(names, " and "), count(o.repeats, "repeat"), calls, version, prompt), nil
 }
 
 // byReaders says who reads in a run: those that read once, and the others in their repeats; and

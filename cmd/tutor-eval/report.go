@@ -9,7 +9,6 @@ import (
 	"strings"
 
 	"github.com/altnovatrail/tutor/internal/correct"
-	"github.com/altnovatrail/tutor/internal/essay"
 	"github.com/altnovatrail/tutor/internal/hint"
 	"github.com/altnovatrail/tutor/internal/measure"
 	"github.com/altnovatrail/tutor/internal/newfile"
@@ -29,9 +28,8 @@ import (
 // CSV. Of the hint: the leaks before the check and after it, the form, the fallback texts and the
 // place by tutor, language and rung in Markdown and CSV, and about 30 hints for the author to read
 // in a third file, .hints.md. Of the workbook: the boxes by reader, condition and group, the items,
-// the line of the item against none and the other heights in Markdown, and the boxes in CSV. Of the
-// essays: the criteria by reader, the reading and the feedback in Markdown, every judgement in CSV,
-// and the feedback for the author to read in a third file, .feedback.md. They go next to the log
+// the line of the item against none and the other heights in Markdown, and the boxes in CSV. They go
+// next to the log
 // under its name, as new files. A report holds no handwriting: numbers, sheets by their sets,
 // numbers and scenarios, the names of judges, forms, readers, conditions and tutors, and of the
 // hint the tasks' statements, the plan's texts and the words the models wrote.
@@ -150,8 +148,7 @@ type written interface {
 }
 
 // withReading is a report with a third file for the author to read, beside the log under the
-// suffix it names, which the terminal names by its label: the hints of the hint's, .hints.md, and
-// the feedback of the essays', .feedback.md.
+// suffix it names, which the terminal names by its label: the hints of the hint's, .hints.md.
 type withReading interface {
 	Readable() (suffix, label string, write func(w io.Writer, logName string) error)
 }
@@ -164,7 +161,7 @@ type withProtocol interface {
 }
 
 // reportOf builds the report of a log by the kind of call it is of: the judge's, whose log tells no
-// kind, the reading's, the hint's, the workbook's, the essays', the words' after a correct answer,
+// kind, the reading's, the hint's, the workbook's, the words' after a correct answer,
 // or one of the three calls of a task from paper.
 func reportOf(data []byte) (written, error) {
 	switch kind := runner.CallKind(data); kind {
@@ -208,12 +205,6 @@ func reportOf(data []byte) (written, error) {
 			return nil, err
 		}
 		return report.NewWorkbook(l)
-	case essay.CallKind:
-		l, err := essay.ReadLog(bytes.NewReader(data))
-		if err != nil {
-			return nil, err
-		}
-		return report.NewEssays(l)
 	case paperset.CallStatement, paperset.CallCheck, paperset.CallFinding:
 		l, err := paperset.ReadLog(bytes.NewReader(data), kind)
 		if err != nil {
@@ -221,7 +212,7 @@ func reportOf(data []byte) (written, error) {
 		}
 		return paperset.NewReport(l)
 	default:
-		return nil, fmt.Errorf("a log of the kind of call %q, and the report knows the judge, the reading, the hint, the words after a correct answer, the workbook, the essays, the judge of the words and the three calls of a task from paper; the logs of the letter and its judge are read by admit-letter", kind)
+		return nil, fmt.Errorf("a log of the kind of call %q, and the report knows the judge, the reading, the hint, the words after a correct answer, the workbook, the judge of the words and the three calls of a task from paper; the logs of the letter and its judge are read by admit-letter", kind)
 	}
 }
 
