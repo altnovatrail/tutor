@@ -1,6 +1,9 @@
 package gen
 
 import (
+	"bytes"
+	_ "embed"
+	"encoding/json"
 	"fmt"
 	"math/rand/v2"
 	"slices"
@@ -185,36 +188,30 @@ var bookPool = []bookDraft{
 
 // picturePool are picture books for a child in primary school, in the shape of a reading list of
 // the first grade: a story or riddles in pictures on a skill or an area. They are candidates of a
-// child's cases alone, where they fit.
-var picturePool = []bookDraft{
-	{"example/number-puzzles", bilingual{"The Hedgehog's Fence", "Забор для ёжика"}, bilingual{"M. Burrow", "М. Норкина"},
-		bilingual{"A story in pictures: a hedgehog builds a fence post by post, and each page asks how many gaps the posts leave.", "История в картинках: ёжик строит забор столбик за столбиком, и на каждой странице нужно сосчитать промежутки между столбиками."}, maths + "counting-gaps", "", false},
-	{"example/number-puzzles", bilingual{"Two by Two", "По двое"}, bilingual{"R. Ferry", "Р. Паромова"},
-		bilingual{"Animals board a boat two by two in a story in pictures, and one is left without a pair whenever there is an odd number of them.", "Звери садятся в лодку по двое в истории с картинками, и одному не хватает пары всякий раз, когда их нечётное число."}, maths + "parity", "", false},
-	{"example/number-puzzles", bilingual{"The Butterfly's Other Wing", "Второе крыло бабочки"}, bilingual{"L. Moth", "Л. Мотылькова"},
-		bilingual{"Picture riddles: half of a butterfly, a leaf or a house is drawn, and the other half is to be found as in a mirror.", "Загадки в картинках: нарисована половина бабочки, листа или домика, а вторую половину нужно найти, как в зеркале."}, maths + "mirror-symmetry", "", false},
-	{"example/number-puzzles", bilingual{"Baskets of Ten", "Корзинки по десять"}, bilingual{"P. Orchard", "П. Садова"},
-		bilingual{"A story in pictures of mice who carry apples home in baskets of ten, and a full basket goes up to the next shelf.", "История в картинках о мышатах, которые носят яблоки в корзинках по десять, и полная корзинка переходит на следующую полку."}, maths + "column-addition", "", false},
-	{"example/number-puzzles", bilingual{"The Honest Fox and the Fibbing Crow", "Честная лиса и врунья ворона"}, bilingual{"F. Wood", "Ф. Лесная"},
-		bilingual{"A story in pictures where the fox always tells the truth and the crow never does, and each page asks who hid the cheese.", "История в картинках, где лиса всегда говорит правду, а ворона всегда обманывает, и на каждой странице нужно узнать, кто спрятал сыр."}, maths + "knights-and-knaves", "", false},
-	{"example/number-puzzles", bilingual{"The Box That Opens Flat", "Коробка раскрывается"}, bilingual{"B. Fold", "Б. Складкин"},
-		bilingual{"A story in pictures of a paper box that a bear opens flat and folds back, to see which sides meet.", "История в картинках о бумажной коробке, которую медвежонок раскладывает и складывает обратно, чтобы увидеть, какие стороны сходятся."}, maths + "cube-nets", "", false},
-	{"novatrail/chess", bilingual{"The King Who Could Not Hide", "Королю негде спрятаться"}, bilingual{"K. Square", "К. Клеткин"},
-		bilingual{"A story in pictures of a little king on a chessboard, each page a square he can or cannot step to.", "История в картинках о маленьком короле на шахматной доске: на каждой странице — поле, куда можно или нельзя шагнуть."}, chess + "mate-in-one", "", false},
-	{"novatrail/physics-kids", bilingual{"Will the Duck Float?", "Поплывёт ли уточка?"}, bilingual{"W. Pond", "В. Прудова"},
-		bilingual{"A bath-time story in pictures: toys go into the water one by one, and each page asks which will float.", "История в картинках о купании: игрушки по очереди опускают в воду, и на каждой странице нужно угадать, какие поплывут."}, physics + "floating", "", false},
-	{"example/number-puzzles", bilingual{"Ducklings in a Row", "Утята по порядку"}, bilingual{"D. Reed", "Д. Камышова"},
-		bilingual{"A story in pictures of ducklings counted as they come out of the pond, one by one and then in twos.", "История в картинках об утятах, которых считают, когда они выходят из пруда, по одному и по двое."}, "", "numbers", false},
-	{"example/number-puzzles", bilingual{"Who Ate the Pie?", "Кто съел пирог?"}, bilingual{"H. Crumb", "Х. Крошкина"},
-		bilingual{"Picture riddles in which the clues on each page show which animal is hiding.", "Загадки в картинках: подсказки на каждой странице показывают, какой зверёк прячется."}, "", "logic", false},
-	{"example/number-puzzles", bilingual{"Shapes on the Farm", "Фигуры на ферме"}, bilingual{"S. Barn", "С. Амбарова"},
-		bilingual{"A walk in pictures round a farm, to find circles, squares and triangles in the barn, the fields and the fences.", "Прогулка в картинках по ферме: найти круги, квадраты и треугольники в сарае, на полях и в заборах."}, "", "space", false},
-	{"novatrail/chess", bilingual{"The Rabbit's Way Home", "Дорога зайчика домой"}, bilingual{"G. Burrows", "Г. Норов"},
-		bilingual{"Picture riddles on a small board: which way the rabbit goes to get home before the fox.", "Загадки в картинках на маленькой доске: какой дорогой зайчику успеть домой раньше лисы."}, "", "strategy", false},
-	{"novatrail/writing", bilingual{"The Mouse Writes a Letter", "Мышка пишет письмо"}, bilingual{"N. Quill", "Н. Перышкина"},
-		bilingual{"A story in pictures of a mouse who writes to a friend, one thought on each page.", "История в картинках о мышке, которая пишет другу письмо, по одной мысли на странице."}, "", "language", false},
-	{"novatrail/physics-kids", bilingual{"Rain, Puddle, Cloud", "Дождь, лужа, облако"}, bilingual{"C. Drop", "К. Капелькина"},
-		bilingual{"A story in pictures of where a raindrop goes, from a cloud to a puddle and back into the sky.", "История в картинках о том, куда девается капля дождя: из облака в лужу и снова в небо."}, "", "science", false},
+// child's cases alone, where they fit. They are data, kept in pictures.json.
+var picturePool = picturesOf(picturesJSON)
+
+//go:embed pictures.json
+var picturesJSON []byte
+
+// picturesOf reads the picture books of pictures.json; a file that does not read is a broken build.
+func picturesOf(data []byte) []bookDraft {
+	type text struct{ En, Ru string }
+	var rows []struct {
+		Module, Skill, Area  string
+		Title, Author, Helps text
+	}
+	dec := json.NewDecoder(bytes.NewReader(data))
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&rows); err != nil {
+		panic(fmt.Sprintf("gen: pictures.json: %v", err))
+	}
+	books := make([]bookDraft, 0, len(rows))
+	for _, r := range rows {
+		bi := func(t text) bilingual { return bilingual{t.En, t.Ru} }
+		books = append(books, bookDraft{module: r.Module, title: bi(r.Title), author: bi(r.Author), helps: bi(r.Helps), skill: r.Skill, area: r.Area})
+	}
+	return books
 }
 
 // Letter is the set of the portrait's letter from the seed: LetterCases cases, the i-th, from 0, of

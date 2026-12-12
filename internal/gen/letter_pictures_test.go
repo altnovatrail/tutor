@@ -47,3 +47,21 @@ func TestLetterPictureBooks(t *testing.T) {
 		}
 	}
 }
+
+// A pictures.json that does not read, or names a field the books do not have, stops the build of
+// the set at once.
+func TestPicturesOfRefusesABrokenFile(t *testing.T) {
+	for _, data := range []string{`[{`, `[{"module": "m", "pages": 3}]`} {
+		func() {
+			defer func() {
+				if recover() == nil {
+					t.Errorf("%s: read without a panic", data)
+				}
+			}()
+			picturesOf([]byte(data))
+		}()
+	}
+	if got := picturesOf([]byte(`[{"module": "m", "title": {"en": "A", "ru": "Б"}, "area": "logic"}]`)); len(got) != 1 || got[0].title.ru != "Б" || got[0].area != "logic" {
+		t.Errorf("one book read as %+v", got)
+	}
+}
