@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/altnovatrail/tutor/internal/letter"
@@ -150,11 +151,104 @@ func LetterLanguages() []string { return letter.Languages() }
 // Check is why the call of the letter would refuse the request before any call, nil when it would
 // not: no style, a language not of LetterLanguages, no skill, more than twelve candidates, a name or
 // a book empty or given twice, a hardest skill, an item of the goal or what a book serves that is
-// not of the request, a count below zero, or a text over the bound of the library, which fewer
-// skills or books bring under it. api asks it before it reserves the quota of a call.
+// not of the request, a count below zero, or a text over the bound of the library, which Fitted
+// brings under it. api asks it before it reserves the quota of a call.
 func (r LetterRequest) Check() error {
 	_, err := r.request()
 	return err
+}
+
+// Fitted is r within the bound of the library's text, with as much of it as fits: r itself when it
+// fits, or when Check refuses it for another reason. It drops, each from the end, as api orders them
+// by weight, and only while the text is over the bound: the books beyond the MaxBooks a letter
+// offers; the traps of a skill beyond its first; the skills but the first, the hardest and those of
+// the goal, those of an area of the goal last, with what the books serve of them; the other books;
+// the other traps. The counts, the areas, the goal and the instructions stay whole; r is not
+// changed.
+func (r LetterRequest) Fitted() LetterRequest {
+	if !r.over() {
+		return r
+	}
+	f := r
+	f.Skills = make([]LetterSkill, len(r.Skills))
+	for i, s := range r.Skills {
+		s.Traps = slices.Clone(s.Traps)
+		f.Skills[i] = s
+	}
+	f.Books = make([]BookCandidate, len(r.Books))
+	for i, b := range r.Books {
+		b.Skills = slices.Clone(b.Skills)
+		f.Books[i] = b
+	}
+	for _, drop := range []func() bool{
+		func() bool { return f.dropBook(letter.MaxBooks) },
+		func() bool { return f.dropTrap(1) },
+		f.dropSkill,
+		func() bool { return f.dropBook(0) },
+		func() bool { return f.dropTrap(0) },
+	} {
+		for f.over() && drop() {
+		}
+	}
+	return f
+}
+
+// over is whether the text of r is over the bound of the library while Check refuses it for nothing
+// else.
+func (r LetterRequest) over() bool {
+	req, err := letter.RequestOf(r.prompt())
+	return err == nil && checkText(req) != nil
+}
+
+// dropBook drops the last book while more than keep stand, and says whether it did.
+func (r *LetterRequest) dropBook(keep int) bool {
+	if len(r.Books) <= keep {
+		return false
+	}
+	r.Books = r.Books[:len(r.Books)-1]
+	return true
+}
+
+// dropTrap drops the last trap of the last skill with more than keep, and says whether it did.
+func (r *LetterRequest) dropTrap(keep int) bool {
+	for i := len(r.Skills) - 1; i >= 0; i-- {
+		if traps := r.Skills[i].Traps; len(traps) > keep {
+			r.Skills[i].Traps = traps[:len(traps)-1]
+			return true
+		}
+	}
+	return false
+}
+
+// dropSkill drops a skill, and it from what the books serve, a book left serving nothing with it,
+// and says whether it did: the last of those that are neither the first, the hardest nor of the
+// goal, of an area the goal does not name before one of an area it names.
+func (r *LetterRequest) dropSkill() bool {
+	ofGoal := func(match func(LetterGoal) bool) bool { return slices.ContainsFunc(r.Goal, match) }
+	at := -1
+	for i := len(r.Skills) - 1; i > 0; i-- {
+		s := r.Skills[i]
+		if s.ID == r.Hard || ofGoal(func(g LetterGoal) bool { return g.Skill == s.ID }) {
+			continue
+		}
+		if s.Area == "" || !ofGoal(func(g LetterGoal) bool { return g.Area == s.Area }) {
+			at = i
+			break
+		}
+		if at < 0 {
+			at = i
+		}
+	}
+	if at < 0 {
+		return false
+	}
+	id := r.Skills[at].ID
+	r.Skills = slices.Delete(r.Skills, at, at+1)
+	for j := range r.Books {
+		r.Books[j].Skills = slices.DeleteFunc(r.Books[j].Skills, func(s string) bool { return s == id })
+	}
+	r.Books = slices.DeleteFunc(r.Books, func(b BookCandidate) bool { return len(b.Skills)+len(b.Areas) == 0 })
+	return true
 }
 
 // request is the request of the model the letter asks, or why it would refuse it before any call.
