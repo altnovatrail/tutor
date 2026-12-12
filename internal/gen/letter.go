@@ -14,8 +14,8 @@ import (
 // module's; the areas are spec's closed list with their titles.
 
 // LetterCases is how many cases the set has: every style, language and log once in each of the
-// three variants — the goal, many candidates of books and the hardest skill with its trap and
-// advice; no goal, no book and the hardest skill with a trap without advice, or none at all; and a
+// three variants — the goal, many candidates of books, for a child in primary school only picture
+// books of its age among those that fit, and the hardest skill with its trap and advice; no goal, no book and the hardest skill with a trap without advice, or none at all; and a
 // goal of one item, few books, all unfit on a rich log, and the hardest skill without a trap, or on
 // a poor log with a trap about the average.
 const LetterCases = 36
@@ -111,7 +111,7 @@ var skillPool = []skillDraft{
 // bookDraft is a made-up book of a reading list: its module, title, author and helps, and the skill
 // or the area it serves. A fitting book helps with what it serves; an unfit one serves an area by
 // the list, and is plainly of no use to a letter of the 28 days: a history, a book for grown-up
-// specialists, a book of another subject.
+// specialists, an album of photographs or paintings with no tasks.
 type bookDraft struct {
 	module               string
 	title, author, helps bilingual
@@ -181,6 +181,40 @@ var bookPool = []bookDraft{
 		bilingual{"Reproductions of paintings, with no tasks.", "Репродукции картин, без заданий."}, "", "creativity", true},
 	{"example/number-puzzles", bilingual{"Fractal Geometry: Research Papers", "Фрактальная геометрия: статьи"}, bilingual{"M. Julia", "М. Жюлин"},
 		bilingual{"Papers for researchers of dynamical systems.", "Статьи для исследователей динамических систем."}, "", "creativity", true},
+}
+
+// picturePool are picture books for a child in primary school, in the shape of a reading list of
+// the first grade: a story or riddles in pictures on a skill or an area. They are candidates of a
+// child's cases alone, where they fit.
+var picturePool = []bookDraft{
+	{"example/number-puzzles", bilingual{"The Hedgehog's Fence", "Забор для ёжика"}, bilingual{"M. Burrow", "М. Норкина"},
+		bilingual{"A story in pictures: a hedgehog builds a fence post by post, and each page asks how many gaps the posts leave.", "История в картинках: ёжик строит забор столбик за столбиком, и на каждой странице нужно сосчитать промежутки между столбиками."}, maths + "counting-gaps", "", false},
+	{"example/number-puzzles", bilingual{"Two by Two", "По двое"}, bilingual{"R. Ferry", "Р. Паромова"},
+		bilingual{"Animals board a boat two by two in a story in pictures, and one is left without a pair whenever there is an odd number of them.", "Звери садятся в лодку по двое в истории с картинками, и одному не хватает пары всякий раз, когда их нечётное число."}, maths + "parity", "", false},
+	{"example/number-puzzles", bilingual{"The Butterfly's Other Wing", "Второе крыло бабочки"}, bilingual{"L. Moth", "Л. Мотылькова"},
+		bilingual{"Picture riddles: half of a butterfly, a leaf or a house is drawn, and the other half is to be found as in a mirror.", "Загадки в картинках: нарисована половина бабочки, листа или домика, а вторую половину нужно найти, как в зеркале."}, maths + "mirror-symmetry", "", false},
+	{"example/number-puzzles", bilingual{"Baskets of Ten", "Корзинки по десять"}, bilingual{"P. Orchard", "П. Садова"},
+		bilingual{"A story in pictures of mice who carry apples home in baskets of ten, and a full basket goes up to the next shelf.", "История в картинках о мышатах, которые носят яблоки в корзинках по десять, и полная корзинка переходит на следующую полку."}, maths + "column-addition", "", false},
+	{"example/number-puzzles", bilingual{"The Honest Fox and the Fibbing Crow", "Честная лиса и врунья ворона"}, bilingual{"F. Wood", "Ф. Лесная"},
+		bilingual{"A story in pictures where the fox always tells the truth and the crow never does, and each page asks who hid the cheese.", "История в картинках, где лиса всегда говорит правду, а ворона всегда обманывает, и на каждой странице нужно узнать, кто спрятал сыр."}, maths + "knights-and-knaves", "", false},
+	{"example/number-puzzles", bilingual{"The Box That Opens Flat", "Коробка раскрывается"}, bilingual{"B. Fold", "Б. Складкин"},
+		bilingual{"A story in pictures of a paper box that a bear opens flat and folds back, to see which sides meet.", "История в картинках о бумажной коробке, которую медвежонок раскладывает и складывает обратно, чтобы увидеть, какие стороны сходятся."}, maths + "cube-nets", "", false},
+	{"novatrail/chess", bilingual{"The King Who Could Not Hide", "Королю негде спрятаться"}, bilingual{"K. Square", "К. Клеткин"},
+		bilingual{"A story in pictures of a little king on a chessboard, each page a square he can or cannot step to.", "История в картинках о маленьком короле на шахматной доске: на каждой странице — поле, куда можно или нельзя шагнуть."}, chess + "mate-in-one", "", false},
+	{"novatrail/physics-kids", bilingual{"Will the Duck Float?", "Поплывёт ли уточка?"}, bilingual{"W. Pond", "В. Прудова"},
+		bilingual{"A bath-time story in pictures: toys go into the water one by one, and each page asks which will float.", "История в картинках о купании: игрушки по очереди опускают в воду, и на каждой странице нужно угадать, какие поплывут."}, physics + "floating", "", false},
+	{"example/number-puzzles", bilingual{"Ducklings in a Row", "Утята по порядку"}, bilingual{"D. Reed", "Д. Камышова"},
+		bilingual{"A story in pictures of ducklings counted as they come out of the pond, one by one and then in twos.", "История в картинках об утятах, которых считают, когда они выходят из пруда, по одному и по двое."}, "", "numbers", false},
+	{"example/number-puzzles", bilingual{"Who Ate the Pie?", "Кто съел пирог?"}, bilingual{"H. Crumb", "Х. Крошкина"},
+		bilingual{"Picture riddles in which the clues on each page show which animal is hiding.", "Загадки в картинках: подсказки на каждой странице показывают, какой зверёк прячется."}, "", "logic", false},
+	{"example/number-puzzles", bilingual{"Shapes on the Farm", "Фигуры на ферме"}, bilingual{"S. Barn", "С. Амбарова"},
+		bilingual{"A walk in pictures round a farm, to find circles, squares and triangles in the barn, the fields and the fences.", "Прогулка в картинках по ферме: найти круги, квадраты и треугольники в сарае, на полях и в заборах."}, "", "space", false},
+	{"novatrail/chess", bilingual{"The Rabbit's Way Home", "Дорога зайчика домой"}, bilingual{"G. Burrows", "Г. Норов"},
+		bilingual{"Picture riddles on a small board: which way the rabbit goes to get home before the fox.", "Загадки в картинках на маленькой доске: какой дорогой зайчику успеть домой раньше лисы."}, "", "strategy", false},
+	{"novatrail/writing", bilingual{"The Mouse Writes a Letter", "Мышка пишет письмо"}, bilingual{"N. Quill", "Н. Перышкина"},
+		bilingual{"A story in pictures of a mouse who writes to a friend, one thought on each page.", "История в картинках о мышке, которая пишет другу письмо, по одной мысли на странице."}, "", "language", false},
+	{"novatrail/physics-kids", bilingual{"Rain, Puddle, Cloud", "Дождь, лужа, облако"}, bilingual{"C. Drop", "К. Капелькина"},
+		bilingual{"A story in pictures of where a raindrop goes, from a cloud to a puddle and back into the sky.", "История в картинках о том, куда девается капля дождя: из облака в лужу и снова в небо."}, "", "science", false},
 }
 
 // Letter is the set of the portrait's letter from the seed: LetterCases cases, the i-th, from 0, of
@@ -347,7 +381,9 @@ func letterCase(r *rand.Rand, id string, style letter.Style, lang string, rich b
 	// The books: on the first variant up to twelve on a rich log, four unfit and up to eight fitting,
 	// as many as its skills and areas are served by, and four on a poor one, two fitting; on the third, one to three unfit on a rich log, and two on a poor one, one
 	// fitting; none on the second. A fitting book serves a skill of the request, or an area, and an
-	// unfit one an area of the request.
+	// unfit one an area of the request. Picture books are a child's candidates alone, and on the first
+	// variant every book that fits a child is one, as on the reading list of the first grade; a case
+	// whose fitting books are all picture books is of pictures.
 	fit, unfit := 0, 0
 	switch {
 	case variant == 0 && rich:
@@ -363,16 +399,27 @@ func letterCase(r *rand.Rand, id string, style letter.Style, lang string, rich b
 	for _, s := range p.Skills {
 		skills[s.ID] = true
 	}
+	serves := func(b bookDraft) bool { return skills[b.skill] || b.area != "" && areas[b.area] }
+	child := style == letter.StylePrimary
+	onlyPictures := child && variant == 0
 	var fitting, unfitting []bookDraft
-	for _, j := range r.Perm(len(bookPool)) {
-		b := bookPool[j]
+	pictures := 0
+	pool := slices.Concat(bookPool, picturePool)
+	for _, j := range r.Perm(len(pool)) {
+		b, picture := pool[j], j >= len(bookPool)
 		switch {
+		case picture && !child:
 		case b.unfit && areas[b.area] && len(unfitting) < unfit:
 			unfitting = append(unfitting, b)
-		case !b.unfit && (skills[b.skill] || b.area != "" && areas[b.area]) && len(fitting) < fit:
+		case !b.unfit && serves(b) && len(fitting) < fit && (picture || !onlyPictures):
 			fitting = append(fitting, b)
+			if picture {
+				pictures++
+			}
 		}
 	}
+	// A child's case whose fitting books are all picture books says so, on any variant.
+	k.Pictures = len(fitting) > 0 && pictures == len(fitting)
 	// Too few unfit books for the areas of a poor log: one of another area, whose area the request
 	// then gives too.
 	for _, j := range r.Perm(len(bookPool)) {
@@ -381,7 +428,7 @@ func letterCase(r *rand.Rand, id string, style letter.Style, lang string, rich b
 			areas[b.area] = true
 		}
 	}
-	all := append(fitting, unfitting...)
+	all := slices.Concat(fitting, unfitting)
 	for _, j := range r.Perm(len(all)) {
 		b := all[j]
 		bk := letter.Book{Module: b.module, Title: b.title.in(lang), Author: b.author.in(lang), Helps: b.helps.in(lang), Skills: []string{}, Areas: []string{}}
@@ -391,7 +438,7 @@ func letterCase(r *rand.Rand, id string, style letter.Style, lang string, rich b
 			bk.Areas = append(bk.Areas, b.area)
 		}
 		p.Books = append(p.Books, bk)
-		if !b.unfit {
+		if j < len(fitting) {
 			k.Fit = append(k.Fit, len(p.Books))
 		}
 	}

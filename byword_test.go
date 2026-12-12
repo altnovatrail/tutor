@@ -30,6 +30,7 @@ var byWord = []struct {
 	{CallChecking, []string{"claude-haiku-5-5 high", "claude-sonnet-5-5 medium", "claude-opus-5-5 medium"}},
 	{CallPaperHint, []string{"claude-haiku-5-5 high", "claude-sonnet-5-5 medium", "claude-opus-5-5 medium"}},
 	{CallDrawing, []string{"claude-haiku-5-5 medium", "claude-sonnet-5-5 medium"}},
+	{CallLetter, []string{"claude-opus-5-5 high"}},
 }
 
 func names(e admission.Entry) []string {

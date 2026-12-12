@@ -63,16 +63,16 @@ func TestLetterOnTheStub(t *testing.T) {
 		t.Fatalf("the judge ends %d: %s%s", code, out, errs)
 	}
 	controls := filepath.Join(dir, "controls.jsonl")
-	if code, out, errs := runLetterJudge("yes\n", noKey, "-stub", "-controls", letterJudge, "-out", controls); code != exitOK || !strings.Contains(out, "The 54 control letters of") {
+	if code, out, errs := runLetterJudge("yes\n", noKey, "-stub", "-controls", letterJudge, "-out", controls); code != exitOK || !strings.Contains(out, "The 56 control letters of") {
 		t.Fatalf("the controls end %d: %s%s", code, out, errs)
 	}
 	if code, _, errs := runIt("report", log); code != exitFail || !strings.Contains(errs, "read by admit-letter") {
 		t.Errorf("report of a log of the letter = %d: %s", code, errs)
 	}
 	code, out, errs = runIt("admit-letter", "-controls", controls, log)
-	if code != exitOK || !strings.HasPrefix(out, "# The admission of the portrait's letter\n\n- stage: author\n") || !strings.Contains(out, "- calls: 36, letters that came 36, failed 0, form broken 0, shown 36") ||
+	if code != exitOK || !strings.HasPrefix(out, "# The admission of the portrait's letter\n\n- stage: author\n") || !strings.Contains(out, "- calls: 36, letters that came 36, failed 0, form broken 0, shown 36, with a book that does not fit 0, with no book where a picture book serves 0") ||
 		!strings.Contains(out, "styles adult 12, primary 12, teenager 12; languages en 18, ru 18") ||
-		!strings.Contains(out, "right on 54 of 54 control letters of letter-judge.json, sha256 ") ||
+		!strings.Contains(out, "right on 56 of 56 control letters of letter-judge.json, sha256 ") ||
 		!strings.Contains(out, "- the judge by style: primary judged 12, flagged 0; teenager judged 12, flagged 0; adult judged 12, flagged 0\n") || strings.Count(out, ": sha256 ") != 3 || !strings.Contains(out, "| opus-high | all | all | 36 |") {
 		t.Errorf("admit-letter = %d: %s%s", code, out, errs)
 	}

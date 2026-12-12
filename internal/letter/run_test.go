@@ -50,10 +50,10 @@ func TestReadCases(t *testing.T) {
 		t.Fatalf("the set has %d cases of the seed %d", len(cs.Cases), cs.Seed)
 	}
 	for name, file := range map[string]string{
-		"a field unknown": `{"format": "tutor-letter-cases", "version": 1, "seed": 1, "cases": [], "x": 1}`,
-		"another format":  `{"format": "tutor-words-cases", "version": 1, "seed": 1, "cases": [{}]}`,
-		"no case":         `{"format": "tutor-letter-cases", "version": 1, "seed": 1, "cases": []}`,
-		"fit null":        `{"format": "tutor-letter-cases", "version": 1, "seed": 1, "cases": [{"id": "a"}]}`,
+		"a field unknown": `{"format": "tutor-letter-cases", "version": 2, "seed": 1, "cases": [], "x": 1}`,
+		"another format":  `{"format": "tutor-words-cases", "version": 2, "seed": 1, "cases": [{}]}`,
+		"no case":         `{"format": "tutor-letter-cases", "version": 2, "seed": 1, "cases": []}`,
+		"fit null":        `{"format": "tutor-letter-cases", "version": 2, "seed": 1, "cases": [{"id": "a"}]}`,
 	} {
 		if _, err := letter.ReadCases(strings.NewReader(file)); err == nil {
 			t.Errorf("%s: read", name)
@@ -63,14 +63,16 @@ func TestReadCases(t *testing.T) {
 		change func(*letter.Cases)
 		says   string
 	}{
-		"an ID twice":         {func(c *letter.Cases) { c.Cases[1].ID = c.Cases[0].ID }, "given twice"},
-		"a style unknown":     {func(c *letter.Cases) { c.Cases[0].Style = "toddler" }, "none of the set's"},
-		"the style's words":   {func(c *letter.Cases) { c.Cases[0].Prompt.Style = "an adult" }, "not its own"},
-		"a request refused":   {func(c *letter.Cases) { c.Cases[0].Prompt.Language = "de" }, "no language a letter is written in"},
-		"the hardest skill":   {func(c *letter.Cases) { c.Cases[0].Hard = letter.HardNone }, "the hardest skill gives trap"},
-		"a fitting book none": {func(c *letter.Cases) { c.Cases[0].Fit = append(c.Cases[0].Fit, 40) }, "the fitting book 40"},
-		"average":             {func(c *letter.Cases) { c.Cases[0].Average = !c.Cases[0].Average }, "average"},
-		"falling":             {func(c *letter.Cases) { c.Cases[0].Falling = !c.Cases[0].Falling }, "the numbers fall"},
+		"an ID twice":          {func(c *letter.Cases) { c.Cases[1].ID = c.Cases[0].ID }, "given twice"},
+		"a style unknown":      {func(c *letter.Cases) { c.Cases[0].Style = "toddler" }, "none of the set's"},
+		"the style's words":    {func(c *letter.Cases) { c.Cases[0].Prompt.Style = "an adult" }, "not its own"},
+		"a request refused":    {func(c *letter.Cases) { c.Cases[0].Prompt.Language = "de" }, "no language a letter is written in"},
+		"the hardest skill":    {func(c *letter.Cases) { c.Cases[0].Hard = letter.HardNone }, "the hardest skill gives trap"},
+		"a fitting book none":  {func(c *letter.Cases) { c.Cases[0].Fit = append(c.Cases[0].Fit, 40) }, "the fitting book 40"},
+		"average":              {func(c *letter.Cases) { c.Cases[0].Average = !c.Cases[0].Average }, "average"},
+		"falling":              {func(c *letter.Cases) { c.Cases[0].Falling = !c.Cases[0].Falling }, "the numbers fall"},
+		"pictures of an adult": {func(c *letter.Cases) { c.Cases[2].Pictures = true }, "picture books fit, and the style is adult"},
+		"pictures, none fits":  {func(c *letter.Cases) { c.Cases[0].Fit = []int{} }, "picture books fit, and the style is primary"},
 	} {
 		cs := cases(t)
 		c.change(cs)

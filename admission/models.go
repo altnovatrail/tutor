@@ -141,22 +141,13 @@ var Admitted = []Entry{
 		},
 		Prompt: "ee01e82ada7c347c45f56828d86342897569ec7517fc52265963a76f31def1d9",
 	},
-	// The portrait's letter, on its synthetic set in the three presentation styles and both languages,
-	// of version 6 of its prompt, which gives the total of skills mastered apart from the counts of the
-	// 28 days, judged as a text its learner reads themself, a child too, by Haiku at medium on version
-	// 3 of the judge's prompt, in a run that passed all its control letters. Its report gives the rung
-	// author: every letter shown, none flagged, in the styles under 18 too.
+	// The portrait's letter, by the author's word, until the day letterWord names.
 	{
 		Capability: admissionv0.CapabilityLearnerSummary,
 		Models:     []Model{{Provider: "anthropic", ID: "claude-opus-5-5", Effort: "high"}},
 		Stage:      StageAuthor,
-		Report: Evidence{
-			Set:    "letter-v1",
-			File:   "synthetic/letter-admission-count/letter-v6-opus-high.admit.md",
-			SHA256: "032caf8b8e194d729bb73618134e278a861be4b2f2a9b69f726181bb0a1a9cb5",
-			Date:   "2026-12-06",
-		},
-		Prompt: "7bbc6d32bde9e668d6257130aa5141a52a2f2c401097f4423b9431a226be24e6",
+		Report:     letterWord,
+		Prompt:     "45b9d70304026edc0acb073be70b0b8713f6b2245c003d407f245466420af145",
 	},
 	// The reading of a workbook page, by the sheet's pair on version 3 of the workbook's prompt,
 	// and in the mode of one reader by Haiku at medium alone, as a sheet, by the author's word, without
@@ -257,6 +248,14 @@ var (
 	}
 	paperWordsPrompt = "6d2e75eb43b6ebf21dec735033ba27cfb96e32117e3f2e77b723ac54473eda34"
 )
+
+// letterWord is the author's word that admitted version 7 of the portrait's letter, under the same
+// suspension as authorsWord, to the same last day.
+var letterWord = Evidence{
+	Word:  "the author's word, while eval before admission is suspended",
+	Date:  "2026-12-12",
+	Until: "2027-01-17",
+}
 
 // authorsWord is the evidence of the entries the author admitted without eval, while eval before
 // admission is suspended. The suspension ends sooner, with the first code of api invite to another
