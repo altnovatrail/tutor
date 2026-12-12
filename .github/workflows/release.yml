@@ -25,7 +25,7 @@ jobs:
       contents: write
       id-token: write
       actions: read
-    uses: altnovatrail/.github/.github/workflows/release.yml@af2e166dac9b32c0b7bbe0050a19a2840ef07e2f # v0.1.37
+    uses: altnovatrail/.github/.github/workflows/release.yml@45458f3ce26972fa48642bf8fc7fa1e2aaefcb8d # v0.1.38
     with:
       paths: |
         *.go

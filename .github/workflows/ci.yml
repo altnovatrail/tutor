@@ -18,17 +18,17 @@ concurrency:
 jobs:
   secrets:
     name: Secrets
-    uses: altnovatrail/.github/.github/workflows/secrets.yml@af2e166dac9b32c0b7bbe0050a19a2840ef07e2f # v0.1.37
+    uses: altnovatrail/.github/.github/workflows/secrets.yml@45458f3ce26972fa48642bf8fc7fa1e2aaefcb8d # v0.1.38
 
   # A pull request's commits are what it checks; a push to main has been checked as one.
   dco:
     name: DCO
     if: github.event_name == 'pull_request'
-    uses: altnovatrail/.github/.github/workflows/dco.yml@af2e166dac9b32c0b7bbe0050a19a2840ef07e2f # v0.1.37
+    uses: altnovatrail/.github/.github/workflows/dco.yml@45458f3ce26972fa48642bf8fc7fa1e2aaefcb8d # v0.1.38
 
   documents:
     name: Documents
-    uses: altnovatrail/.github/.github/workflows/documents.yml@af2e166dac9b32c0b7bbe0050a19a2840ef07e2f # v0.1.37
+    uses: altnovatrail/.github/.github/workflows/documents.yml@45458f3ce26972fa48642bf8fc7fa1e2aaefcb8d # v0.1.38
 
   # The repository's Go code, by its own ci- recipes in its toolchain stage, and the coverage of
   # its tests, which the shared workflow sends to Codecov. id-token: write is for its coverage job
@@ -39,7 +39,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: altnovatrail/.github/.github/workflows/go.yml@af2e166dac9b32c0b7bbe0050a19a2840ef07e2f # v0.1.37
+    uses: altnovatrail/.github/.github/workflows/go.yml@45458f3ce26972fa48642bf8fc7fa1e2aaefcb8d # v0.1.38
 
   # The samples of spec's eval protocol that tutor-eval draw writes, one of each kind it draws, as
   # internal/evalsample's testdata holds them, checked by spec's recipe sample-check against the
@@ -140,7 +140,7 @@ jobs:
       # go.sum, its modules dropped and its builds kept. Only a push to main saves the
       # image and the caches, and a pull request reads main's.
       - name: Toolchain image and Go caches
-        uses: altnovatrail/.github/.github/actions/toolchain@af2e166dac9b32c0b7bbe0050a19a2840ef07e2f # v0.1.37
+        uses: altnovatrail/.github/.github/actions/toolchain@45458f3ce26972fa48642bf8fc7fa1e2aaefcb8d # v0.1.38
         with:
           check: canvas
 
@@ -154,7 +154,7 @@ jobs:
       # The action again, after the check: a push to main saves the caches under the key the first
       # call asked for, when it missed; a pull request and every other event only read.
       - name: Go caches into the cache
-        uses: altnovatrail/.github/.github/actions/toolchain@af2e166dac9b32c0b7bbe0050a19a2840ef07e2f # v0.1.37
+        uses: altnovatrail/.github/.github/actions/toolchain@45458f3ce26972fa48642bf8fc7fa1e2aaefcb8d # v0.1.38
         with:
           check: canvas
           save: "true"
