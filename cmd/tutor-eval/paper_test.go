@@ -7,34 +7,41 @@ import (
 	"testing"
 )
 
-// gen paper writes a set, and a run of each call of a task from paper asks its cases on the stub by
-// the models the library admits, all of them right, which the report counts, the two cases of
-// several tasks too. The set draws its own pictures: -dir is refused, and -paper is no flag of a
-// kind that reads sheets.
+// gen writes the sets of a task from paper, and a run of each of its calls asks its cases of the
+// library on the stub, by the cascade and each model of it alone, all of them right, which the report
+// counts and says of the stub. The sets draw their own pictures: -dir is refused, and -paper is no
+// flag of a kind that reads sheets.
 func TestPaperOnTheStub(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
-	set := filepath.Join(dir, "paper.json")
-	if code, out, errs := runIt("gen", "paper", "-n", "15", "-seed", "3", "-file", set); code != exitOK || out != "15 cases of the seed 3: "+set+".\n" {
-		t.Fatalf("gen paper ends %d: %s%s", code, out, errs)
+	sets := map[string]string{}
+	for _, g := range []struct{ kind, n, says string }{{"paper", "8", "8 cases of the seed 3: "}, {"pages", "2", "2 pages of the seed 3: "}, {"paper-words", "6", "6 cases of the seed 3: "}} {
+		sets[g.kind] = filepath.Join(dir, g.kind+".json")
+		if code, out, errs := runIt("gen", g.kind, "-n", g.n, "-seed", "3", "-file", sets[g.kind]); code != exitOK || out != g.says+sets[g.kind]+".\n" {
+			t.Fatalf("gen %s ends %d: %s%s", g.kind, code, out, errs)
+		}
 	}
-	for kind, says := range map[string]string{
-		"statement": "statement, haiku-high: 15 of 15 answered right, 100.0%",
-		"check":     "check, haiku-high: 15 of 15 answered right, 100.0%",
-		"finding":   "finding, haiku-high: 2 of 2 answered right, 100.0%",
+	for _, c := range []struct{ kind, set, cases, says string }{
+		{"statement", "paper", "8 cases", "statement, cascade: 8 calls"},
+		{"check", "paper", "8 cases", "check, cascade: 8 calls"},
+		{"finding", "pages", "2 cases", "finding, cascade: 2 calls"},
+		{"paper-words", "paper-words", "6 cases", "paper-words, cascade: 6 calls"},
 	} {
-		log := filepath.Join(dir, kind+".jsonl")
-		cases := map[bool]string{true: "2 cases", false: "15 cases"}[kind == "finding"]
-		code, out, errs := runMeasure("yes\n", "-kind", kind, "-paper", set, "-part", "all", "-stub", "-repeats", "1", "-log", log)
-		if code != exitOK || !strings.HasPrefix(out, "All the sheets: "+cases+" of the set "+set+", drawn with the seed 3, the call "+kind+" by ") {
-			t.Fatalf("the run of %s ends %d:\n%s%s", kind, code, out, errs)
+		log := filepath.Join(dir, c.kind+".jsonl")
+		code, out, errs := runMeasure("yes\n", "-kind", c.kind, "-paper", sets[c.set], "-part", "all", "-stub", "-repeats", "1", "-log", log)
+		if code != exitOK || !strings.HasPrefix(out, "All the sheets: "+c.cases+" of the set "+sets[c.set]+", of the seed 3, the call "+c.kind+" of the library by cascade and haiku-high and sonnet-medium and opus-medium, 1 repeat.\n") {
+			t.Fatalf("the run of %s ends %d:\n%s%s", c.kind, code, out, errs)
 		}
-		if code, out, errs = runIt("report", log); code != exitOK || !strings.Contains(out, says) {
-			t.Errorf("the report of %s ends %d: %s%s", kind, code, out, errs)
+		if code, out, errs = runIt("report", log); code != exitOK || !strings.Contains(out, c.says) {
+			t.Errorf("the report of %s ends %d: %s%s", c.kind, code, out, errs)
+		}
+		if data, err := os.ReadFile(strings.TrimSuffix(log, ".jsonl") + ".md"); err != nil || !strings.Contains(string(data), "The stub answered it") {
+			t.Errorf("the report of %s does not tell the stub, %v:\n%.300s", c.kind, err, data)
 		}
 	}
+	set := sets["paper"]
 	data, err := os.ReadFile(filepath.Join(dir, "check.jsonl"))
-	if err != nil || strings.Count(string(data), `"kind":"case"`) != 15 || strings.Count(string(data), `"kind":"call"`) != 45 {
+	if err != nil || strings.Count(string(data), `"kind":"case"`) != 8 || strings.Count(string(data), `"kind":"call"`) != 32 {
 		t.Errorf("the log of the work holds:\n%.300s, %v", data, err)
 	}
 	for _, c := range []struct {
@@ -44,7 +51,9 @@ func TestPaperOnTheStub(t *testing.T) {
 		{[]string{"-kind", "check", "-paper", set, "-dir", dir, "-part", "all", "-stub"}, "-dir names samples, and the check draws its pictures from the set"},
 		{[]string{"-kind", "reading", "-paper", set, "-part", "all", "-stub"}, "-workbook and -paper are for"},
 		{[]string{"-kind", "check", "-paper", set, "-bank", set, "-part", "all", "-stub"}, "-bank names sheets"},
+		{[]string{"-kind", "check", "-paper", set, "-readers", "haiku", "-part", "all", "-stub"}, `-readers is "haiku"`},
 		{[]string{"-kind", "check", "-paper", filepath.Join(dir, "none.json"), "-part", "all", "-stub", "-log", filepath.Join(dir, "x.jsonl")}, "no such file"},
+		{[]string{"-kind", "finding", "-paper", set, "-part", "all", "-stub", "-log", filepath.Join(dir, "x.jsonl")}, "not a set"},
 	} {
 		if code, _, errs := runMeasure("no\n", c.args...); code == exitOK || !strings.Contains(errs, c.says) {
 			t.Errorf("%v ends %d: %s", c.args, code, errs)

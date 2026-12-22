@@ -251,7 +251,7 @@ func TestAdmitted(t *testing.T) {
 	if f := listFaultsOn([]Entry{page}, "2027-01-17"); len(f) != 0 {
 		t.Errorf("a good entry by the author's word has faults on its last day: %v", f)
 	}
-	if f := listFaultsOn([]Entry{page}, "2027-01-18"); len(f) != 1 || !strings.Contains(f[0], "Д17") {
+	if f := listFaultsOn([]Entry{page}, "2027-01-18"); len(f) != 1 || !strings.Contains(f[0], "take it off the list") {
 		t.Errorf("a word past its last day: %v", f)
 	}
 	for name, change := range map[string]func(*Entry){
@@ -297,7 +297,7 @@ func TestSelectByWord(t *testing.T) {
 		prompt     string
 		models     []Model
 	}{
-		{admissionv0.CapabilityHandwritingReading, workbook.Fingerprint(), []Model{opus, haiku}},
+		{admissionv0.CapabilityTaskChecking, checking.Fingerprint(), paperCascade},
 	} {
 		e, a := table.SelectPrompt(f, c.capability, route, adult, StageAuthor, nil, c.prompt)
 		if !a.Admitted || !slices.Equal(e.Models, c.models) || !e.Report.ByWord() || e.Report.Until != "2027-01-17" {
@@ -333,7 +333,7 @@ func listFaultsOn(list []Entry, today string) []string {
 			case e.Stage != StageAuthor || e.Report.Set != "" || e.Report.File != "" || e.Report.SHA256 != "" || !dateForm.MatchString(e.Report.Until):
 				out = append(out, fmt.Sprintf("entry %d, by the author's word, is %+v", i, e))
 			case e.Report.Until < today:
-				out = append(out, fmt.Sprintf("entry %d: the author's word held until %s; admit it by a run on Haiku or take it off the list (Д17)", i, e.Report.Until))
+				out = append(out, fmt.Sprintf("entry %d: the author's word held until %s; admit it by a run or take it off the list", i, e.Report.Until))
 			}
 		}
 		for _, m := range e.Models {

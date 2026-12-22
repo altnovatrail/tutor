@@ -22,6 +22,25 @@ func runMeasure(typed string, args ...string) (int, string, string) {
 	return code, stdout.String(), stderr.String()
 }
 
+// asModel takes the mark of the stub off the records of logs the stub answered, as if a model had, so
+// that a rule of admission, which refuses a log of the stub, reads what they hold.
+func asModel(t *testing.T, logs ...string) {
+	t.Helper()
+	for _, path := range logs {
+		data, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		of := bytes.Replace(data, []byte(`,"stub":true`), nil, 1)
+		if len(of) == len(data) {
+			t.Fatalf("%s does not tell the stub", path)
+		}
+		if err := os.WriteFile(path, of, 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
 // splitSheets records the synthetic sheets and splits them, 2 for development and 5 for the test.
 func splitSheets(t *testing.T) []string {
 	t.Helper()
@@ -180,7 +199,7 @@ func TestRunRefuses(t *testing.T) {
 	}{
 		{[]string{"-stub"}, exitUsage, `-part is ""`},
 		{[]string{"-part", "every", "-stub"}, exitUsage, `-part is "every": give dev, test or all`},
-		{[]string{"-part", "test", "-stub", "-kind", "story"}, exitUsage, `-kind is "story": give check or correct or finding or hint or judge or letter or reading or statement or workbook`},
+		{[]string{"-part", "test", "-stub", "-kind", "story"}, exitUsage, `-kind is "story": give check or correct or finding or hint or judge or letter or paper-words or reading or statement or workbook`},
 		{[]string{"-part", "test", "-stub", "-repeats", "0"}, exitUsage, "-repeats must be 1 or more"},
 		{[]string{"-part", "test", "-stub", "-max-usd", "0"}, exitUsage, "-max-usd above 0"},
 		{[]string{"-part", "test", "-stub", "-readers", "opus-high,gpt-6"}, exitUsage, `-readers is "opus-high,gpt-6": no configuration "gpt-6": give opus-high, haiku-low`},

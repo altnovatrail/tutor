@@ -15,13 +15,15 @@ import (
 )
 
 // generators are what gen makes, by its first operand, each with what it says it made: the sheets
-// of lines, six a task, and the near sheets, two a task.
+// of lines, six a task, and the near sheets, two a task, and those of
+// fractions, two a task, which draw -stack writes stacked.
 var generators = map[string]struct {
 	make func(tasks int, seed uint64, prefix string) (*sample.Bank, *sample.Plan, error)
 	what string
 }{
-	"sheets": {gen.Sheets, "of lines"},
-	"near":   {gen.NearSheets, "of the near key"},
+	"sheets":    {gen.Sheets, "of lines"},
+	"near":      {gen.NearSheets, "of the near key"},
+	"fractions": {gen.FractionSheets, "of fractions"},
 }
 
 // runGen makes, with their truth by construction, from the seed, a bank of generated tasks and a
@@ -32,7 +34,7 @@ var generators = map[string]struct {
 // own seed and prefix. Of a bank and a plan it writes both files or neither.
 func runGen(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
-		_, _ = fmt.Fprintln(stderr, "tutor-eval gen: give sheets, near, workbook, paper, words, words-cases, correct or letter")
+		_, _ = fmt.Fprintln(stderr, "tutor-eval gen: give sheets, near, fractions, workbook, paper, paper-words, pages, words, words-cases, correct or letter")
 		return exitUsage
 	}
 	switch args[0] {
@@ -62,7 +64,7 @@ func runGen(args []string, stdout, stderr io.Writer) int {
 	}
 	g, ok := generators[args[0]]
 	if !ok {
-		_, _ = fmt.Fprintf(stderr, "tutor-eval gen: %q is nothing gen makes: give sheets, near, workbook, paper, words, words-cases, correct or letter\n", args[0])
+		_, _ = fmt.Fprintf(stderr, "tutor-eval gen: %q is nothing gen makes: give sheets, near, fractions, workbook, paper, paper-words, pages, words, words-cases, correct or letter\n", args[0])
 		return exitUsage
 	}
 	flags := flag.NewFlagSet("tutor-eval gen "+args[0], flag.ContinueOnError)
@@ -108,8 +110,9 @@ type fileGenerator struct {
 	what string
 }
 
-// fileGenerators are what gen makes as one file, by its first operand: the pages of the workbook
-// and the cases of a task from paper, each with what it counts.
+// fileGenerators are what gen makes as one file, by its first operand: the pages of the workbook,
+// the cases of a task from paper and of the tutor's words on it, and the pages of a book whose tasks
+// are to be found, each with what it counts.
 var fileGenerators = map[string]fileGenerator{
 	"workbook": {func(n int, seed uint64) (any, int, error) {
 		wb, err := gen.Workbook(n, seed)
@@ -125,10 +128,23 @@ var fileGenerators = map[string]fileGenerator{
 		}
 		return s, len(s.Cases), nil
 	}, "case"},
+	"paper-words": {func(n int, seed uint64) (any, int, error) {
+		s, err := gen.PaperWords(n, seed)
+		if err != nil {
+			return nil, 0, err
+		}
+		return s, len(s.Cases), nil
+	}, "case"},
+	"pages": {func(n int, seed uint64) (any, int, error) {
+		s, err := gen.Pages(n, seed)
+		if err != nil {
+			return nil, 0, err
+		}
+		return s, len(s.Pages), nil
+	}, "page"},
 }
 
-// runGenFile makes the pages of the workbook or the cases of a task from paper, with their truth by construction, from
-// the seed, and writes them as a new file, as gen writes a bank and a plan.
+// runGenFile makes a set of fileGenerators, with its truth by construction, from the seed, and writes them as a new file, as gen writes a bank and a plan.
 func runGenFile(kind string, g fileGenerator, args []string, stdout, stderr io.Writer) int {
 	flags := flag.NewFlagSet("tutor-eval gen "+kind, flag.ContinueOnError)
 	n := flags.Int("n", 300, "how many "+g.what+"s to make")

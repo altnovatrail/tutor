@@ -128,6 +128,15 @@ func TestAdmitLetter(t *testing.T) {
 	if table := good.Letter.Table(); !strings.Contains(table, "| haiku-medium | all | all | 36 | 36 | 0 | 0 | 36 | 0 | 0 |") {
 		t.Errorf("the table: %s", table)
 	}
+	// A log the stub answered, as its record tells, admits nothing: of the controls, the letters and
+	// their judge.
+	for i, log := range []*bool{&controls.log.Run.Stub, &good.Letter.log.Run.Stub, &good.Judge.log.Run.Stub} {
+		*log = true
+		if d := AdmitLetter(controls, []LetterSet{good}); d.Stage != "" || len(d.Why) != 1 || !strings.Contains(d.Why[0], "the stub") {
+			t.Errorf("log %d of the stub: %+v", i, d.Why)
+		}
+		*log = false
+	}
 	// Requests in regional tags of the two languages count as those languages.
 	regional := letterLog(t, "haiku-medium", runner.Stub)
 	for i := range regional.Run.Cases {

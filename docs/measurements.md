@@ -1269,7 +1269,7 @@ The estimate of "The set of words":
 | `CallRubric` | Haiku 5.5 · `medium` | 15 | 1,398 | 962 | 500 | 0.00062 | 4.6 s |
 
 The rounded averages of input and output are the expected tokens of `price.go`. At the prices of sources 1.3, an essay by Haiku in two calls is about $0.0009, near the $0.0008 of version 1 (measurements 3.11), and a workbook page by the pair about $0.030, by Haiku alone in the mode `single` about $0.001.
-- **What it does not say:** 20 pages and 15 essays are a small sample of synthetic work, one repeat, not the admission sets; the runs of Д17 on Haiku, by 2027-01-17, give the averages of admission.
+- **What it does not say:** 20 pages and 15 essays are a small sample of synthetic work, one repeat, not the admission sets.
 
 ### 3.20. Reading a sheet on the site against eval, and the price of a check, 2026-11-17
 
@@ -1380,7 +1380,7 @@ Each run checked that the prompt the library asks reads no worse than the eval p
 | `SubmitWork` | Opus 5.5 | 5 | 1,514 | 212 | 135 | 0.01029 | 3.9 s |
 
 - **The expected tokens** of `price.go`: the finding's input 1,820 for every model; the statement's and the solution's 1,520, `SubmitWork`'s Opus, whose calls were these two and the reading; the reading's 910, a crop of work and its text, as Haiku's calls of the reading alone gave. The output of Haiku at `high` is above what its calls at the efforts the author tried gave — 450 for the finding, 500 for the statement and the solution, 60 for the reading —, and Sonnet's is Opus's where Sonnet has no line: 150 and 130 for the finding, 260 for the statement and the solution, 100 for the reading.
-- **What it does not say:** a few dozen calls of one person's pages, at the efforts of the debug mode, not the cascade's; the eval of Д21 and Д22, when paid runs return, gives the averages of admission (Д23).
+- **What it does not say:** a few dozen calls of one person's pages, at the efforts of the debug mode, not the cascade's; the eval of Д21 and Д22, when paid runs return, gives the averages of admission.
 
 ### 3.26. A probe of the drawing of grown-up mode, 2026-11-24
 

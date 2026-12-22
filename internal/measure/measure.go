@@ -184,7 +184,7 @@ func New(part string, sheets []Sheet, judges []Judge, repeats int, v judge.Versi
 		judged = append(judged, JudgeRecord{Name: j.Name, Model: j.Model.ID, Effort: j.Effort, NoThinking: j.NoThinking, InputUSD: j.Model.Input, OutputUSD: j.Model.Output})
 	}
 	r.Record = func(h runner.Head) any {
-		return RunRecord{Kind: "run", Time: h.Time, Part: part, Judges: judged, Repeats: repeats, MaxUSD: h.MaxUSD, Estimate: h.Estimate,
+		return RunRecord{Kind: "run", Time: h.Time, Part: part, Judges: judged, Repeats: repeats, MaxUSD: h.MaxUSD, Estimate: h.Estimate, Stub: h.Stub,
 			Prompt: judge.Fingerprint(v), PromptVersion: v}
 	}
 	for rep := 1; rep <= repeats; rep++ {
@@ -240,6 +240,7 @@ type (
 		Repeats       int             `json:"repeats"`
 		MaxUSD        float64         `json:"max_usd"`
 		Estimate      runner.Estimate `json:"estimate"`
+		Stub          bool            `json:"stub,omitempty"`
 		Prompt        string          `json:"prompt"`
 		PromptVersion judge.Version   `json:"prompt_version,omitempty"`
 	}

@@ -160,23 +160,26 @@ func PaperBreach(text, language string, tasks []PaperWordsTask) string {
 
 // leaks tells whether a text names the hidden answer of a task, by the leak check of module-kit:
 // each number the answer holds is a key of its own, which the text holds when it holds that value
-// in any notation, and the statements and the values read are what the learner sees, so a number
-// either holds is not searched for. An answer of no number of two letters or more, as a word, is
+// in any notation. The learner sees the task's own statement and wrote the values read, so a number
+// either holds is not searched for; one that another task prints is, since beside that task it is
+// no answer. An answer of no number of two letters or more, as a word, is
 // searched for as a phrase, unless the learner sees it; a single letter, the label of an option, is
 // in too many words to search for.
 func leaks(text string, tasks []PaperWordsTask) bool {
-	task := formatv0.Task{}
-	var seen []string
+	var read []string
 	for _, t := range tasks {
-		for _, s := range []string{t.Statement, t.Read} {
+		read = append(read, t.Read)
+	}
+	for _, t := range tasks {
+		task := formatv0.Task{}
+		var seen []string
+		for _, s := range append([]string{t.Statement}, read...) {
 			if s != "" {
 				text := formatv0.Text(s)
 				task.Statement = append(task.Statement, formatv0.StatementPart{Text: &text})
 				seen = append(seen, strings.ToLower(s))
 			}
 		}
-	}
-	for _, t := range tasks {
 		numbers := leak.Numbers(t.Answer)
 		for _, value := range numbers {
 			if number := (&paperv1.Answer{Kind: &paperv1.Answer_Number{Number: &paperv1.Number{Value: value}}}); paper.Breach(number) == "" {
@@ -187,9 +190,11 @@ func leaks(text string, tasks []PaperWordsTask) bool {
 		if len(numbers) == 0 && utf8.RuneCountInString(word) > 1 && !slices.ContainsFunc(seen, func(s string) bool { return strings.Contains(s, strings.ToLower(word)) }) {
 			task.LeakPhrases = append(task.LeakPhrases, formatv0.Text(word))
 		}
+		if search, err := leak.For(task); err != nil || len(search.In(text)) > 0 {
+			return true
+		}
 	}
-	search, err := leak.For(task)
-	return err != nil || len(search.In(text)) > 0
+	return false
 }
 
 // openings are the platform's fallback texts of the opening question of a task from paper, which

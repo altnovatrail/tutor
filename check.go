@@ -61,6 +61,10 @@ type PaperChecked struct {
 // SlotChecked is the Check of one task of the frame, by its number from 1:
 //   - Verdict is "correct", "incorrect", "unreadable" or "no_answer", the model's, and Confidence
 //     "low", "medium" or "high";
+//   - Reason is why an unreadable answer is not read, "illegible", "ambiguous" or
+//     "several_final_answers", and "" for any other verdict;
+//   - Printed is the task as printed, as the model copied it: what the learner sees, so that a value
+//     it holds is no leak;
 //   - Read is the learner's answer as the model read it, "" for none, and ReadBox its box in whole
 //     thousandths of the work, nil when nothing was read;
 //   - Assumptions are what the model took for given that the statement does not say;
@@ -70,6 +74,7 @@ type PaperChecked struct {
 type SlotChecked struct {
 	Task                      int
 	Verdict, Confidence, Read string
+	Reason, Printed           string
 	ReadBox                   *observationv1.CropBox
 	Assumptions               []string
 	Errors                    []CheckError
@@ -90,7 +95,7 @@ type CheckError struct {
 // (provider.Photo), fitted to each model, and the work as the PNG it is, never shrunk, so that its
 // boxes are those of the picture app holds. Once the cascade is over, the tutor's words and each
 // rung are searched for the hidden answer of every task not yet correct, a number the learner wrote
-// in a slot being no leak (PaperBreach's search): words that name one are left out, and such a rung
+// in a slot or the page prints in a task being no leak (PaperBreach's search): words that name one are left out, and such a rung
 // is its fallback text. A count of tasks below 0 or above 20, a crop that is no picture and a work
 // that is no PNG fail before any call.
 func (t *Tutor) CheckPaper(ctx context.Context, c PaperCheck) PaperChecked {
@@ -181,18 +186,23 @@ func sure(c *checking.Check) bool {
 
 // checked is the Check as the library gives it, its tutor's words and rungs held to the leak check:
 // the hidden answer of each task not yet correct is searched for, and what every slot read is the
-// learner's, so no leak.
+// learner's, and what the page prints of the task is before their eyes, so neither is a leak. The
+// model that solved the task tells what is printed, so an equation or a sum, which it may have written
+// out solved, tells nothing.
 func checked(c *checking.Check, language string, out Outcome) PaperChecked {
 	got := PaperChecked{TutorWords: c.TutorWords, Outcome: out}
 	var tasks []PaperWordsTask
 	for _, s := range c.Slots {
-		slot := SlotChecked{Task: s.Task, Verdict: s.Verdict, Confidence: s.Confidence, Read: s.Read, ReadBox: s.ReadBox,
+		slot := SlotChecked{Task: s.Task, Verdict: s.Verdict, Confidence: s.Confidence, Reason: s.Reason, Printed: s.Printed, Read: s.Read, ReadBox: s.ReadBox,
 			Assumptions: s.Assumptions, Errors: []CheckError{}, Solution: s.Solution, Answer: s.Answer}
 		for _, e := range s.Errors {
 			slot.Errors = append(slot.Errors, CheckError{Box: e.Box, Where: e.Where, Kind: e.Kind, Note: e.Note})
 		}
 		got.Slots = append(got.Slots, slot)
 		task := PaperWordsTask{Read: s.Read}
+		if !strings.Contains(s.Printed, "=") {
+			task.Statement = s.Printed
+		}
 		if s.Verdict != checking.VerdictCorrect {
 			task.Answer = s.Answer
 		}

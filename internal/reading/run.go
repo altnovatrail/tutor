@@ -227,7 +227,7 @@ func New(part string, sets []string, chosen []sheets.Chosen, readers []Reader, r
 		records = append(records, rd.Record())
 	}
 	r.Record = func(h runner.Head) any {
-		return RunRecord{Kind: "run", CallKind: CallKind, Time: h.Time, Part: part, Sets: sets, Readers: records, Repeats: repeats, Reads: cut.Names(), MaxUSD: h.MaxUSD, Estimate: h.Estimate,
+		return RunRecord{Kind: "run", CallKind: CallKind, Time: h.Time, Part: part, Sets: sets, Readers: records, Repeats: repeats, Reads: cut.Names(), MaxUSD: h.MaxUSD, Estimate: h.Estimate, Stub: h.Stub,
 			Prompt: Fingerprint(), PromptVersion: Version, Runner: h.Runner, ModuleKit: h.ModuleKit, Refused: h.Refused}
 	}
 	add := func(rd Reader, rep int, proto *step) {
@@ -427,6 +427,7 @@ type (
 		Reads         []string        `json:"reads"`
 		MaxUSD        float64         `json:"max_usd"`
 		Estimate      runner.Estimate `json:"estimate"`
+		Stub          bool            `json:"stub,omitempty"`
 		Prompt        string          `json:"prompt"`
 		PromptVersion int             `json:"prompt_version"`
 		// Runner and ModuleKit are the versions of the build that ran, and Refused the samples it

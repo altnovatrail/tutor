@@ -34,6 +34,7 @@ func runDraw(args []string, stdout, stderr io.Writer, now func() time.Time) int 
 	f.add(flags)
 	seed := flags.Uint64("seed", 1, "the number the hands of the drawn sheets come from")
 	shift := flags.Float64("shift", synth.SimilarShift, "how far toward the digit of its pair the answer's last digit of a sheet of the scenario similar-digits is drawn, from 0, the font's digit, to 1, its pair's")
+	stack := flags.Bool("stack", false, "write every fraction of a line of the sheets, as 8/3, stacked, its numerator running into the bar")
 	pngDir := flags.String("png", "", "also save the final picture of each sheet drawn and its frame before each erasure, as PNG, in this directory, out of git and not among the sheets; of the pages, the crops at 32 px, in synthetic or out of the work tree")
 	pagesFile := flags.String("workbook", "", "draw the pages of this file of the workbook, in place of sheets, into -dir, by default synthetic/ and the file's name")
 	if code, ok := parse(flags, args, stderr); !ok {
@@ -43,6 +44,10 @@ func runDraw(args []string, stdout, stderr io.Writer, now func() time.Time) int 
 		return drawOwn(set, f.dir, *pagesFile, *seed, *pngDir, stdout, stderr)
 	}
 	if !f.usable("tutor-eval draw", stderr) {
+		return exitUsage
+	}
+	if *stack && given(flags)["shift"] {
+		_, _ = fmt.Fprintln(stderr, "tutor-eval draw: -stack writes the fractions of sheets, and -shift the near key's: give one")
 		return exitUsage
 	}
 	if *shift < 0 || *shift > 1 {
@@ -94,7 +99,7 @@ func runDraw(args []string, stdout, stderr io.Writer, now func() time.Time) int 
 			kept = append(kept, sh.Plan.Number)
 			continue
 		}
-		data, s, err := drawSheet(sh.Plan, f.plan, bank, *seed, *shift)
+		data, s, err := drawSheet(sh.Plan, f.plan, bank, *seed, *shift, *stack)
 		if err != nil {
 			_, _ = fmt.Fprintf(stderr, "tutor-eval draw: sheet %d is drawn wrong, and nothing more is saved: %v\n", sh.Plan.Number, err)
 			return exitFail
@@ -146,7 +151,7 @@ func runDraw(args []string, stdout, stderr io.Writer, now func() time.Time) int 
 // their file's (drawnDir), and the crops into pngDir when -png is given. It refuses the flags of
 // the sheets.
 func drawOwn(set map[string]bool, dir, file string, seed uint64, pngDir string, stdout, stderr io.Writer) int {
-	for _, name := range []string{"bank", "plan", "shift"} {
+	for _, name := range []string{"bank", "plan", "shift", "stack"} {
 		if set[name] {
 			_, _ = fmt.Fprintf(stderr, "tutor-eval draw: -%s is for the sheets, and -workbook draws its own file\n", name)
 			return exitUsage
@@ -228,8 +233,12 @@ func pictures(s *sample.Sample, file string) ([]picture, error) {
 // drawSheet draws a plan sheet from the seed and writes it as a sample of the protocol, its ID of the
 // plan's file and the shift: the file's bytes, and the sheet as the runner reads it back from them,
 // which the pictures are drawn of.
-func drawSheet(sh *sample.PlanSheet, plan string, bank *evalsample.Bank, seed uint64, shift float64) ([]byte, *sample.Sample, error) {
+func drawSheet(sh *sample.PlanSheet, plan string, bank *evalsample.Bank, seed uint64, shift float64, stack bool) ([]byte, *sample.Sample, error) {
 	drawn := synth.SheetLeaning(sh, seed, shift)
+	if stack {
+		// The name of a plan drawn stacked tells its samples from those of the plan drawn in the line.
+		drawn, plan = synth.SheetStacked(sh, seed), strings.TrimSuffix(filepath.Base(plan), filepath.Ext(plan))+"-stacked"
+	}
 	if err := drawnRight(drawn, sh, bank.Bank); err != nil {
 		return nil, nil, err
 	}

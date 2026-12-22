@@ -201,3 +201,43 @@ func TestNearSheets(t *testing.T) {
 		t.Errorf("a near plan of 100 sheets: %v", err)
 	}
 }
+
+// The tasks of fractions have a fraction for their key and for their false key, and their two sheets
+// are the correct one and the one whose answer is the false key; code draws each in the line and
+// stacked, with the plan's markup either way and more strokes stacked in another place.
+func TestFractionSheets(t *testing.T) {
+	bank, plan, err := gen.FractionSheets(15, 1, "frac")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(bank.Tasks) != 15 || len(plan.Sheets) != 30 {
+		t.Fatalf("%d tasks and %d sheets", len(bank.Tasks), len(plan.Sheets))
+	}
+	drawable(t, bank, plan, 0.1)
+	for i, task := range bank.Tasks {
+		right, wrong := plan.Sheets[2*i], plan.Sheets[2*i+1]
+		if !strings.Contains(task.Key, "/") || len(task.FalseKeys) != 1 || !strings.Contains(task.FalseKeys[0].Key, "/") ||
+			!sameJSON(t, right.Lines, task.Solution) || !sameJSON(t, wrong.Lines, task.FalseKeys[0].Solution) {
+			t.Errorf("%s: %+v, the sheets %+v and %+v", task.ID, task, right, wrong)
+		}
+	}
+	for i := range plan.Sheets {
+		sh := &plan.Sheets[i]
+		s := synth.SheetStacked(sh, 1)
+		if err := s.Check(); err != nil {
+			t.Fatalf("sheet %d: %v", sh.Number, err)
+		}
+		if err := s.CheckWithBank(bank); err != nil {
+			t.Fatalf("sheet %d: %v", sh.Number, err)
+		}
+		if diffs := sheets.Differences(sh, s); len(diffs) > 0 {
+			t.Errorf("sheet %d, stacked: off the plan: %+v", sh.Number, diffs)
+		}
+		if sameJSON(t, s.Strokes, synth.Sheet(sh, 1).Strokes) {
+			t.Errorf("sheet %d is drawn stacked as in the line", sh.Number)
+		}
+	}
+	if _, _, err := gen.FractionSheets(50, 1, "x"); !errors.Is(err, gen.ErrTasks) {
+		t.Errorf("a plan of 100 sheets of fractions: %v", err)
+	}
+}

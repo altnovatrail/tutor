@@ -100,8 +100,8 @@ type kind struct {
 
 // kinds are the kinds of call of the library. The expected tokens of the sheet, the words and the
 // words after a correct answer are those of the runs that admitted them, on the prompts they have
-// now. The workbook was admitted by the author's word, without a run: its tokens are
-// the averages of the runs that tried its prompt now. The
+// now. The workbook is on no entry of the list: its tokens are the averages of
+// the runs that tried its prompt now. The
 // calls of a task from paper, admitted by the author's word too, had no run: theirs
 // are an estimate from the calls of the author's own pages, for each model of their cascade, so
 // that api reserves all three attempts; the finding's add those of the orientation before
@@ -232,6 +232,13 @@ var kinds = map[Call]kind{
 // model may be of, which api names in its record of the debug mode.
 func Calls() []Call {
 	return slices.Sorted(maps.Keys(kinds))
+}
+
+// ExpectedTokens are the input and output tokens a call of a kind is expected to take of a model, by
+// its exact ID, the cache counted in as input: what Price expects of it; false for a model with none.
+func ExpectedTokens(c Call, model string) (in, out int64, known bool) {
+	t, known := kinds[c].expected[model]
+	return t.in, t.out, known
 }
 
 // asked are the models of an entry a call of the kind asks: the first models of them when the kind

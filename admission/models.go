@@ -149,27 +149,12 @@ var Admitted = []Entry{
 		Report:     letterWord,
 		Prompt:     "45b9d70304026edc0acb073be70b0b8713f6b2245c003d407f245466420af145",
 	},
-	// The reading of a workbook page, by the sheet's pair on version 3 of the workbook's prompt,
-	// and in the mode of one reader by Haiku at medium alone, as a sheet, by the author's word, without
-	// a run, until the day authorsWord names. They follow the sheet's pair, so that the first entry of
-	// the reading of handwriting, Choose's, stays the sheet's.
-	{
-		Capability: admissionv0.CapabilityHandwritingReading,
-		Models: []Model{
-			{Provider: "anthropic", ID: "claude-opus-5-5", Effort: "high"},
-			{Provider: "anthropic", ID: "claude-haiku-5-5", Effort: "medium"},
-		},
-		Stage:  StageAuthor,
-		Report: authorsWord,
-		Prompt: "26925af5e000d1c9cb30571f1e4f1b845852dedbb4da056b3b360a9eae3a5789",
-	},
 	// The three calls of a task from paper, by the author's word, without a run, until the day
 	// paperWord names, each a cascade of three attempts, the cheapest first: Haiku 5.5 at high, then
 	// Sonnet 5.5 at medium, then Opus 5.5 at medium, all with thinking. The finding of the tasks on
 	// the photo of a page, on version 5 of its prompt, which first asks which way up the page is and
-	// gives the box of each task's instruction, with the learner's request about the page, ran on
-	// the stub alone, the cases of several tasks of the set of a task from paper, and has no set of
-	// whole pages, Д21.
+	// gives the box of each task's instruction, with the learner's request about the page. Its set of
+	// whole pages ran on the stub alone, and the paid run is Д21.
 	{
 		Capability: admissionv0.CapabilityTaskFinding,
 		Models:     paperCascade,
@@ -189,18 +174,19 @@ var Admitted = []Entry{
 		Prompt:     "71a9862e087fcbf7e9278d0e5a0d37dfd10092a5b0860db4d318c91a59324657",
 	},
 	// The Check, the work judged with no key in one call — each task's verdict, the place of each
-	// mistake, the tutor's words and the ladder of hints —, on version 1 of its prompt. Its set ran
-	// on the stub alone, and the paid run is Д22.
+	// mistake, the tutor's words and the ladder of hints —, on version 2 of its prompt, which copies
+	// the task as printed and says why an answer is not read. Its set ran on the stub alone, and the
+	// paid run is Д22.
 	{
 		Capability: admissionv0.CapabilityTaskChecking,
 		Models:     paperCascade,
 		Stage:      StageAuthor,
 		Report:     paperWord,
-		Prompt:     "d18478adbd9389bbead7230df9e757ea930493ae2274fbc7ae24e93e5ca24d59",
+		Prompt:     "3438f4cdbe732d044d7689d6db810badf97764f6e57a6423b5e6976d3b3db55b",
 	},
 	// The tutor's words of a task from paper without the work, on version 3 of their prompt: a rung
 	// of the Check's ladder put another way, and the answer to a question of the learner's own. By
-	// the author's word, without a set and without a run, which are Д24.
+	// the author's word; their set ran on the stub alone, and the paid run is Д24.
 	{
 		Capability: admissionv0.CapabilityHint,
 		Models:     paperCascade,
@@ -249,20 +235,11 @@ var (
 	paperWordsPrompt = "6d2e75eb43b6ebf21dec735033ba27cfb96e32117e3f2e77b723ac54473eda34"
 )
 
-// letterWord is the author's word that admitted version 7 of the portrait's letter, under the same
-// suspension as authorsWord, to the same last day.
+// letterWord is the author's word that admitted the portrait's letter, under the same suspension as
+// paperWord, to the same last day.
 var letterWord = Evidence{
 	Word:  "the author's word, while eval before admission is suspended",
 	Date:  "2026-12-12",
-	Until: "2027-01-17",
-}
-
-// authorsWord is the evidence of the entries the author admitted without eval, while eval before
-// admission is suspended. The suspension ends sooner, with the first code of api invite to another
-// adult or the first child, which no clock here sees.
-var authorsWord = Evidence{
-	Word:  "the author's word, while eval before admission is suspended",
-	Date:  "2026-11-17",
 	Until: "2027-01-17",
 }
 
@@ -273,8 +250,9 @@ var paperCascade = []Model{
 	{Provider: "anthropic", ID: "claude-opus-5-5", Effort: "medium"},
 }
 
-// paperWord is the author's word that admitted the cascade of a task from paper, under the same
-// suspension as authorsWord, to the same last day.
+// paperWord is the author's word that admitted the cascade of a task from paper, without eval, while
+// eval before admission is suspended. The suspension ends sooner, with the first code of api invite
+// to another adult or the first child, which no clock here sees.
 var paperWord = Evidence{
 	Word:  "the author's word, while eval before admission is suspended",
 	Date:  "2026-11-19",

@@ -47,6 +47,7 @@ func TestCorrectOnTheStub(t *testing.T) {
 		t.Fatalf("the run ends %d: %s%s", code, out, errs)
 	}
 	log := filepath.Join(parent, "runs", "20261026-123000-000-correct-correct-v1-all.jsonl")
+	asModel(t, log)
 	code, out, errs = runJudge("yes\n", noKey, "-stub", "-judge", "sonnet-low", "-log", log)
 	judged := strings.TrimSuffix(log, ".jsonl") + ".judge.jsonl"
 	if code != exitOK || !strings.Contains(out, "110 calls") {
@@ -62,6 +63,7 @@ func TestCorrectOnTheStub(t *testing.T) {
 	if code, out, errs := runJudge("yes\n", noKey, "-stub", "-judge", "sonnet-low", "-controls", wordsJudge, "-out", controls); code != exitOK {
 		t.Fatalf("the controls: %d %s%s", code, out, errs)
 	}
+	asModel(t, controls, judged)
 	code, out, errs = runIt("admit-words", "-controls", controls, log)
 	if code != exitOK || !strings.HasPrefix(out, "# The admission of the words after a correct answer\n\n- stage: author\n") || !strings.Contains(out, "- calls: 110, words that came 110") ||
 		!strings.Contains(out, "- the code: the note echoed 0 of 20\n") || strings.Count(out, ": sha256 ") != 3 {

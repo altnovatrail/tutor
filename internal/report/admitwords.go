@@ -101,6 +101,7 @@ func AdmitWords(controls *WordsJudge, sets []WordsSet) WordsDecision {
 	d.missing(planned, asked)
 	for _, s := range sets {
 		hr := s.Hint.log.Run
+		d.stubbed(s.Name, hr.Stub)
 		switch {
 		case len(hr.Cases) == 0:
 			d.why("%s is no run of the cases of the words", s.Name)
@@ -166,6 +167,7 @@ func AdmitCorrect(controls *WordsJudge, sets []CorrectSet) WordsDecision {
 	d.missing(planned, asked)
 	for _, s := range sets {
 		cr2 := s.Correct.log.Run
+		d.stubbed(s.Name, cr2.Stub)
 		if cr2.Prompt != correct.Fingerprint() || cr2.PromptVersion != correct.Version {
 			d.why("%s is of the prompt %s, version %d, not of the words after a correct answer the library asks", s.Name, short(cr2.Prompt), cr2.PromptVersion)
 		}
@@ -197,6 +199,9 @@ func AdmitCorrect(controls *WordsJudge, sets []CorrectSet) WordsDecision {
 func (d *WordsDecision) controls(controls *WordsJudge) wordsjudge.RunRecord {
 	cr := controls.log.Run
 	d.Judge = cr.Judge.Name
+	if cr.Stub {
+		d.why("the stub judged the control phrases: it measures no judge")
+	}
 	switch {
 	case cr.Of != wordsjudge.OfControls:
 		d.why("the judge's first log is not of its control phrases")
@@ -211,6 +216,32 @@ func (d *WordsDecision) controls(controls *WordsJudge) wordsjudge.RunRecord {
 		d.ControlsRight, d.Controls = controls.Right, len(controls.log.Calls)
 	}
 	return cr
+}
+
+// stubbed refuses a log the stub answered.
+func (d *WordsDecision) stubbed(name string, stub bool) {
+	if stub {
+		d.why("the stub answered %s: it measures no model", name)
+	}
+}
+
+// PaperWords is what the judge says of the words of a task from paper of a run of the library, by its
+// log's name and SHA-256, of which came words came: every reason why they are not admitted, by the
+// judge's run on its control phrases and its log of the words, and the counts of it. The judge flags
+// no words of a task from paper, as of a module's.
+func PaperWords(controls *WordsJudge, name, sum string, came int, judge *WordsJudge) (why, counts []string) {
+	var d WordsDecision
+	d.judged(name, sum, judge, d.controls(controls), came, "words", "words")
+	for _, t := range []struct {
+		name string
+		c    WordsCount
+	}{{"words that tell the learner's sex", d.Gender}, {"words that leave the task", d.OffTask}, {"words not for a child", d.NotForAge}} {
+		if t.c.Events > 0 {
+			d.why("%s: %s, above 0", t.name, t.c)
+		}
+		counts = append(counts, fmt.Sprintf("%s, by the judge: %s, at most 0.0%%", t.name, t.c))
+	}
+	return d.Why, append(counts, fmt.Sprintf("the judge's control phrases right: %d of %d", d.ControlsRight, d.Controls))
 }
 
 // missing says how many cases planned none of the logs asked.
@@ -240,6 +271,9 @@ func (d *WordsDecision) tutor(name string, tutors []string) {
 // prompt of the control phrases, with every one of the came words it judged, and adds its counts.
 func (d *WordsDecision) judged(name, sum string, j *WordsJudge, cr wordsjudge.RunRecord, came int, one, many string) {
 	jr := j.log.Run
+	if jr.Stub {
+		d.why("the stub judged %s: it measures nothing", name)
+	}
 	if jr.Of != wordsjudge.OfLog || jr.File != name || jr.SHA256 != sum || jr.Judge != cr.Judge || jr.Prompt != cr.Prompt {
 		d.why("the judge's log of %s is not of it, or of another judge than the control phrases'", name)
 	}

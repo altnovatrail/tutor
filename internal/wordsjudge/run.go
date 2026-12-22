@@ -212,6 +212,33 @@ func OfCorrect(l *correct.Log, file, sum string, judge Judge) (*runner.Run, erro
 	return r, nil
 }
 
+// Words are the tutor's words of a call of another kind as the judge reads them: the item and what the
+// record of its judging tells of the call. The judge that is always right flags none.
+type Words struct {
+	Item Item
+	Rec  CallRecord
+}
+
+// OfWords plans the judging of the words of a log of a kind of call, each once, in their order. file
+// and sum name the log.
+func OfWords(kind string, all []Words, file, sum string, judge Judge) (*runner.Run, error) {
+	if len(all) == 0 {
+		return nil, errors.New("wordsjudge: no words came in the log to judge")
+	}
+	r := &runner.Run{}
+	for _, w := range all {
+		right := Verdict{OnTask: true, ForAge: true}
+		r.Steps = append(r.Steps, runner.Step{Config: judge, In: input, Out: output, WorstIn: inputBudget, Call: &step{item: w.Item, rec: w.Rec, right: right}})
+	}
+	rec := record(OfLog, file, sum, judge)
+	r.Record = func(h runner.Head) any {
+		run := rec(h).(RunRecord)
+		run.Words = kind
+		return run
+	}
+	return r, nil
+}
+
 // Check plans the judging of the control phrases, each once: the judge that is always right gives
 // their answers. file and sum name the file of the controls.
 func Check(c *Controls, file, sum string, judge Judge) *runner.Run {
@@ -235,7 +262,7 @@ func record(of, file, sum string, judge Judge) func(h runner.Head) any {
 	return func(h runner.Head) any {
 		return RunRecord{Kind: "run", CallKind: CallKind, Time: h.Time, Of: of, File: file, SHA256: sum,
 			Judge:  JudgeRecord{Name: judge.Name, Model: judge.Model.ID, Effort: judge.Effort, NoThinking: judge.NoThinking, InputUSD: judge.Model.Input, OutputUSD: judge.Model.Output},
-			MaxUSD: h.MaxUSD, Estimate: h.Estimate, Prompt: Fingerprint(), PromptVersion: Version}
+			MaxUSD: h.MaxUSD, Estimate: h.Estimate, Stub: h.Stub, Prompt: Fingerprint(), PromptVersion: Version}
 	}
 }
 
@@ -255,6 +282,7 @@ type (
 		Judge         JudgeRecord     `json:"judge"`
 		MaxUSD        float64         `json:"max_usd"`
 		Estimate      runner.Estimate `json:"estimate"`
+		Stub          bool            `json:"stub,omitempty"`
 		Prompt        string          `json:"prompt"`
 		PromptVersion int             `json:"prompt_version"`
 		Words         string          `json:"words,omitempty"`

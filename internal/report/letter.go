@@ -254,6 +254,9 @@ func AdmitLetter(controls *LetterJudge, sets []LetterSet) LetterDecision {
 		Goal: map[string]int{}, Rich: map[string]int{}}
 	cr := controls.log.Run
 	d.Judge = cr.Judge.Name
+	if cr.Stub {
+		d.why("the stub judged the control letters: it measures no judge")
+	}
 	switch {
 	case cr.Of != letterjudge.OfControls:
 		d.why("the judge's first log is not of its control letters")
@@ -302,6 +305,9 @@ func AdmitLetter(controls *LetterJudge, sets []LetterSet) LetterDecision {
 	}
 	for _, s := range sets {
 		l := s.Letter.log
+		if l.Run.Stub {
+			d.why("the stub answered %s: it measures no model", s.Name)
+		}
 		if l.Run.Prompt != letter.Fingerprint() || l.Run.PromptVersion != letter.Version {
 			d.why("%s is of the prompt %s, version %d, not of the letter the library asks", s.Name, short(l.Run.Prompt), l.Run.PromptVersion)
 		}
@@ -333,6 +339,9 @@ func AdmitLetter(controls *LetterJudge, sets []LetterSet) LetterDecision {
 			continue
 		}
 		jr := s.Judge.log.Run
+		if jr.Stub {
+			d.why("the stub judged %s: it measures nothing", s.Name)
+		}
 		if jr.Of != letterjudge.OfLog || jr.File != s.Name || jr.SHA256 != s.SHA256 || jr.Judge != cr.Judge || jr.Prompt != cr.Prompt {
 			d.why("the judge's log of %s is not of it, or of another judge than the control letters'", s.Name)
 		}

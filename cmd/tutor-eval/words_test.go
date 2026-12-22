@@ -243,12 +243,18 @@ func TestAdmitWordsCommand(t *testing.T) {
 		t.Fatalf("the run ends %d: %s%s", code, out, errs)
 	}
 	log := filepath.Join(parent, "runs", "20261026-123000-000-hint-words-v1-all.jsonl")
+	asModel(t, log)
 	controls := filepath.Join(parent, "runs", "controls.jsonl")
 	for _, args := range [][]string{{"-stub", "-judge", "sonnet-low", "-log", log}, {"-stub", "-judge", "sonnet-low", "-controls", wordsJudge, "-out", controls}} {
 		if code, out, errs := runJudge("yes\n", noKey, args...); code != exitOK {
 			t.Fatalf("judge-words %v = %d: %s%s", args, code, out, errs)
 		}
 	}
+	// The rule takes no log of the stub, and says so.
+	if code, out, _ := runIt("admit-words", "-controls", controls, log); code != exitOK || !strings.Contains(out, "- stage: none\n") || !strings.Contains(out, "the stub judged the control phrases") {
+		t.Errorf("admit-words on the stub's logs = %d: %s", code, out)
+	}
+	asModel(t, controls, strings.TrimSuffix(log, ".jsonl")+".judge.jsonl")
 	code, out, errs := runIt("admit-words", "-controls", controls, log)
 	if code != exitOK || !strings.Contains(out, "- stage: author\n") || !strings.Contains(out, "- judge: sonnet-low, right on 63 of 63 control phrases\n") ||
 		!strings.Contains(out, "- calls: 150, hints that came 150") || strings.Count(out, ": sha256 ") != 3 {

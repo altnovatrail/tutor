@@ -1,0 +1,203 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/altnovatrail/tutor/internal/paperset"
+	"github.com/altnovatrail/tutor/internal/runner"
+	"github.com/altnovatrail/tutor/provider"
+)
+
+// admissionIt runs the command with what the author types, without a key.
+func admissionIt(typed string, args ...string) (int, string, string) {
+	var stdout, stderr bytes.Buffer
+	code := runAdmission(context.Background(), args, strings.NewReader(typed), &stdout, &stderr, func(string) string { return "" }, time.Now)
+	return code, stdout.String(), stderr.String()
+}
+
+// The stages that ask no picture run on the stub within the cap: the table of estimates first, then a
+// log a stage, the judge's of the words after them, and what the rules say, which take no log of the
+// stub. The same command finds them whole and asks nothing.
+func TestAdmissionOnTheStub(t *testing.T) {
+	t.Chdir("../..")
+	dir := filepath.Join(t.TempDir(), "admission")
+	args := []string{"-stub", "-out", dir, "-only", "words-judge,paper-words, paper-words-judge"}
+	if code, out, errs := admissionIt("no\n", args...); code != exitOK || !strings.Contains(out, "The run is not started.") || errs != "" {
+		t.Fatalf("a no ends %d:\n%s%s", code, out, errs)
+	}
+	code, out, errs := admissionIt("yes\n", args...)
+	if code != exitOK || errs != "" {
+		t.Fatalf("the run ends %d:\n%s%s", code, out, errs)
+	}
+	for _, says := range []string{"words-judge ", "paper-words-judge ", "Its cap is $30.00, of which $0.00 is spent.", "words-judge: 63 calls made", "paper-words: 144 calls made", "paper-words-judge: 144 calls made"} {
+		if !strings.Contains(out, says) {
+			t.Errorf("the run does not say %q:\n%s", says, out)
+		}
+	}
+	if strings.Contains(out, "finding") {
+		t.Errorf("a stage not chosen is asked:\n%s", out)
+	}
+	told, err := os.ReadFile(filepath.Join(dir, "admission.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, says := range []string{"this run measures no model", "| 03-finding.jsonl | not asked | |", "- the stub answered the run: it measures no model", "words that name the hidden answer, before the check: 0 of 144, at most 1.0%", "- the stub judged the control phrases: it measures no judge", "words that leave the task, by the judge: 0 of 144"} {
+		if !strings.Contains(string(told), says) {
+			t.Errorf("admission.md does not say %q:\n%s", says, told)
+		}
+	}
+	if code, out, errs := admissionIt("", args...); code != exitOK || strings.Contains(out, "Type yes") || strings.Count(out, "  done") != 3 {
+		t.Errorf("the run again ends %d:\n%s%s", code, out, errs)
+	}
+	// What the logs spent counts toward the cap of what is left.
+	if code, out, errs := admissionIt("yes\n", "-stub", "-out", dir, "-only", "statement", "-max-usd", "1"); code != exitFail || !strings.Contains(errs, "the estimate is above the cap") {
+		t.Errorf("a cap mostly spent ends %d:\n%s%s", code, out, errs)
+	}
+}
+
+// A run stopped short tells why, and the same command goes on from its log.
+func TestAdmissionStopsAndGoesOn(t *testing.T) {
+	t.Chdir("../..")
+	a := &admissionRun{dir: filepath.Join(t.TempDir(), "admission"), stages: admissionStages(), planned: map[string]*runner.Run{}}
+	judge := a.stages[0]
+	asked := 0
+	refusing := func(ctx context.Context, st runner.Step, req provider.Request) (provider.Response, error) {
+		if asked++; asked == 3 {
+			return provider.Response{}, provider.ErrKeyRefused
+		}
+		return runner.Stub(ctx, st, req)
+	}
+	var out bytes.Buffer
+	stopped, err := a.ask(context.Background(), judge, refusing, false, 30, &out, time.Now)
+	if err != nil || !strings.HasPrefix(stopped, "the provider: ") {
+		t.Fatalf("a refused key stops by %q, %v", stopped, err)
+	}
+	if l, err := a.leftOf(judge, false, false); err != nil || l.whole || l.done == nil || l.done.Steps != 2 || l.Calls != 61 {
+		t.Fatalf("the log leaves %+v, %v", l, err)
+	}
+	if path, err := a.conclude(false); err != nil {
+		t.Error(err)
+	} else if data, _ := os.ReadFile(path); !strings.Contains(string(data), "stopped short") {
+		t.Errorf("admission.md tells no stop:\n%s", data)
+	}
+	// The cap of a stage is what the whole run has left.
+	if stopped, err = a.ask(context.Background(), judge, runner.Stub, false, 0.001, &out, time.Now); err != nil || !strings.HasPrefix(stopped, runner.StoppedByCap) {
+		t.Errorf("the cap stops by %q, %v", stopped, err)
+	}
+	if stopped, err = a.ask(context.Background(), judge, runner.Stub, false, 30, &out, time.Now); err != nil || stopped != "" {
+		t.Fatalf("the rest stops by %q, %v", stopped, err)
+	}
+	if spent, whole, err := a.spentOf(stageJudge); err != nil || !whole || spent <= 0 {
+		t.Errorf("the log spent %v, whole %v, %v", spent, whole, err)
+	}
+
+	// The judge of the words waits for them, and a judge wrong on a control phrase judges none.
+	words, judged := a.stages[len(a.stages)-2], a.stages[len(a.stages)-1]
+	if _, err := a.ask(context.Background(), judged, runner.Stub, false, 30, &out, time.Now); err == nil || !strings.Contains(err.Error(), "waits for paper-words") {
+		t.Errorf("the judge before the words: %v", err)
+	}
+	if stopped, err = a.ask(context.Background(), words, runner.Stub, false, 30, &out, time.Now); err != nil || stopped != "" {
+		t.Fatalf("the words stop by %q, %v", stopped, err)
+	}
+	verdict := func() string {
+		path, err := a.conclude(false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		data, _ := os.ReadFile(path)
+		return string(data)
+	}
+	if text := verdict(); strings.Contains(text, admittedText) || !strings.Contains(text, "the judge has not read the words to the end") {
+		t.Errorf("words no judge read:\n%s", text)
+	}
+	data, err := os.ReadFile(a.path(stageJudge))
+	if err != nil {
+		t.Fatal(err)
+	}
+	wrong := strings.Replace(string(data), `"gender":true`, `"gender":false`, 1)
+	if wrong == string(data) {
+		t.Fatal("no control phrase tells the sex")
+	}
+	if err := os.WriteFile(a.path(stageJudge), []byte(wrong), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	out.Reset()
+	if stopped, err = a.ask(context.Background(), judged, runner.Stub, false, 30, &out, time.Now); err != nil || stopped != "" || !strings.Contains(out.String(), "the judge is wrong on 1 of its control phrases") {
+		t.Errorf("a judge that is wrong: %q, %v, %s", stopped, err, out.String())
+	}
+	if err := os.WriteFile(a.path(stageJudge), data, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	delete(a.planned, stageJudge)
+	if stopped, err = a.ask(context.Background(), judged, runner.Stub, false, 30, &out, time.Now); err != nil || stopped != "" {
+		t.Fatalf("the judge stops by %q, %v", stopped, err)
+	}
+	if text := verdict(); !strings.Contains(text, admittedText) || !strings.Contains(text, "The judge has nothing against it.") {
+		t.Errorf("words the judge passes:\n%s", text)
+	}
+}
+
+// The pictured stages plan on the stub what the sets hold: a cascade of each case, its price at every
+// model asked, and the fractions drawn stacked, once.
+func TestAdmissionPlans(t *testing.T) {
+	t.Chdir("../..")
+	a := &admissionRun{dir: filepath.Join(t.TempDir(), "admission"), stages: admissionStages(), planned: map[string]*runner.Run{}}
+	calls := map[string]int{stageJudge: 63, stageFractions: 165, paperset.CallStatement: 40, stageWords: 144, stageJudged: 144}
+	total := 0.0
+	for _, s := range a.stages {
+		if s.name == "finding" || s.name == paperset.CallCheck {
+			continue // their pictures are many, and the packages of their sets draw them
+		}
+		l, err := a.leftOf(s, true, len(s.after) > 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if want, ok := calls[s.name]; ok && l.Calls != want {
+			t.Errorf("%s asks %d calls, want %d", s.name, l.Calls, want)
+		}
+		total += l.USD
+	}
+	if total <= 0 || total > admissionCeiling {
+		t.Errorf("the stages are expected to cost $%.2f", total)
+	}
+	drawn, _ := filepath.Glob(filepath.Join(a.dir, "fractions-sheets", "*.json"))
+	if len(drawn) != 30 {
+		t.Errorf("%d sheets of fractions are drawn", len(drawn))
+	}
+}
+
+func TestAdmissionRefuses(t *testing.T) {
+	t.Chdir("../..")
+	dir := t.TempDir()
+	for _, c := range []struct {
+		args []string
+		code int
+		says string
+	}{
+		{[]string{"-max-usd", "31"}, exitUsage, "at most 30, the ceiling"},
+		{[]string{"-max-usd", "0"}, exitUsage, "give more than 0"},
+		{[]string{"-only", "reading"}, exitUsage, `-only is "reading"`},
+		{[]string{"-out", "eval"}, exitUsage, "synthetic"},
+		{[]string{"-out", dir, "-only", stageJudge}, exitUsage, anthropicKeyVar + " is not set"},
+		{[]string{"-out", dir, "-only", stageJudge, "-max-usd", "0.01"}, exitFail, "the estimate is above the cap"},
+		{[]string{"-out", dir, "-only", stageJudged, "-stub"}, exitFail, "reads the whole log of words-judge"},
+	} {
+		if code, out, errs := admissionIt("yes\n", c.args...); code != c.code || !strings.Contains(errs, c.says) {
+			t.Errorf("%v ends %d:\n%s%s", c.args, code, out, errs)
+		}
+	}
+	// A log of another run is no log to go on from.
+	path := filepath.Join(dir, "01-"+stageJudge+".jsonl")
+	if err := os.WriteFile(path, []byte(`{"kind":"run"}`+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if code, _, errs := admissionIt("yes\n", "-out", dir, "-only", stageJudge, "-stub"); code != exitFail || !strings.Contains(errs, "starts in a directory of its own") {
+		t.Errorf("another run's log ends %d: %s", code, errs)
+	}
+}

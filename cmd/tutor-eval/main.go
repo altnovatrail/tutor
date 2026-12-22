@@ -56,27 +56,35 @@ const usage = `usage:
                              protocol, under the same names, into -to, -from and -v1 by default:
                              the author's with their writer's code, the sheets of code as draw
                              draws them from the seed; the split is copied, the old files stay
-  tutor-eval draw [-seed N] [-shift S] [-png D] [-dir D] [-bank F] [-plan F]
+  tutor-eval draw [-seed N] [-shift S] [-stack] [-png D] [-dir D] [-bank F] [-plan F]
                              draw by code every sheet of the plan not recorded yet, and save it
                              as a sample of spec's eval protocol drawn from the seed, which
                              just sample-check checks; with -png, its pictures too, in a
                              directory of their own; -shift, how far the answer's last digit
-                             of a near sheet leans toward its pair, 0.1 by default
+                             of a near sheet leans toward its pair, 0.1 by default; -stack,
+                             every fraction of a line written stacked
   tutor-eval draw -workbook F [-seed N] [-dir D] [-png D]
                              draw by code every page of the workbook of the file not
                              drawn yet, as page-NN.json, a sample of the
                              protocol, into -dir, synthetic/ and the file's name by default;
                              with -png, the crops at 32 px, what a model sees, in synthetic
-  tutor-eval gen sheets|near [-tasks N] [-seed N] [-prefix P] -bank F -plan F
+  tutor-eval gen sheets|near|fractions [-tasks N] [-seed N] [-prefix P] -bank F -plan F
   tutor-eval gen workbook [-n N] [-seed N] -file F
                              make, with their truth by construction, a bank of tasks and a plan
                              of their sheets — sheets of lines, six a task, or sheets of the
-                             near key, two a task — or pages of the workbook; new
+                             near key or of answers that are fractions, two a task — or pages of the workbook; new
                              files only
   tutor-eval gen paper [-n N] [-seed N] -file F
-                             make the set of a task from paper: the cases of five kinds, each
+                             make the set of a task from paper: the cases of eight kinds, each
                              with its formula, key, the learner's line and its verdict, whose
                              pictures a run draws; a new file only
+  tutor-eval gen pages [-n N] [-seed N] -file F
+                             make the set of the finding of tasks: pages of a book of several
+                             layouts, some photographed askew or on their side, with the place
+                             of each task; a new file only
+  tutor-eval gen paper-words [-n N] [-seed N] -file F
+                             make the set of the tutor's words on a task from paper: hints to
+                             put another way and a learner's questions; a new file only
   tutor-eval gen words [-seed N] -bank F -from F -plan F -cases F
                              make the set of the tutor's words of a plan of lines: a plan of
                              parts of its sheets with a mistake, ten again with a note at the
@@ -95,7 +103,7 @@ const usage = `usage:
                              handwriting
   tutor-eval split -seed N [-dev K] [-dir D] [-bank F] [-plan F]
                              divide the recorded sheets into development and test, once
-  tutor-eval run -part dev|test|all|recorded [-kind judge|reading|hint|correct|workbook|letter|statement|check|finding]
+  tutor-eval run -part dev|test|all|recorded [-kind judge|reading|hint|correct|workbook|letter|finding|statement|check|paper-words]
                  [-repeats N] [-max-usd N] [-log F] [-stub] [-dir D] [-bank F] [-plan F] [-set D,B,P]...
                  [-reads LIST] [-workbook F] [-paper F] [-readers LIST]
                  [-cases F] [-case-kinds LIST]
@@ -112,15 +120,24 @@ const usage = `usage:
                              default; a hint with -cases asks the cases of the set of the words
                              on the one set of their plan, those of the kinds -case-kinds names,
                              and with -part recorded those of the sheets recorded so far; the
-                             statement, the check and the finding — of the cases
-                             of several tasks alone — ask the cases of a part of -paper,
-                             eval/paper-gen.json by default or a folder of the cases the
-                             debug mode exported, as eval/paper-cases, by the models the
-                             library admits unless -readers names others, and log in
+                             finding, the statement, the check and the words of a task from
+                             paper ask the library itself the cases of a part of -paper, by
+                             default the set of the kind in eval, or for the statement and the
+                             check a folder of the cases the debug mode exported, as
+                             eval/paper-cases, by the cascade of the library and each of its
+                             models alone unless -readers names others, and log in
                              synthetic/runs; the letter, with -part all, asks every case of
                              -cases, eval/letter-cases.json, by opus-high unless -readers
                              names others, checks each letter's form as the library does, and
                              logs in synthetic/runs
+  tutor-eval admission [-max-usd N] [-out D] [-only LIST] [-stub]
+                             run every set that admits an entry of the library's list, stage
+                             by stage, each into its log in -out, synthetic/admission by
+                             default: what each is expected to cost first, then calls once you
+                             type yes; the whole run, with what its logs spent already, stays
+                             within -max-usd, at most $30; stopped, it goes on by the same
+                             command; at the end, the reports, and what the rules of admission
+                             say of each entry in admission.md
   tutor-eval judge-words -log F|-controls F [-judge C] [-max-usd N] [-out F] [-stub]
                              judge the hints of a log of the set of the words, the words
                              of a log of the words after a correct answer, or the judge's
@@ -242,6 +259,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return runJudgeLetter(context.Background(), operands, os.Stdin, stdout, stderr, os.Getenv, time.Now)
 	case "admit-letter":
 		return runAdmitLetter(operands, stdout, stderr)
+	case "admission":
+		return runAdmission(context.Background(), operands, os.Stdin, stdout, stderr, os.Getenv, time.Now)
 	case "judge-words":
 		return runJudgeWords(context.Background(), operands, os.Stdin, stdout, stderr, os.Getenv, time.Now)
 	case "workbook":

@@ -23,8 +23,12 @@ func checkTask(task int, verdict, confidence, read, answer string) string {
 	if verdict == checking.VerdictIncorrect {
 		errs = `[{"box": {"x1": 200, "y1": 100, "x2": 400, "y2": 200}, "where": "the answer", "kind": "addition", "note": "one too many"}]`
 	}
-	return `{"task": ` + string(rune('0'+task)) + `, "assumptions": [], "solution": "the model's", "answer": "` + answer + `", "read": "` + read + `", "read_box": ` + box +
-		`, "errors": ` + errs + `, "verdict": "` + verdict + `", "confidence": "` + confidence + `"}`
+	reason := ""
+	if verdict == checking.VerdictUnreadable {
+		reason = checking.ReasonAmbiguous
+	}
+	return `{"task": ` + string(rune('0'+task)) + `, "printed": "", "assumptions": [], "solution": "the model's", "answer": "` + answer + `", "read": "` + read + `", "read_box": ` + box +
+		`, "errors": ` + errs + `, "verdict": "` + verdict + `", "unreadable_reason": "` + reason + `", "confidence": "` + confidence + `"}`
 }
 
 // checkAnswer is the answer of a Check of its tasks, with the tutor's words and hints given.
@@ -156,6 +160,40 @@ func TestCheckPaperLeaks(t *testing.T) {
 	c.Language = "ru"
 	if got := lib.CheckPaper(context.Background(), c); got.TutorWords != "Почти." || got.Hints[0] != PaperFallback(1, "ru") || got.Hints[1] != "Где ошибка?" {
 		t.Errorf("an empty rung: %+v", got)
+	}
+}
+
+// A value the page prints in a task is before the learner's eyes, so words that name it are no leak:
+// the larger of two printed numbers is; the same value of a task that does not print it still is one.
+// The reason of an unreadable answer comes with its slot.
+func TestCheckPaperPrinted(t *testing.T) {
+	compare := strings.Replace(checkTask(1, checking.VerdictIncorrect, checking.ConfidenceHigh, "45", "54"), `"printed": ""`, `"printed": "Which is greater, 45 or 54?"`, 1)
+	lib, _ := cascadeOf(t, checkAnswer("Compare the tens of 45 and 54.", twoHints, compare, checkTask(2, checking.VerdictCorrect, checking.ConfidenceHigh, "7", "7")), `{}`, `{}`)
+	got := lib.CheckPaper(context.Background(), paperCheck(t))
+	if got.Outcome.Kind != Answered || got.TutorWords != "Compare the tens of 45 and 54." || got.Slots[0].Printed != "Which is greater, 45 or 54?" || got.Slots[0].Reason != "" {
+		t.Errorf("a printed answer: %+v", got)
+	}
+	unread := checkAnswer("It is 54.", twoHints, checkTask(1, checking.VerdictUnreadable, checking.ConfidenceHigh, "", "54"), checkTask(2, checking.VerdictCorrect, checking.ConfidenceHigh, "7", "7"))
+	lib, _ = cascadeOf(t, unread, unread, unread)
+	if got := lib.CheckPaper(context.Background(), paperCheck(t)); got.Outcome.Kind != Answered || got.TutorWords != "" || got.Slots[0].Reason != checking.ReasonAmbiguous {
+		t.Errorf("an answer not printed: %+v", got)
+	}
+}
+
+// What the model says is printed frees no answer of another task, nor one it wrote into an equation: a
+// text that names either is held back.
+func TestCheckPaperPrintedFreesNoOther(t *testing.T) {
+	printed := func(slot, text string) string {
+		return strings.Replace(slot, `"printed": ""`, `"printed": "`+text+`"`, 1)
+	}
+	for name, slots := range map[string][2]string{
+		"solved":         {printed(checkTask(1, checking.VerdictIncorrect, checking.ConfidenceHigh, "13", "12"), "7 + 5 = 12"), checkTask(2, checking.VerdictCorrect, checking.ConfidenceHigh, "7", "7")},
+		"another task's": {printed(checkTask(1, checking.VerdictIncorrect, checking.ConfidenceHigh, "13", "12"), "How many eggs are there?"), printed(checkTask(2, checking.VerdictCorrect, checking.ConfidenceHigh, "7", "7"), "Sam has 12 pens and gives away 5.")},
+	} {
+		lib, _ := cascadeOf(t, checkAnswer("It is 12.", twoHints, slots[0], slots[1]), `{}`, `{}`)
+		if got := lib.CheckPaper(context.Background(), paperCheck(t)); got.Outcome.Kind != Answered || got.TutorWords != "" {
+			t.Errorf("%s: %+v", name, got)
+		}
 	}
 }
 

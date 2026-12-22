@@ -1,0 +1,1720 @@
+{
+  "description": "Pages of a book made by code: the blocks of each page, its tasks with their instructions, the turn of its photo and the learner's request.",
+  "seed": 1,
+  "pages": [
+    {
+      "number": 1,
+      "part": "dev",
+      "layout": "sums",
+      "lang": "en",
+      "turn": 0,
+      "blocks": [
+        {
+          "role": "instruction",
+          "lines": [
+            "Compute."
+          ]
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "20 + 19 ="
+          ],
+          "instruction": 1
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "34 + 41 ="
+          ],
+          "instruction": 1
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "54 × 72 ="
+          ],
+          "instruction": 1
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "63 × 79 ="
+          ],
+          "instruction": 1
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "part": "dev",
+      "layout": "problems",
+      "lang": "ru",
+      "turn": 90,
+      "blocks": [
+        {
+          "role": "task",
+          "lines": [
+            "1. У Саши 77 ракушек, подарили ещё 19.",
+            "а) Сколько стало ракушек?",
+            "б) Сколько не хватает до 200?"
+          ]
+        },
+        {
+          "role": "task",
+          "lines": [
+            "2. У Лёвы 35 ракушек, подарили ещё 31.",
+            "а) Сколько стало ракушек?",
+            "б) Сколько не хватает до 200?"
+          ]
+        },
+        {
+          "role": "task",
+          "lines": [
+            "3. У Ани 16 ракушек, подарили ещё 75.",
+            "а) Сколько стало ракушек?",
+            "б) Сколько не хватает до 200?"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "part": "dev",
+      "layout": "rows",
+      "lang": "en",
+      "turn": -7,
+      "blocks": [
+        {
+          "role": "task",
+          "lines": [
+            "1. Round to the nearest ten:",
+            "68,   78,   17,   38"
+          ]
+        },
+        {
+          "role": "instruction",
+          "lines": [
+            "Find the missing number."
+          ]
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "□ + 63 = 151"
+          ],
+          "instruction": 2
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "□ + 54 = 140"
+          ],
+          "instruction": 2
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "□ + 58 = 121"
+          ],
+          "instruction": 2
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "□ + 49 = 101"
+          ],
+          "instruction": 2
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "part": "test",
+      "layout": "choices",
+      "lang": "ru",
+      "turn": 180,
+      "blocks": [
+        {
+          "role": "task",
+          "lines": [
+            "1. Какое число самое большое?",
+            "(A) 77     (B) 64     (C) 34     (D) 35"
+          ]
+        },
+        {
+          "role": "task",
+          "lines": [
+            "2. Какое число самое большое?",
+            "(A) 41     (B) 33     (C) 79     (D) 29"
+          ]
+        },
+        {
+          "role": "task",
+          "lines": [
+            "3. Какое число самое большое?",
+            "(A) 54     (B) 25     (C) 69     (D) 65"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "part": "test",
+      "layout": "rule",
+      "lang": "en",
+      "turn": 0,
+      "blocks": [
+        {
+          "role": "text",
+          "lines": [
+            "Remember: to add two-digit numbers,",
+            "add the ones first, then the tens."
+          ]
+        },
+        {
+          "role": "text",
+          "lines": [
+            "Example: 24 + 13 = 37"
+          ]
+        },
+        {
+          "role": "instruction",
+          "lines": [
+            "Compute."
+          ]
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "37 + 32 ="
+          ],
+          "instruction": 3
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "24 × 80 ="
+          ],
+          "instruction": 3
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "85 + 51 ="
+          ],
+          "instruction": 3
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "58 × 96 ="
+          ],
+          "instruction": 3
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "part": "test",
+      "layout": "mixed",
+      "lang": "ru",
+      "turn": 5,
+      "blocks": [
+        {
+          "role": "instruction",
+          "lines": [
+            "Найди пропущенное число."
+          ]
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "□ + 21 = 118"
+          ],
+          "instruction": 1
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "□ + 89 = 181"
+          ],
+          "instruction": 1
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "□ + 76 = 103"
+          ],
+          "instruction": 1
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "□ + 61 = 99"
+          ],
+          "instruction": 1
+        },
+        {
+          "role": "task",
+          "lines": [
+            "2. У Лёвы 60 марок, подарили ещё 28.",
+            "а) Сколько стало марок?",
+            "б) Сколько не хватает до 200?"
+          ]
+        },
+        {
+          "role": "task",
+          "lines": [
+            "3. Какое число больше: 33 или 69?"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "part": "test",
+      "layout": "no_task",
+      "lang": "en",
+      "turn": -90,
+      "blocks": [
+        {
+          "role": "text",
+          "lines": [
+            "Long ago people counted on their fingers.",
+            "Later they cut notches on sticks and bones,",
+            "and merchants tied knots on ropes.",
+            "The digits we write today came much later."
+          ]
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "part": "test",
+      "layout": "sums",
+      "lang": "ru",
+      "turn": 12,
+      "blocks": [
+        {
+          "role": "instruction",
+          "lines": [
+            "Вычисли."
+          ]
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 3,
+          "lines": [
+            "57 + 35 ="
+          ],
+          "instruction": 1
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 3,
+          "lines": [
+            "49 × 27 ="
+          ],
+          "instruction": 1
+        },
+        {
+          "role": "task",
+          "column": 3,
+          "columns": 3,
+          "lines": [
+            "69 × 34 ="
+          ],
+          "instruction": 1
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 3,
+          "lines": [
+            "63 × 48 ="
+          ],
+          "instruction": 1
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 3,
+          "lines": [
+            "68 × 74 ="
+          ],
+          "instruction": 1
+        },
+        {
+          "role": "task",
+          "column": 3,
+          "columns": 3,
+          "lines": [
+            "30 × 74 ="
+          ],
+          "instruction": 1
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 3,
+          "lines": [
+            "98 + 60 ="
+          ],
+          "instruction": 1
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 3,
+          "lines": [
+            "66 × 30 ="
+          ],
+          "instruction": 1
+        },
+        {
+          "role": "task",
+          "column": 3,
+          "columns": 3,
+          "lines": [
+            "17 × 25 ="
+          ],
+          "instruction": 1
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "part": "test",
+      "layout": "problems",
+      "lang": "en",
+      "turn": 0,
+      "blocks": [
+        {
+          "role": "task",
+          "lines": [
+            "1. Mia has 72 pencils and gets 93 more.",
+            "a) How many pencils are there now?",
+            "b) How many more are needed for 200?"
+          ]
+        },
+        {
+          "role": "task",
+          "lines": [
+            "2. Mia has 58 shells and gets 23 more.",
+            "a) How many shells are there now?",
+            "b) How many more are needed for 200?"
+          ]
+        },
+        {
+          "role": "task",
+          "lines": [
+            "3. Sam has 67 stamps and gets 97 more.",
+            "a) How many stamps are there now?",
+            "b) How many more are needed for 200?"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "part": "test",
+      "layout": "rows",
+      "lang": "ru",
+      "turn": 97,
+      "blocks": [
+        {
+          "role": "task",
+          "lines": [
+            "1. Округли до десятков:",
+            "85,   23,   68,   71"
+          ]
+        },
+        {
+          "role": "instruction",
+          "lines": [
+            "Найди пропущенное число."
+          ]
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "□ + 53 = 82"
+          ],
+          "instruction": 2
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "□ + 12 = 62"
+          ],
+          "instruction": 2
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "□ + 19 = 68"
+          ],
+          "instruction": 2
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "□ + 80 = 131"
+          ],
+          "instruction": 2
+        }
+      ]
+    },
+    {
+      "number": 11,
+      "part": "test",
+      "layout": "choices",
+      "lang": "en",
+      "turn": -4,
+      "blocks": [
+        {
+          "role": "task",
+          "lines": [
+            "1. Which number is the largest?",
+            "(A) 71     (B) 71     (C) 94     (D) 59"
+          ]
+        },
+        {
+          "role": "task",
+          "lines": [
+            "2. Which number is the largest?",
+            "(A) 57     (B) 77     (C) 43     (D) 89"
+          ]
+        },
+        {
+          "role": "task",
+          "lines": [
+            "3. Which number is the largest?",
+            "(A) 71     (B) 89     (C) 53     (D) 17"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "part": "test",
+      "layout": "rule",
+      "lang": "ru",
+      "turn": 0,
+      "blocks": [
+        {
+          "role": "text",
+          "lines": [
+            "Запомни: складывая двузначные числа,",
+            "сначала сложи единицы, потом десятки."
+          ]
+        },
+        {
+          "role": "text",
+          "lines": [
+            "Образец: 24 + 13 = 37"
+          ]
+        },
+        {
+          "role": "instruction",
+          "lines": [
+            "Вычисли."
+          ]
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "66 + 95 ="
+          ],
+          "instruction": 3
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "44 + 35 ="
+          ],
+          "instruction": 3
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "18 + 20 ="
+          ],
+          "instruction": 3
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "13 + 16 ="
+          ],
+          "instruction": 3
+        }
+      ]
+    },
+    {
+      "number": 13,
+      "part": "test",
+      "layout": "mixed",
+      "lang": "en",
+      "turn": 90,
+      "blocks": [
+        {
+          "role": "instruction",
+          "lines": [
+            "Find the missing number."
+          ]
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "□ + 57 = 155"
+          ],
+          "instruction": 1
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "□ + 98 = 111"
+          ],
+          "instruction": 1
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "□ + 97 = 129"
+          ],
+          "instruction": 1
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "□ + 56 = 99"
+          ],
+          "instruction": 1
+        },
+        {
+          "role": "task",
+          "lines": [
+            "2. Mia has 89 stamps and gets 98 more.",
+            "a) How many stamps are there now?",
+            "b) How many more are needed for 200?"
+          ]
+        },
+        {
+          "role": "task",
+          "lines": [
+            "3. Which is greater, 52 or 48?"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 14,
+      "part": "test",
+      "layout": "no_task",
+      "lang": "ru",
+      "turn": -7,
+      "blocks": [
+        {
+          "role": "text",
+          "lines": [
+            "Давным-давно люди считали на пальцах.",
+            "Потом они делали зарубки на палках и костях,",
+            "а купцы вязали узлы на верёвках.",
+            "Цифры, которыми мы пишем, появились позже."
+          ]
+        }
+      ]
+    },
+    {
+      "number": 15,
+      "part": "test",
+      "layout": "sums",
+      "lang": "en",
+      "turn": 0,
+      "request": "only the first column, each example a task of its own",
+      "blocks": [
+        {
+          "role": "instruction",
+          "lines": [
+            "Compute."
+          ]
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "52 + 49 ="
+          ],
+          "instruction": 1
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "98 + 49 ="
+          ],
+          "instruction": 1,
+          "left_out": true
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "83 + 72 ="
+          ],
+          "instruction": 1
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "29 × 14 ="
+          ],
+          "instruction": 1,
+          "left_out": true
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "88 × 70 ="
+          ],
+          "instruction": 1
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "48 + 77 ="
+          ],
+          "instruction": 1,
+          "left_out": true
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "33 + 86 ="
+          ],
+          "instruction": 1
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "16 + 91 ="
+          ],
+          "instruction": 1,
+          "left_out": true
+        }
+      ]
+    },
+    {
+      "number": 16,
+      "part": "test",
+      "layout": "problems",
+      "lang": "ru",
+      "turn": 0,
+      "request": "только второе задание",
+      "blocks": [
+        {
+          "role": "task",
+          "lines": [
+            "1. У Саши 61 карандашей, подарили ещё 26.",
+            "а) Сколько стало карандашей?",
+            "б) Сколько не хватает до 200?"
+          ],
+          "left_out": true
+        },
+        {
+          "role": "task",
+          "lines": [
+            "2. У Маши 40 ракушек, подарили ещё 69.",
+            "а) Сколько стало ракушек?",
+            "б) Сколько не хватает до 200?"
+          ]
+        },
+        {
+          "role": "task",
+          "lines": [
+            "3. У Маши 74 карандашей, подарили ещё 76.",
+            "а) Сколько стало карандашей?",
+            "б) Сколько не хватает до 200?"
+          ],
+          "left_out": true
+        }
+      ]
+    },
+    {
+      "number": 17,
+      "part": "test",
+      "layout": "rows",
+      "lang": "en",
+      "turn": 5,
+      "blocks": [
+        {
+          "role": "task",
+          "lines": [
+            "1. Round to the nearest ten:",
+            "47,   83,   71,   18"
+          ]
+        },
+        {
+          "role": "instruction",
+          "lines": [
+            "Find the missing number."
+          ]
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "□ + 87 = 168"
+          ],
+          "instruction": 2
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "□ + 50 = 135"
+          ],
+          "instruction": 2
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "□ + 64 = 101"
+          ],
+          "instruction": 2
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "□ + 13 = 98"
+          ],
+          "instruction": 2
+        }
+      ]
+    },
+    {
+      "number": 18,
+      "part": "test",
+      "layout": "choices",
+      "lang": "ru",
+      "turn": 0,
+      "request": "только второе задание",
+      "blocks": [
+        {
+          "role": "task",
+          "lines": [
+            "1. Какое число самое большое?",
+            "(A) 43     (B) 68     (C) 63     (D) 43"
+          ],
+          "left_out": true
+        },
+        {
+          "role": "task",
+          "lines": [
+            "2. Какое число самое большое?",
+            "(A) 64     (B) 82     (C) 85     (D) 53"
+          ]
+        },
+        {
+          "role": "task",
+          "lines": [
+            "3. Какое число самое большое?",
+            "(A) 50     (B) 72     (C) 57     (D) 42"
+          ],
+          "left_out": true
+        }
+      ]
+    },
+    {
+      "number": 19,
+      "part": "test",
+      "layout": "rule",
+      "lang": "en",
+      "turn": 0,
+      "request": "only the first column, each example a task of its own",
+      "blocks": [
+        {
+          "role": "text",
+          "lines": [
+            "Remember: to add two-digit numbers,",
+            "add the ones first, then the tens."
+          ]
+        },
+        {
+          "role": "text",
+          "lines": [
+            "Example: 24 + 13 = 37"
+          ]
+        },
+        {
+          "role": "instruction",
+          "lines": [
+            "Compute."
+          ]
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "28 + 59 ="
+          ],
+          "instruction": 3
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "51 + 74 ="
+          ],
+          "instruction": 3,
+          "left_out": true
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "16 + 76 ="
+          ],
+          "instruction": 3
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "70 × 14 ="
+          ],
+          "instruction": 3,
+          "left_out": true
+        }
+      ]
+    },
+    {
+      "number": 20,
+      "part": "test",
+      "layout": "mixed",
+      "lang": "ru",
+      "turn": 0,
+      "request": "возьми только последнее задание на странице",
+      "blocks": [
+        {
+          "role": "instruction",
+          "lines": [
+            "Найди пропущенное число."
+          ]
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "□ + 28 = 65"
+          ],
+          "instruction": 1,
+          "left_out": true
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "□ + 82 = 125"
+          ],
+          "instruction": 1,
+          "left_out": true
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "□ + 87 = 179"
+          ],
+          "instruction": 1,
+          "left_out": true
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "□ + 11 = 76"
+          ],
+          "instruction": 1,
+          "left_out": true
+        },
+        {
+          "role": "task",
+          "lines": [
+            "2. У Маши 42 карточек, подарили ещё 21.",
+            "а) Сколько стало карточек?",
+            "б) Сколько не хватает до 200?"
+          ],
+          "left_out": true
+        },
+        {
+          "role": "task",
+          "lines": [
+            "3. Какое число больше: 90 или 27?"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 21,
+      "part": "test",
+      "layout": "no_task",
+      "lang": "en",
+      "turn": 97,
+      "blocks": [
+        {
+          "role": "text",
+          "lines": [
+            "Long ago people counted on their fingers.",
+            "Later they cut notches on sticks and bones,",
+            "and merchants tied knots on ropes.",
+            "The digits we write today came much later."
+          ]
+        }
+      ]
+    },
+    {
+      "number": 22,
+      "part": "test",
+      "layout": "sums",
+      "lang": "ru",
+      "turn": -4,
+      "blocks": [
+        {
+          "role": "instruction",
+          "lines": [
+            "Вычисли."
+          ]
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "75 + 98 ="
+          ],
+          "instruction": 1
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "60 × 57 ="
+          ],
+          "instruction": 1
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "81 + 77 ="
+          ],
+          "instruction": 1
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "42 + 47 ="
+          ],
+          "instruction": 1
+        }
+      ]
+    },
+    {
+      "number": 23,
+      "part": "test",
+      "layout": "problems",
+      "lang": "en",
+      "turn": 0,
+      "blocks": [
+        {
+          "role": "task",
+          "lines": [
+            "1. Leo has 58 shells and gets 33 more.",
+            "a) How many shells are there now?",
+            "b) How many more are needed for 200?"
+          ]
+        },
+        {
+          "role": "task",
+          "lines": [
+            "2. Ann has 81 pencils and gets 96 more.",
+            "a) How many pencils are there now?",
+            "b) How many more are needed for 200?"
+          ]
+        },
+        {
+          "role": "task",
+          "lines": [
+            "3. Ann has 93 shells and gets 57 more.",
+            "a) How many shells are there now?",
+            "b) How many more are needed for 200?"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 24,
+      "part": "test",
+      "layout": "rows",
+      "lang": "ru",
+      "turn": 90,
+      "blocks": [
+        {
+          "role": "task",
+          "lines": [
+            "1. Округли до десятков:",
+            "69,   24,   79,   25"
+          ]
+        },
+        {
+          "role": "instruction",
+          "lines": [
+            "Найди пропущенное число."
+          ]
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "□ + 79 = 170"
+          ],
+          "instruction": 2
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "□ + 82 = 131"
+          ],
+          "instruction": 2
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "□ + 38 = 133"
+          ],
+          "instruction": 2
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "□ + 66 = 117"
+          ],
+          "instruction": 2
+        }
+      ]
+    },
+    {
+      "number": 25,
+      "part": "test",
+      "layout": "choices",
+      "lang": "en",
+      "turn": -7,
+      "blocks": [
+        {
+          "role": "task",
+          "lines": [
+            "1. Which number is the largest?",
+            "(A) 45     (B) 30     (C) 97     (D) 74"
+          ]
+        },
+        {
+          "role": "task",
+          "lines": [
+            "2. Which number is the largest?",
+            "(A) 69     (B) 35     (C) 97     (D) 29"
+          ]
+        },
+        {
+          "role": "task",
+          "lines": [
+            "3. Which number is the largest?",
+            "(A) 97     (B) 96     (C) 34     (D) 20"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 26,
+      "part": "test",
+      "layout": "rule",
+      "lang": "ru",
+      "turn": 180,
+      "blocks": [
+        {
+          "role": "text",
+          "lines": [
+            "Запомни: складывая двузначные числа,",
+            "сначала сложи единицы, потом десятки."
+          ]
+        },
+        {
+          "role": "text",
+          "lines": [
+            "Образец: 24 + 13 = 37"
+          ]
+        },
+        {
+          "role": "instruction",
+          "lines": [
+            "Вычисли."
+          ]
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "81 + 25 ="
+          ],
+          "instruction": 3
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "46 + 43 ="
+          ],
+          "instruction": 3
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "52 + 27 ="
+          ],
+          "instruction": 3
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "89 × 21 ="
+          ],
+          "instruction": 3
+        }
+      ]
+    },
+    {
+      "number": 27,
+      "part": "test",
+      "layout": "mixed",
+      "lang": "en",
+      "turn": 0,
+      "blocks": [
+        {
+          "role": "instruction",
+          "lines": [
+            "Find the missing number."
+          ]
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "□ + 96 = 190"
+          ],
+          "instruction": 1
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "□ + 11 = 93"
+          ],
+          "instruction": 1
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "□ + 93 = 148"
+          ],
+          "instruction": 1
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "□ + 62 = 89"
+          ],
+          "instruction": 1
+        },
+        {
+          "role": "task",
+          "lines": [
+            "2. Mia has 84 pencils and gets 56 more.",
+            "a) How many pencils are there now?",
+            "b) How many more are needed for 200?"
+          ]
+        },
+        {
+          "role": "task",
+          "lines": [
+            "3. Which is greater, 12 or 42?"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 28,
+      "part": "test",
+      "layout": "no_task",
+      "lang": "ru",
+      "turn": 5,
+      "blocks": [
+        {
+          "role": "text",
+          "lines": [
+            "Давным-давно люди считали на пальцах.",
+            "Потом они делали зарубки на палках и костях,",
+            "а купцы вязали узлы на верёвках.",
+            "Цифры, которыми мы пишем, появились позже."
+          ]
+        }
+      ]
+    },
+    {
+      "number": 29,
+      "part": "test",
+      "layout": "sums",
+      "lang": "en",
+      "turn": 0,
+      "request": "only the first column, each example a task of its own",
+      "blocks": [
+        {
+          "role": "instruction",
+          "lines": [
+            "Compute."
+          ]
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "89 + 23 ="
+          ],
+          "instruction": 1
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "61 + 24 ="
+          ],
+          "instruction": 1,
+          "left_out": true
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "97 × 66 ="
+          ],
+          "instruction": 1
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "39 + 36 ="
+          ],
+          "instruction": 1,
+          "left_out": true
+        }
+      ]
+    },
+    {
+      "number": 30,
+      "part": "test",
+      "layout": "problems",
+      "lang": "ru",
+      "turn": 0,
+      "request": "только второе задание",
+      "blocks": [
+        {
+          "role": "task",
+          "lines": [
+            "1. У Ани 84 марок, подарили ещё 43.",
+            "а) Сколько стало марок?",
+            "б) Сколько не хватает до 200?"
+          ],
+          "left_out": true
+        },
+        {
+          "role": "task",
+          "lines": [
+            "2. У Лёвы 19 ракушек, подарили ещё 53.",
+            "а) Сколько стало ракушек?",
+            "б) Сколько не хватает до 200?"
+          ]
+        },
+        {
+          "role": "task",
+          "lines": [
+            "3. У Лёвы 31 ракушек, подарили ещё 71.",
+            "а) Сколько стало ракушек?",
+            "б) Сколько не хватает до 200?"
+          ],
+          "left_out": true
+        }
+      ]
+    },
+    {
+      "number": 31,
+      "part": "test",
+      "layout": "rows",
+      "lang": "en",
+      "turn": 0,
+      "blocks": [
+        {
+          "role": "task",
+          "lines": [
+            "1. Round to the nearest ten:",
+            "55,   39,   33,   75"
+          ]
+        },
+        {
+          "role": "instruction",
+          "lines": [
+            "Find the missing number."
+          ]
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "□ + 67 = 115"
+          ],
+          "instruction": 2
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "□ + 54 = 140"
+          ],
+          "instruction": 2
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "□ + 97 = 127"
+          ],
+          "instruction": 2
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "□ + 17 = 107"
+          ],
+          "instruction": 2
+        }
+      ]
+    },
+    {
+      "number": 32,
+      "part": "test",
+      "layout": "choices",
+      "lang": "ru",
+      "turn": 0,
+      "request": "только второе задание",
+      "blocks": [
+        {
+          "role": "task",
+          "lines": [
+            "1. Какое число самое большое?",
+            "(A) 43     (B) 14     (C) 73     (D) 86"
+          ],
+          "left_out": true
+        },
+        {
+          "role": "task",
+          "lines": [
+            "2. Какое число самое большое?",
+            "(A) 37     (B) 44     (C) 93     (D) 78"
+          ]
+        },
+        {
+          "role": "task",
+          "lines": [
+            "3. Какое число самое большое?",
+            "(A) 20     (B) 24     (C) 32     (D) 30"
+          ],
+          "left_out": true
+        }
+      ]
+    },
+    {
+      "number": 33,
+      "part": "test",
+      "layout": "rule",
+      "lang": "en",
+      "turn": 0,
+      "request": "only the first column, each example a task of its own",
+      "blocks": [
+        {
+          "role": "text",
+          "lines": [
+            "Remember: to add two-digit numbers,",
+            "add the ones first, then the tens."
+          ]
+        },
+        {
+          "role": "text",
+          "lines": [
+            "Example: 24 + 13 = 37"
+          ]
+        },
+        {
+          "role": "instruction",
+          "lines": [
+            "Compute."
+          ]
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "93 × 47 ="
+          ],
+          "instruction": 3
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "13 × 54 ="
+          ],
+          "instruction": 3,
+          "left_out": true
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "81 × 79 ="
+          ],
+          "instruction": 3
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "90 + 86 ="
+          ],
+          "instruction": 3,
+          "left_out": true
+        }
+      ]
+    },
+    {
+      "number": 34,
+      "part": "test",
+      "layout": "mixed",
+      "lang": "ru",
+      "turn": 0,
+      "request": "возьми только последнее задание на странице",
+      "blocks": [
+        {
+          "role": "instruction",
+          "lines": [
+            "Найди пропущенное число."
+          ]
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "□ + 66 = 79"
+          ],
+          "instruction": 1,
+          "left_out": true
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "□ + 91 = 118"
+          ],
+          "instruction": 1,
+          "left_out": true
+        },
+        {
+          "role": "task",
+          "column": 1,
+          "columns": 2,
+          "lines": [
+            "□ + 56 = 108"
+          ],
+          "instruction": 1,
+          "left_out": true
+        },
+        {
+          "role": "task",
+          "column": 2,
+          "columns": 2,
+          "lines": [
+            "□ + 73 = 168"
+          ],
+          "instruction": 1,
+          "left_out": true
+        },
+        {
+          "role": "task",
+          "lines": [
+            "2. У Лёвы 65 карандашей, подарили ещё 27.",
+            "а) Сколько стало карандашей?",
+            "б) Сколько не хватает до 200?"
+          ],
+          "left_out": true
+        },
+        {
+          "role": "task",
+          "lines": [
+            "3. Какое число больше: 96 или 56?"
+          ]
+        }
+      ]
+    },
+    {
+      "number": 35,
+      "part": "test",
+      "layout": "no_task",
+      "lang": "en",
+      "turn": 90,
+      "blocks": [
+        {
+          "role": "text",
+          "lines": [
+            "Long ago people counted on their fingers.",
+            "Later they cut notches on sticks and bones,",
+            "and merchants tied knots on ropes.",
+            "The digits we write today came much later."
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -42,9 +42,8 @@ func admitWorkbook(t *testing.T) {
 const cells = `{"cells": [{"item": 1, "slot": 1, "text": "8", "legible": true, "other_readings": [], "mirrored": false, "blank": false}, {"item": 2, "slot": 2, "text": "4", "legible": true, "other_readings": [], "mirrored": false, "blank": false}]}`
 
 // The reading of a sheet admits nothing of the workbook: another prompt is another reading, and
-// without the entry of the author's word the workbook is "not admitted".
+// the list has no entry of the workbook, so it is "not admitted".
 func TestReadWorkbookNotAdmitted(t *testing.T) {
-	withoutWord(t)
 	lib, opus, _ := readers(t)
 	got := lib.ReadWorkbook(context.Background(), WorkbookReading{Route: platform, Task: pageOf(), Boxes: []BoxCrop{{Item: 1, Slot: 1, Crop: cropPNG(t, 40, 30)}}})
 	if got.Outcome.Kind != NotAdmitted || len(opus.asked) != 0 {

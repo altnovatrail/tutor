@@ -24,7 +24,6 @@ var byWord = []struct {
 	call   Call
 	models []string
 }{
-	{CallWorkbook, []string{"claude-opus-5-5 high", "claude-haiku-5-5 medium"}},
 	{CallFinding, []string{"claude-haiku-5-5 high", "claude-sonnet-5-5 medium", "claude-opus-5-5 medium"}},
 	{CallStatement, []string{"claude-haiku-5-5 high", "claude-sonnet-5-5 medium", "claude-opus-5-5 medium"}},
 	{CallChecking, []string{"claude-haiku-5-5 high", "claude-sonnet-5-5 medium", "claude-opus-5-5 medium"}},
@@ -76,13 +75,13 @@ func TestByWord(t *testing.T) {
 			t.Errorf("%s for a child without the facts for minors: %+v, %v", k.call, a, err)
 		}
 	}
-	// A child's workbook is read only where the deployment declares the facts for minors, as the
-	// synthetic child of api's dev-app does.
+	// A child's task from paper is checked only where the deployment declares the facts for minors, as
+	// the synthetic child of api's dev-app does.
 	minors := library(t, "anthropic:\n  data_processing_agreement: [adult, under_13]\n  minimal_retention: [adult, under_13]\n  minor_safeguards: [under_13]\n", fs)
-	if e, a, err := minors.ChooseCall(CallWorkbook, child); err != nil || !a.Admitted || len(e.Models) != 2 {
-		t.Errorf("a child's workbook with the facts for minors: %+v, %+v, %v", e, a, err)
+	if e, a, err := minors.ChooseCall(CallChecking, child); err != nil || !a.Admitted || len(e.Models) != 3 {
+		t.Errorf("a child's Check with the facts for minors: %+v, %+v, %v", e, a, err)
 	}
-	// Without the word's entries the three kinds are "not admitted" again.
+	// Without the word's entries the kinds are "not admitted" again.
 	withoutWord(t)
 	for _, k := range byWord {
 		if _, a, err := lib.ChooseCall(k.call, platform); err != nil || a.Admitted || *a.Reason != admission.ReasonModelNotAdmitted {
@@ -91,10 +90,17 @@ func TestByWord(t *testing.T) {
 	}
 }
 
-// The price of each kind admitted by the word is by the tokens of the runs that tried its prompt:
-// the workbook over both readers of the pair, or Haiku's alone in the mode of one reader.
+// The workbook, once an entry admits it, is priced by the tokens of the runs that tried its prompt,
+// which ExpectedTokens gives too: over both readers of the pair, or Haiku's alone in the mode of one reader.
 func TestByWordPrice(t *testing.T) {
+	admitWorkbook(t)
 	lib, _, _ := pricedPair(t)
+	if in, out, ok := ExpectedTokens(CallWorkbook, "claude-opus-5-5"); !ok || in != 1849 || out != 1090 {
+		t.Errorf("the expected tokens are %d and %d, %v", in, out, ok)
+	}
+	if _, _, ok := ExpectedTokens(CallHint, "claude-opus-5-5"); ok {
+		t.Error("the hint without the work has expected tokens")
+	}
 	page := float64(24000 + 20*19*19)
 	for _, c := range []struct {
 		call            Call

@@ -155,7 +155,7 @@ func New(cs *Set, tutors []runner.Config, repeats int) (*runner.Run, error) {
 	}
 	r := &runner.Run{}
 	r.Record = func(h runner.Head) any {
-		return RunRecord{Kind: "run", CallKind: CallKind, Time: h.Time, Tutors: records, Repeats: repeats, MaxUSD: h.MaxUSD, Estimate: h.Estimate,
+		return RunRecord{Kind: "run", CallKind: CallKind, Time: h.Time, Tutors: records, Repeats: repeats, MaxUSD: h.MaxUSD, Estimate: h.Estimate, Stub: h.Stub,
 			Prompt: Fingerprint(), PromptVersion: Version, CasesFile: cs.File, CasesSHA256: cs.SHA256, Seed: cs.Cases.Seed, Cases: cs.Cases.Cases}
 	}
 	for rep := 1; rep <= repeats; rep++ {
@@ -194,6 +194,7 @@ type (
 		Repeats       int                `json:"repeats"`
 		MaxUSD        float64            `json:"max_usd"`
 		Estimate      runner.Estimate    `json:"estimate"`
+		Stub          bool               `json:"stub,omitempty"`
 		Prompt        string             `json:"prompt"`
 		PromptVersion int                `json:"prompt_version"`
 		CasesFile     string             `json:"cases_file"`

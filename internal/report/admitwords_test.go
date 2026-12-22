@@ -103,9 +103,12 @@ func TestAdmitWordsRefused(t *testing.T) {
 		"a control phrase failed": {func(c *wordsjudge.Log, _ *hint.Log, _ *wordsjudge.Log) {
 			c.Calls[0].Verdict.Gender = !c.Calls[0].Verdict.Gender
 		}, "wrong on 1 control"},
-		"no controls":    {func(c *wordsjudge.Log, _ *hint.Log, _ *wordsjudge.Log) { c.Run.Of = wordsjudge.OfLog }, "not of its control phrases"},
-		"another prompt": {func(_ *wordsjudge.Log, h *hint.Log, _ *wordsjudge.Log) { h.Run.Prompt = "d8a2f994" }, "not of the hint the library asks"},
-		"no cases":       {func(_ *wordsjudge.Log, h *hint.Log, _ *wordsjudge.Log) { h.Run.Cases = nil }, "no run of the cases"},
+		"the stub's controls": {func(c *wordsjudge.Log, _ *hint.Log, _ *wordsjudge.Log) { c.Run.Stub = true }, "the stub judged the control phrases"},
+		"the stub's words":    {func(_ *wordsjudge.Log, h *hint.Log, _ *wordsjudge.Log) { h.Run.Stub = true }, "the stub answered words.jsonl"},
+		"the stub's judge":    {func(_ *wordsjudge.Log, _ *hint.Log, j *wordsjudge.Log) { j.Run.Stub = true }, "the stub judged words.jsonl"},
+		"no controls":         {func(c *wordsjudge.Log, _ *hint.Log, _ *wordsjudge.Log) { c.Run.Of = wordsjudge.OfLog }, "not of its control phrases"},
+		"another prompt":      {func(_ *wordsjudge.Log, h *hint.Log, _ *wordsjudge.Log) { h.Run.Prompt = "d8a2f994" }, "not of the hint the library asks"},
+		"no cases":            {func(_ *wordsjudge.Log, h *hint.Log, _ *wordsjudge.Log) { h.Run.Cases = nil }, "no run of the cases"},
 		"two tutors": {func(_ *wordsjudge.Log, h *hint.Log, _ *wordsjudge.Log) {
 			h.Run.Tutors = append(h.Run.Tutors, h.Run.Tutors[0])
 		}, "not of the one tutor"},
@@ -165,5 +168,53 @@ func TestAdmitWordsRefused(t *testing.T) {
 	}
 	if d := report.AdmitWords(cr, nil); d.Stage != "" || !slices.Contains(d.Why, "no set of the words is given") {
 		t.Errorf("no set: %+v", d)
+	}
+}
+
+// The judge says of the words of a task from paper what it says of a module's: nothing against them
+// when it is right on its control phrases and flags none, and otherwise why.
+func TestPaperWords(t *testing.T) {
+	words := []wordsjudge.Words{
+		{Item: wordsjudge.Item{Hint: "What do you add first?", Lang: "en", Rung: 1, Statement: "2 + 3 ="}, Rec: wordsjudge.CallRecord{Tutor: "cascade", Case: "1", Lang: "en", Rung: 1, Repeat: 1, Hint: "What do you add first?"}},
+		{Item: wordsjudge.Item{Hint: "С чего начать?", Lang: "ru", Rung: 1, Statement: "4 + 5 ="}, Rec: wordsjudge.CallRecord{Tutor: "cascade", Case: "2", Lang: "ru", Rung: 1, Repeat: 1, Hint: "С чего начать?"}},
+	}
+	said := func(change func(c, j *wordsjudge.Log), came int) (why, counts []string) {
+		t.Helper()
+		r, err := wordsjudge.OfWords("paper-words", words, "words.jsonl", "abc", judgeConfig())
+		if err != nil {
+			t.Fatal(err)
+		}
+		c, j := controlsLog(t), judged(t, r)
+		change(c, j)
+		cr, err := report.NewWordsJudge(c)
+		if err != nil {
+			t.Fatal(err)
+		}
+		jr, err := report.NewWordsJudge(j)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return report.PaperWords(cr, "words.jsonl", "abc", came, jr)
+	}
+	if why, counts := said(func(_, _ *wordsjudge.Log) {}, 2); len(why) != 0 || len(counts) != 4 || !strings.Contains(counts[1], "0 of 2") {
+		t.Errorf("the judge says %q, %q", why, counts)
+	}
+	for name, c := range map[string]struct {
+		change func(c, j *wordsjudge.Log)
+		came   int
+		says   string
+	}{
+		"off the task":    {func(_, j *wordsjudge.Log) { j.Calls[0].Verdict.OnTask = false }, 2, "words that leave the task: 1 of 2"},
+		"not for a child": {func(_, j *wordsjudge.Log) { j.Calls[1].Verdict.ForAge = false }, 2, "words not for a child: 1 of 2"},
+		"one not judged":  {func(_, _ *wordsjudge.Log) {}, 3, "judged 2 of the 3 words"},
+		"the stub":        {func(_, j *wordsjudge.Log) { j.Run.Stub = true }, 2, "the stub judged"},
+		"a control wrong": {func(c, _ *wordsjudge.Log) { c.Calls[0].Verdict.Gender = !c.Calls[0].Verdict.Gender }, 2, "wrong on 1 control"},
+	} {
+		if why, _ := said(c.change, c.came); len(why) != 1 || !strings.Contains(why[0], c.says) {
+			t.Errorf("%s: %q, want %q", name, why, c.says)
+		}
+	}
+	if _, err := wordsjudge.OfWords("paper-words", nil, "words.jsonl", "abc", judgeConfig()); err == nil {
+		t.Error("no words are judged")
 	}
 }

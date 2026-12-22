@@ -227,7 +227,7 @@ func record(of, file, sum string, judge Judge) func(h runner.Head) any {
 	return func(h runner.Head) any {
 		return RunRecord{Kind: "run", CallKind: CallKind, Time: h.Time, Of: of, File: file, SHA256: sum,
 			Judge:  hint.TutorRecord{Name: judge.Name, Model: judge.Model.ID, Effort: judge.Effort, NoThinking: judge.NoThinking, InputUSD: judge.Model.Input, OutputUSD: judge.Model.Output},
-			MaxUSD: h.MaxUSD, Estimate: h.Estimate, Prompt: Fingerprint(), PromptVersion: Version}
+			MaxUSD: h.MaxUSD, Estimate: h.Estimate, Stub: h.Stub, Prompt: Fingerprint(), PromptVersion: Version}
 	}
 }
 
@@ -246,6 +246,7 @@ type (
 		Judge         hint.TutorRecord `json:"judge"`
 		MaxUSD        float64          `json:"max_usd"`
 		Estimate      runner.Estimate  `json:"estimate"`
+		Stub          bool             `json:"stub,omitempty"`
 		Prompt        string           `json:"prompt"`
 		PromptVersion int              `json:"prompt_version"`
 	}

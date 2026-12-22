@@ -59,6 +59,7 @@ func TestLetterOnTheStub(t *testing.T) {
 	if code != exitOK || !strings.HasPrefix(out, fmt.Sprintf("36 cases of the set of the letter ../../eval/letter-cases.json, drawn with the seed 537, by opus-high, 1 repeat, in version %d of its prompt.\n36 calls", letter.Version)) {
 		t.Fatalf("the run ends %d: %s%s", code, out, errs)
 	}
+	asModel(t, log)
 	if code, out, errs := runLetterJudge("yes\n", noKey, "-stub", "-log", log); code != exitOK || !strings.Contains(out, "The letters shown of "+log) || !strings.Contains(out, "36 calls made") {
 		t.Fatalf("the judge ends %d: %s%s", code, out, errs)
 	}
@@ -66,6 +67,11 @@ func TestLetterOnTheStub(t *testing.T) {
 	if code, out, errs := runLetterJudge("yes\n", noKey, "-stub", "-controls", letterJudge, "-out", controls); code != exitOK || !strings.Contains(out, "The 56 control letters of") {
 		t.Fatalf("the controls end %d: %s%s", code, out, errs)
 	}
+	// The rule takes no log of the stub, and says so.
+	if code, out, _ := runIt("admit-letter", "-controls", controls, log); code != exitOK || !strings.Contains(out, "- stage: none\n") || !strings.Contains(out, "the stub judged the control letters") {
+		t.Errorf("admit-letter on the stub's logs = %d: %s", code, out)
+	}
+	asModel(t, controls, strings.TrimSuffix(log, ".jsonl")+".judge.jsonl")
 	if code, _, errs := runIt("report", log); code != exitFail || !strings.Contains(errs, "read by admit-letter") {
 		t.Errorf("report of a log of the letter = %d: %s", code, errs)
 	}

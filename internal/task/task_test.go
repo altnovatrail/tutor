@@ -34,6 +34,7 @@ var files = map[string]int{
 	"eval/free-bank.json":        6,
 	"eval/near-bank.json":        6,
 	"eval/near-gen-bank.json":    20,
+	"eval/fractions-bank.json":   15,
 	"eval/lines-gen-1-bank.json": 10,
 	"eval/lines-gen-2-bank.json": 10,
 	"eval/lines-gen-3-bank.json": 10,
@@ -47,18 +48,19 @@ var files = map[string]int{
 // plans are the plans of sheets, each with the bank whose tasks its sheets solve, as the recipes
 // and the commands pair them.
 var plans = map[string]string{
-	"eval/sheets.json":        "eval/bank.json",
-	"eval/free-sheets.json":   "eval/free-bank.json",
-	"eval/free-author.json":   "eval/free-bank.json",
-	"eval/free-messy.json":    "eval/free-bank.json",
-	"eval/near-sheets.json":   "eval/near-bank.json",
-	"eval/near-gen.json":      "eval/near-gen-bank.json",
-	"eval/lines-gen-1.json":   "eval/lines-gen-1-bank.json",
-	"eval/lines-gen-2.json":   "eval/lines-gen-2-bank.json",
-	"eval/lines-gen-3.json":   "eval/lines-gen-3-bank.json",
-	"eval/lines-gen-4.json":   "eval/lines-gen-4-bank.json",
-	"eval/lines-gen-5.json":   "eval/lines-gen-5-bank.json",
-	"eval/author-sheets.json": "eval/author-bank.json",
+	"eval/sheets.json":           "eval/bank.json",
+	"eval/free-sheets.json":      "eval/free-bank.json",
+	"eval/free-author.json":      "eval/free-bank.json",
+	"eval/free-messy.json":       "eval/free-bank.json",
+	"eval/near-sheets.json":      "eval/near-bank.json",
+	"eval/near-gen.json":         "eval/near-gen-bank.json",
+	"eval/fractions-sheets.json": "eval/fractions-bank.json",
+	"eval/lines-gen-1.json":      "eval/lines-gen-1-bank.json",
+	"eval/lines-gen-2.json":      "eval/lines-gen-2-bank.json",
+	"eval/lines-gen-3.json":      "eval/lines-gen-3-bank.json",
+	"eval/lines-gen-4.json":      "eval/lines-gen-4-bank.json",
+	"eval/lines-gen-5.json":      "eval/lines-gen-5-bank.json",
+	"eval/author-sheets.json":    "eval/author-bank.json",
 }
 
 func readRoot(t *testing.T, name string) []byte {
