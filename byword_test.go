@@ -35,9 +35,9 @@ type authorKind struct {
 var atAuthor = []authorKind{
 	{CallFinding, []string{"claude-haiku-5-5 high", "claude-sonnet-5-5 medium", "claude-opus-5-5 medium"}, false},
 	{CallStatement, []string{"claude-haiku-5-5 high", "claude-sonnet-5-5 medium", "claude-opus-5-5 medium"}, false},
-	{CallChecking, []string{"claude-haiku-5-5 high", "claude-sonnet-5-5 medium", "claude-opus-5-5 medium"}, true},
+	{CallChecking, []string{"claude-haiku-5-5 high", "claude-sonnet-5-5 medium", "claude-opus-5-5 medium"}, false},
 	{CallPaperHint, []string{"claude-haiku-5-5 high", "claude-sonnet-5-5 medium", "claude-opus-5-5 medium"}, true},
-	{CallDrawing, []string{"claude-haiku-5-5 medium", "claude-sonnet-5-5 medium"}, true},
+	{CallDrawing, []string{"claude-haiku-5-5 medium", "claude-sonnet-5-5 medium"}, false},
 	{CallLetter, []string{"claude-opus-5-5 high"}, true},
 }
 

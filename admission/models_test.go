@@ -297,7 +297,7 @@ func TestSelectByWord(t *testing.T) {
 		prompt     string
 		models     []Model
 	}{
-		{admissionv0.CapabilityTaskChecking, checking.Fingerprint(), paperCascade},
+		{admissionv0.CapabilityHint, paperwords.Fingerprint(), paperCascade},
 	} {
 		e, a := table.SelectPrompt(f, c.capability, route, adult, StageAuthor, nil, c.prompt)
 		if !a.Admitted || !slices.Equal(e.Models, c.models) || !e.Report.ByWord() || e.Report.Until != "2027-01-17" {

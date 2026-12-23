@@ -184,14 +184,18 @@ var Admitted = []Entry{
 	},
 	// The Check, the work judged with no key in one call — each task's verdict, the place of each
 	// mistake, the tutor's words and the ladder of hints —, on version 2 of its prompt, which copies
-	// the task as printed and says why an answer is not read. By the author's word, until the day
-	// paperWord names: its run did not meet the rule (Д22).
+	// the task as printed and says why an answer is not read.
 	{
 		Capability: admissionv0.CapabilityTaskChecking,
 		Models:     paperCascade,
 		Stage:      StageAuthor,
-		Report:     paperWord,
-		Prompt:     "3438f4cdbe732d044d7689d6db810badf97764f6e57a6423b5e6976d3b3db55b",
+		Report: Evidence{
+			Set:    "paper-gen-2",
+			File:   "synthetic/admission-2/05-check.jsonl",
+			SHA256: "260eb5b64aa445df10e675bfe831771e3248f6c8b3b679a841bc9099360b26bd",
+			Date:   "2026-12-23",
+		},
+		Prompt: "3438f4cdbe732d044d7689d6db810badf97764f6e57a6423b5e6976d3b3db55b",
 	},
 	// The tutor's words of a task from paper without the work, on version 4 of their prompt: a rung
 	// of the Check's ladder put another way, and the answer to a question of the learner's own. By
@@ -204,37 +208,29 @@ var Admitted = []Entry{
 		Prompt:     paperWordsPrompt,
 	},
 	// The drawing of grown-up mode on a task from paper, on version 5 of its prompt: the tutor's act
-	// on the sheet as a grown-up asks, with none of its limits. By the author's word: its run
-	// did not meet the rule (Д26). A cascade of its own of two attempts: Haiku 5.5
-	// at medium, then Sonnet 5.5 at medium, named, since Sonnet's own default is high.
+	// on the sheet as a grown-up asks, with none of its limits. A cascade of its own of two attempts:
+	// Haiku 5.5 at medium, then Sonnet 5.5 at medium, named, since Sonnet's own default is high.
 	{
 		Capability: admissionv0.CapabilityDrawing,
-		Models:     drawingCascade,
-		Stage:      StageAuthor,
-		Report:     drawingWord,
-		Prompt:     drawingPrompt,
+		Models: []Model{
+			{Provider: "anthropic", ID: "claude-haiku-5-5", Effort: "medium"},
+			{Provider: "anthropic", ID: "claude-sonnet-5-5", Effort: "medium"},
+		},
+		Stage: StageAuthor,
+		Report: Evidence{
+			Set:    "paper-drawings-2",
+			File:   "synthetic/admission-2/08-drawing.jsonl",
+			SHA256: "82d151c06fdf38e586a12bb94ee9fa60a41cfd24d6666cb3918731d01c158ef3",
+			Date:   "2026-12-23",
+		},
+		Prompt: "3654e7bf93300465f60506160c9baca474607f5b832ffe41b2a2e6353803e9d5",
 	},
 }
 
-// drawingWord is the author's word that admitted the drawing of grown-up mode, under the same
-// suspension as paperWord, to the same last day, drawingPrompt the fingerprint of its prompt,
-// version 5, and drawingCascade its attempts, in their order.
-var (
-	drawingWord = Evidence{
-		Word:  "the author's word, while eval before admission is suspended",
-		Date:  "2026-12-09",
-		Until: "2027-01-17",
-	}
-	drawingPrompt  = "3654e7bf93300465f60506160c9baca474607f5b832ffe41b2a2e6353803e9d5"
-	drawingCascade = []Model{
-		{Provider: "anthropic", ID: "claude-haiku-5-5", Effort: "medium"},
-		{Provider: "anthropic", ID: "claude-sonnet-5-5", Effort: "medium"},
-	}
-)
-
-// paperWordsWord is the author's word that admitted the words of a task from paper, under the same
-// suspension as paperWord, to the same last day, and paperWordsPrompt the fingerprint of their
-// prompt, version 4.
+// paperWordsWord is the author's word that admitted the words of a task from paper, without a run
+// that met the rule, while eval before admission is suspended, and paperWordsPrompt the fingerprint
+// of their prompt, version 4. The suspension ends sooner, with the first code of api invite to
+// another adult or the first child, which no clock here sees.
 var (
 	paperWordsWord = Evidence{
 		Word:  "the author's word, while eval before admission is suspended",
@@ -245,7 +241,7 @@ var (
 )
 
 // letterWord is the author's word that admitted the portrait's letter, under the same suspension as
-// paperWord, to the same last day.
+// paperWordsWord, to the same last day.
 var letterWord = Evidence{
 	Word:  "the author's word, while eval before admission is suspended",
 	Date:  "2026-12-12",
@@ -257,15 +253,6 @@ var paperCascade = []Model{
 	{Provider: "anthropic", ID: "claude-haiku-5-5", Effort: "high"},
 	{Provider: "anthropic", ID: "claude-sonnet-5-5", Effort: "medium"},
 	{Provider: "anthropic", ID: "claude-opus-5-5", Effort: "medium"},
-}
-
-// paperWord is the author's word that admitted the Check of a task from paper, without eval, while
-// eval before admission is suspended. The suspension ends sooner, with the first code of api invite
-// to another adult or the first child, which no clock here sees.
-var paperWord = Evidence{
-	Word:  "the author's word, while eval before admission is suspended",
-	Date:  "2026-11-19",
-	Until: "2027-01-17",
 }
 
 // wordsEvidence is the output of the rule of admission of the words that admitted them, and

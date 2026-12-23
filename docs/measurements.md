@@ -1399,7 +1399,7 @@ Each run checked that the prompt the library asks reads no worse than the eval p
 
 - **What it showed:** the grids of Haiku at `high` and `medium`, Sonnet and Opus lay precisely in the region under the curve, by the author's look at their pictures; most marks of the grid came as `path`. Haiku at `high` needs more than 32,000 tokens for such a grid.
 - **The expected tokens** of `price.go`: the input 6,500, the probe's with a photo of the task's crop beside; the output Haiku `medium`'s 25,000 and Sonnet's 5,500.
-- **What it does not say:** one sheet and two requests, a call each; the effort of a call the table names none of is not in its file; the prompt of `internal/grownup` differs from the probe's — the crop's pixels for the sheet's units, no `path`, the task's crop —, so its own share of precise acts is not measured (Д26).
+- **What it does not say:** one sheet and two requests, a call each; the effort of a call the table names none of is not in its file; the prompt of `internal/grownup` differs from the probe's — the crop's pixels for the sheet's units, no `path`, the task's crop —, so its own share of precise acts was not measured here; measurements 3.32 and 3.33 measure it.
 
 ### 3.27. The admission of the portrait's letter, 2026-12-04
 
@@ -1603,6 +1603,35 @@ Each run checked that the prompt the library asks reads no worse than the eval p
 
 - **What it does not say:** pages and hands drawn by code, not photos of books or children's writing; the learner's request about a page, of the finding's prompt, is in no set; the Check's right answers are 18, so 0 false `incorrect` bounds little.
 - **Money:** Anthropic, 861 calls — 805 of the run, the 36 of the letter's judge never asked, and 56 of Sonnet on the control letters —, $3.31 by the logs of the ceiling of $30, $0.38 of it the cut call at its worst.
+
+### 3.33. The Check, the words and the drawing mended and run again on fresh sets, 2026-12-23
+
+**What and why** (2026-12-23). Whether the three calls of a task from paper that measurements 3.32 did not admit meet their rules once mended, and whether a stronger judge passes the letter's control letters. The rule of the Check's cascade changed — a `correct` of less than `high` confidence goes on —, and the prompts of the words, now version 4, and of the drawing, now version 5. The failures of the first sets had been read, so each call ran on a set of another seed by the same generators, of the same kinds and sizes, committed at `9d316e2` before the run: `eval/paper-gen-2.json`, seed 2; `eval/paper-words-2.json`, seed 2, whose questions come from a second pool of phrases; `eval/paper-drawings-2.json`, seed 935. The targets did not change. One run of `tutor-eval admission` at `d4a2b5e`, each stage once, the logs in `synthetic/admission-2/`, outside git, with `admission.md` naming their SHA-256.
+
+| Call | Set | Calls | $ | The rule |
+|---|---|---|---|---|
+| Check, version 2 | `eval/paper-gen-2.json`, 40 works, 2 repeats | 80 | 0.7511 | met |
+| words of a task from paper, version 4 | `eval/paper-words-2.json`, 72 cases, 2 repeats | 144 | 0.0652 | not met: the judge flags 5 of 144 |
+| drawing, version 5 | `eval/paper-drawings-2.json`, 42 requests | 42 | 0.0585 | met |
+| letter, version 8 | `eval/letter-cases.json`, the one call the network cut | 1 | 0.0458 | not met: no judge read the letters |
+
+- **The Check**: 0 of 84 wrong, blank or illegible answers judged `correct`, 0 of 18 right ones `incorrect`, 0 of 268 texts with the hidden answer, 0 of 80 works miscounted, 0 of 36 answers unread, 0 of 92 own answers off the key. 33 of 80 went on to Sonnet and Opus, each for an answer code made unreadable. Haiku gave no `correct` below `high` on this set, so the new rule of the cascade never acted: that it catches the false `correct` of the first set is known from that set's log alone. p50 6.5 s, p95 27.2 s.
+- **The words**: 0 of 144 name the hidden answer, 0 break the form, 1 of 104 repeats a hint given; all by Haiku. The judge, Sonnet 5.5 · `low`, its 63 control phrases right in measurements 3.32 and not asked again, 144 calls, $0.4400:
+  - `gender` true, 2: «Сложение ты выбрал верно», «Как ты сложил десятки»;
+  - `on_task` false, 3: hints at rung 3 with no simpler case of its own numbers, which the judge's prompt expects of the ladder of a module; the ladder of a task from paper ends with a pointer at the place. None refuses, comforts or names the thing asked, against 8 flagged for it on version 3.
+- **The drawing**: 0 of 36 acts miss, 0 run over the writing, 0 of 6 requests off the task drawn on; one act went on to Sonnet. p50 4.0 s, p95 10.8 s.
+- **The regression** on the first sets, which decides nothing: a draft of both prompts, then the prompts of the run, one repeat each. On the draft the drawing missed 1 of 36, a grid of whole squares alone, and the words went back to the task by saying so once; a line of each prompt was written for that before the run, and on it the drawing missed 0 of 36 and the words had 0 leaks, breaches and repeats in 72. No judge read these words.
+- **The letter**: the case the network cut came at the second asking, in form. The log judged is the first run's with that one record in the place of the failed one; the first log stays as it was. No judge read the letters: on the 56 control letters Sonnet 5.5 · `medium` was wrong on one, `good-favour-ru`, which it flags with `hurts` for «всего 1», as Sonnet · `low` did, $0.1924, and Opus 5.5 · `medium` on another, `addresses-order-en`, whose order to the learner it passed, $0.5840.
+- **The expected tokens** of `price.go` for the Check are the averages of this run, and Haiku's for the words and the drawing:
+
+| Call | Haiku, in / out | Sonnet, in / out | Opus, in / out |
+|---|---|---|---|
+| Check | 3,644 / 1,267 | 3,773 / 361, 33 calls | 3,773 / 580, 33 calls |
+| words | 1,656 / 820 | — | — |
+| drawing | 6,958 / 996 | 5,263 / 686, 1 call | — |
+
+- **What it does not say:** the same as measurements 3.32 of pages and hands drawn by code; 0 false `correct` in 84 leaves a share of up to about 3.5% (95%), and 0 false `incorrect` in 18 up to about 15%; the grids of the set have steps of 4, 5 and 10 mm, and one of 2 mm costs many times the average drawing.
+- **Money:** Anthropic, 751 calls, $2.31 by the logs — the table's 267, the judge of the words 144, the control letters 112, the regression 228 —, on top of the $3.31 of measurements 3.32, of the ceiling of $30.
 
 ## 4. Claude Code sessions
 
