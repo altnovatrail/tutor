@@ -1,6 +1,6 @@
 # tutor — architecture
 
-> What the component does, what it does not do and what is still to decide about it. This is the detail of its card, the one in `spec`'s `docs/architecture.md` whose heading names `tutor`. The card stays the summary: if the detail changes what the card says, the card is edited in `spec` by the same route as a question for `spec` goes, a row of [run/QUESTIONS.md](../run/QUESTIONS.md) marked «В реестр spec».
+> What the component does, what it does not do and what is still to decide about it. This is the detail of its card, the one in `spec`'s `docs/architecture.md` whose heading names `tutor`. The card stays the summary: if the detail changes what the card says, the card is edited in `spec` by the same route as a question for `spec` goes, a row of [run/QUESTIONS.md](../run/QUESTIONS.md) marked «For spec's registers».
 >
 > Why it was decided so and not otherwise is in [decisions.md](decisions.md); the work plan is in [RUN.md](../RUN.md). The terms are those of `spec`'s glossary, `spec/docs/concepts.md`. The documents and decisions of `spec` lie in `spec/docs/`, and a record of its sources is cited with the suffix "spec".
 >
@@ -69,7 +69,7 @@ The number before a line is its section; a subsection is found by its heading.
 
 ## 2. To decide when detailed
 
-What is still to decide about `tutor` — the items "To decide when detailed" of its card in `spec`, and those beyond it —, a subsection per item. A decided item leaves this section: its decision is an entry of the log, and how it is built goes under "How it is built" below. A question that goes beyond this repository goes «в реестр spec», a row of [run/QUESTIONS.md](../run/QUESTIONS.md) with that mark.
+What is still to decide about `tutor` — the items "To decide when detailed" of its card in `spec`, and those beyond it —, a subsection per item. A decided item leaves this section: its decision is an entry of the log, and how it is built goes under "How it is built" below. A question that goes beyond this repository is a row «For spec's registers» of [run/QUESTIONS.md](../run/QUESTIONS.md).
 
 ### 2.4. Voice
 
@@ -833,7 +833,7 @@ The runner's call kinds, their packages, the sets and where they lie. What was m
 - **the grade bands** are held only by the record of the measurement organizer: the runner's report has none, and `internal/report` does not write them;
 - **the source of the task**: a sample counts toward the task of its source — the file of open views of `tutor` or a release of `modules`. The set of a run is one source, and the runner refuses a sample of a task of another source, a package of `modules` or another tag of `tutor`, with `REFUSAL_OTHER_TASK`. So a measurement on the tasks of the file of `tutor` does not mix with a measurement on a package;
 - **names on the sheets**: a person, the organizer of the measurement, looks through the sheets for names and signatures before the runner reads them, and a sheet with one does not go into the run. No AI looks for them, a session of Claude Code neither: a sheet sent to a model to be searched would already have shown it the name;
-- **the provider of the measurement is Anthropic**: the measurement runs on Claude models, and the notice and the form of the measurement name Anthropic. A new provider in the measurement is a new version of the set `measure`, and before its first run `tutor` writes a row «в реестр spec».
+- **the provider of the measurement is Anthropic**: the measurement runs on Claude models, and the notice and the form of the measurement name Anthropic. A new provider in the measurement is a new version of the set `measure`, and before its first run `tutor` writes a row «For spec's registers».
 
 ### 3.6. Measures for minors
 

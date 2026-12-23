@@ -817,11 +817,11 @@ The estimate of "Reading the slots":
   - **crossed out** — right for Opus 11 of 15, for Haiku · `low` 31 of 45, for Haiku without thinking 21 of 45. A single digit under a short stroke is read together with the new one: "73", "23". That is how the synthetic sheets draw the stroke: a live child crosses out otherwise, and the error comes partly from the drawing;
   - **a stacked fraction** — for Haiku · `low`, extra "unreadable" 16 of 99 against 5 of 99 in a line. A "3/4" written in a line is read as it should be, and stacked too: for Opus right 27 of 33 and 29 of 33.
 - **Items** — without the label no one has a false "correct" of an item. False alarms of an item: for Opus 8 of 108, for Haiku · `low` 9 of 324, for Haiku without thinking 20 of 324.
-- **The item's text** — the label against the crops alone, over all repeats. Errors without the label and with it: for Opus 22 and 17, p better with the label 0.063; for Haiku · `low` 64 and 56, p 0.14; for Haiku without thinking 96 and 55, p 0.0002. But Haiku without thinking has with the label one false "correct" that is not there without the label: a quotient written as "3" instead of 4, in the line «… = [ ] (ост. [ ])», was read as 4. **By the rule written down before the run, the item's text does not go into the reading of a slot.** For Opus and Haiku · `low`, "it is not shown that it helps". This is what `spec` requires: there is no label from `api`. Row В47 «в реестр spec».
+- **The item's text** — the label against the crops alone, over all repeats. Errors without the label and with it: for Opus 22 and 17, p better with the label 0.063; for Haiku · `low` 64 and 56, p 0.14; for Haiku without thinking 96 and 55, p 0.0002. But Haiku without thinking has with the label one false "correct" that is not there without the label: a quotient written as "3" instead of 4, in the line «… = [ ] (ост. [ ])», was read as 4. **By the rule written down before the run, the item's text does not go into the reading of a slot.** For Opus and Haiku · `low`, "it is not shown that it helps". This is what `spec` requires: there is no label from `api`. Row В47 «For spec's registers».
 - **Heights** — for both Haikus 16, 24 and 48 px are no worse than 32 px: errors at 16 px 16 and 22 against 20 and 32 at 32 px, no new false "correct". Data for В39.
 - **What this means:**
   - on the neat synthetic sheets of the workbook, no model without the label gave a false "correct" — neither on an error nor on a near key;
-  - the false alarms are almost all on mirrored digits and crossed-out ones. The success criterion of the first slice aims at the goal carried over from MathTrail — no more than 1 % false alarms —, and on mirrored digits no model holds it: row В48 «в реестр spec»;
+  - the false alarms are almost all on mirrored digits and crossed-out ones. The success criterion of the first slice aims at the goal carried over from MathTrail — no more than 1 % false alarms —, and on mirrored digits no model holds it: row В48 «For spec's registers»;
   - Haiku · `low` reads the workbook almost as Opus does, 30 times cheaper.
 
   The handwriting is synthetic: neat, without the pressure of a child's hand. The threshold and the conclusions are on the workbook samples of volunteers (П-16; row Д18 of `spec`).
@@ -867,11 +867,11 @@ How the set and the call kind `essay` are built is in [architecture.md](architec
   - Haiku's errors are on a capital at the start of a sentence, where only height tells a capital from a lowercase letter. In live handwriting there are more such letters, and the criterion about capitals is the one where a false alarm is more likely;
   - the feedback limit of 60 words is tight for Opus when three criteria are unmet.
 
-  The handwriting is synthetic, neat and legible, and the criteria have no disputable cases. The goal of О-22 and the eval set are on the essays of adult volunteers (П-16). Row В49 «в реестр spec».
+  The handwriting is synthetic, neat and legible, and the criteria have no disputable cases. The goal of О-22 and the eval set are on the essays of adult volunteers (П-16). Row В49 «For spec's registers».
 
 ### 3.9. Conclusions of the measurements of the capabilities, 2026-10-28
 
-**Conclusions.** The answer to each question of the plan is by its criterion, written down before the run. Everything that goes beyond `tutor` went to `spec` as rows «в реестр spec».
+**Conclusions.** The answer to each question of the plan is by its criterion, written down before the run. Everything that goes beyond `tutor` went to `spec` as rows «For spec's registers».
 
 | Question | Criterion | Answer | What `tutor` chose, and the row |
 |---|---|---|---|
