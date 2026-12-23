@@ -231,7 +231,8 @@ func (s *Sheet) Photo(degrees int, seed uint64) ([]byte, error) {
 		for x := range w {
 			across := (float64(x)/float64(w)-0.5)*math.Cos(angle) + (float64(y)/float64(h)-0.5)*math.Sin(angle)
 			light := 0.88 - fall*across
-			grain := 5 * (rng.Float64() - rng.Float64())
+			up, down := rng.Float64(), rng.Float64()
+			grain := 5 * (up - down)
 			px := img.Pix[img.PixOffset(x, y):]
 			for c := range warm {
 				px[c] = uint8(min(max((22+float64(px[c])*0.914)*light*warm[c]+grain, 0), 255))
