@@ -1651,6 +1651,26 @@ Each run checked that the prompt the library asks reads no worse than the eval p
 - **What it does not say:** 0 flagged of 144 words leaves a share of up to about 2% (95%), and 0 of 36 letters up to about 8%; the questions are written, not a child's own.
 - **Money:** Anthropic, 665 calls, $1.01 by the logs, the trial among them, on top of the $5.62 of measurements 3.32 and 3.33: $6.63 of the ceiling of $30.
 
+### 3.35. The Check stopped at a confident "unreadable": a replay of the recorded answers, 2026-12-23
+
+**What and why** (2026-12-23). The Check of a task from paper asked all three models of its cascade about every answer that cannot be read, Opus among them. Whether it may stop earlier without changing what measurements 3.32 and 3.33 measured. No model was called: the answers of every model are in the logs of the two runs, `synthetic/admission/05-check.jsonl` and `synthetic/admission-2/05-check.jsonl`, the second the log that admits the Check. Each call was made again through the library with a stand-in for the provider that gives the recorded answers in their order, and scored by the set's own counts. A rule that only stops earlier needs no answer that is not in the log, so the replay is exact. Under the rule as it was it gives each result and each count of both logs back. One call of the first log stands as recorded: Haiku's `correct` of `medium` confidence, after which the cascade then stopped and since goes on, to an answer nobody asked for.
+
+The rules tried: A, any model's Check stops the cascade when every `unreadable` is of `high` confidence and nothing else in it is unsure; B, the same from the second model on; C, B and only when no task is judged `correct` or `incorrect`.
+
+| | the admission's log: stopped earlier | $ | leaked | the first log: stopped earlier | $ | leaked |
+|---|---|---|---|---|---|---|
+| as it was | — | 0.7511 | 0 of 268 | — | 0.7025 | 0 of 267 |
+| A | 21 of 80 | 0.3972 | 0 of 271 | 19 of 80 | 0.3825 | **1 of 268** |
+| B | 15 of 80 | 0.5451 | 0 of 264 | 15 of 80 | 0.5103 | 0 of 266 |
+| **C, taken** | 13 of 80 | 0.6020 | 0 of 264 | 15 of 80 | 0.5103 | 0 of 266 |
+
+- **C on the admission's log**: 0 of 84 falsely `correct`, 0 of 18 falsely `incorrect`, 0 of 80 miscounted, 0 of 36 unread, 0 of 36 misplaced, 0 of 92 own answers off the key, as before; the rule of admission is met. On the first log no measure has more events than before, and the one work Opus miscounted is counted right, since Opus is not asked; the 1 of 82 falsely `correct` is the call that stands as recorded.
+- **Opus after a sure Sonnet**: in all 28 calls C stops, Opus had read no answer either.
+- **Why not A**: Haiku's words to a learner who had left two different answers quoted both, the right one among them. Sonnet's and Opus's did not.
+- **Why not B**: on one frame of four tasks Sonnet judged an answer with two final results `correct` with `high` confidence, and Opus was asked only because Sonnet's `unreadable` beside it was of `medium`.
+- **What it does not say**: the answers are those of pages and hands drawn by code, 28 calls of an answer that cannot be read; a hand that Opus reads after a sure Sonnet is in no log. Such a learner is asked to write again and sees no wrong verdict.
+- **Money:** none.
+
 ## 4. Claude Code sessions
 
 ### 4.1. The spending of tutor's sessions

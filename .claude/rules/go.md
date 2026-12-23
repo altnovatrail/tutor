@@ -15,7 +15,7 @@ CI runs the same code by four recipes, `ci-lint`, `ci-test`, `ci-vuln` and `ci-l
 Tests that hold what crosses the parts:
 - `TestSpecVersion`, in `internal/openview`, holds the `spec` submodule, spec's Go modules in `go.mod` — `spec` and `spec/contracts` — and the tag CLAUDE.md names to one tag: a move to a tag moves them together, with `module-kit`;
 - `TestRootImportsNoProvider`, in `tutor_test.go`, keeps the root package free of the providers' adapters and their SDKs: a service takes the adapters it needs itself;
-- the golden logs under `internal/report/testdata/` name the version of `module-kit`, so a move of it rewrites them.
+- the golden log `internal/report/testdata/reading-stub.jsonl` names the version of `module-kit`, so a move of it runs `just pin-module-kit <tag>`, which spec's `xrepo ship` does by `.github/pins.json`: it writes the version alone, and fails when the release changes more of the golden files, which `go test ./internal/report -update` then writes anew, to be read before the commit.
 
 Tests run on synthetic strokes that the code draws, never on a sample of `samples/`, and they call a provider only through a stub. A run that costs money goes by the rule of the eval runner, [eval.md](eval.md).
 

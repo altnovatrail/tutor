@@ -91,9 +91,11 @@ type CheckError struct {
 
 // CheckPaper asks the admitted models of the Check (CallChecking), one at a time, a later one only
 // when the one before failed, answered off the schema, gave a verdict of low confidence, a "correct"
-// of less than high confidence, or read a task as unreadable; the last answer stands. The task's crop and the instruction go as photos do
-// (provider.Photo), fitted to each model, and the work as the PNG it is, never shrunk, so that its
-// boxes are those of the picture app holds. Once the cascade is over, the tutor's words and each
+// of less than high confidence, or read a task as unreadable, but for a later model that judged
+// nothing right or wrong and is highly confident of each task it could not read; the last answer
+// stands. The task's crop and the instruction go as photos do (provider.Photo), fitted to each
+// model, and the work as the PNG it is, never shrunk, so that its boxes are those of the picture app
+// holds. Once the cascade is over, the tutor's words and each
 // rung are searched for the hidden answer of every task not yet correct, a number the learner wrote
 // in a slot or the page prints in a task being no leak (PaperBreach's search): words that name one are left out, and such a rung
 // is its fallback text. A count of tasks below 0 or above 20, a crop that is no picture and a work
@@ -128,9 +130,11 @@ func (t *Tutor) CheckPaper(ctx context.Context, c PaperCheck) PaperChecked {
 	if len(c.Instruction) > 0 {
 		instructions = provider.NewPhotos(c.Instruction)
 	}
+	attempt := 0
 	got, out := cascade(ctx, calls, func(cl call) (*checking.Check, Outcome) {
+		attempt = cl.attempt
 		return checkBy(ctx, a, cl, p, statements, instructions)
-	}, sure)
+	}, func(c *checking.Check) bool { return sure(c) || attempt > 1 && surelyUnread(c) })
 	if out.Kind != Answered {
 		return PaperChecked{Outcome: out}
 	}
@@ -180,6 +184,29 @@ func sure(c *checking.Check) bool {
 	for _, s := range c.Slots {
 		if s.Confidence == checking.ConfidenceLow || s.Verdict == checking.VerdictUnreadable ||
 			s.Verdict == checking.VerdictCorrect && s.Confidence != checking.ConfidenceHigh {
+			return false
+		}
+	}
+	return true
+}
+
+// surelyUnread tells whether a Check judged nothing: each task holds no answer, or one the model
+// says with high confidence cannot be read. From a model after the first it will do, since the
+// dearest would only say the same: whatever stands is neither "correct" nor "incorrect", so stopping
+// here lets no wrong verdict through. The first model's word is not enough: a stronger one may read
+// what the learner would otherwise write again.
+func surelyUnread(c *checking.Check) bool {
+	for _, s := range c.Slots {
+		switch s.Verdict {
+		case checking.VerdictNoAnswer:
+			if s.Confidence == checking.ConfidenceLow {
+				return false
+			}
+		case checking.VerdictUnreadable:
+			if s.Confidence != checking.ConfidenceHigh {
+				return false
+			}
+		default:
 			return false
 		}
 	}

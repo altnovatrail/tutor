@@ -13,9 +13,7 @@ import (
 
 // The test vectors of the leak check are copies of spec's format/vectors/leaks, under Apache-2.0 as
 // spec is. CI checks the repository out without the spec submodule, so the copies are what it tests;
-// TestCopies holds them to the submodule's wherever it is there. The comment that opens a copy may
-// differ, since tutor's documents check forbids a comment to cite a section, and a copy then words
-// it itself; the rest stays spec's byte for byte.
+// TestCopies holds them to the submodule's, byte for byte, wherever it is there.
 const vectors = "testdata/leaks"
 
 // vector is a vector file: a task, as much of it as the leak check reads, and the texts searched,
@@ -29,11 +27,6 @@ type vector struct {
 		Items []struct {
 			Text        string `yaml:"text"`
 			AnswerSlots []slot `yaml:"answer_slots"`
-			Line        []struct {
-				Text    string `yaml:"text"`
-				Binding string `yaml:"binding"`
-				Check   check  `yaml:"check"`
-			} `yaml:"line"`
 		} `yaml:"items"`
 		Widget struct {
 			Scene any `yaml:"scene"`
@@ -58,8 +51,7 @@ type check struct {
 }
 
 // task is the vector's task as the leak check reads it: the statement's paragraphs and alts, and
-// for each item its text, the text pieces of its line, the options of its answer slots bound
-// choice, every string of the scene of the task's widget, which the widget may draw, and the keys of
+// for each item its text, the options of its answer slots bound choice, every string of the scene of the task's widget, which the widget may draw, and the keys of
 // its checks.
 func (v *vector) task() Task {
 	var t Task
@@ -80,13 +72,6 @@ func (v *vector) task() Task {
 				item.Texts = append(item.Texts, s.Options...)
 			}
 			item.Keys = append(item.Keys, Key{Kind: s.Check.Kind, Value: s.Check.Key})
-		}
-		for _, p := range it.Line {
-			if p.Binding == "" {
-				item.Texts = append(item.Texts, p.Text)
-				continue
-			}
-			item.Keys = append(item.Keys, Key{Kind: p.Check.Kind, Value: p.Check.Key})
 		}
 		item.Texts = append(item.Texts, stringsOf(v.Task.Widget.Scene)...)
 		t.Items = append(t.Items, item)
@@ -154,8 +139,8 @@ func sameSet(a, b []string) bool {
 	return slices.Equal(a, b)
 }
 
-// The copies are spec's vectors, file for file and but for the comment that opens each, where the
-// spec submodule is checked out; in CI, which has no submodule, the test is skipped.
+// The copies are spec's vectors, file for file and byte for byte, where the spec submodule is checked
+// out; in CI, which has no submodule, the test is skipped.
 func TestCopies(t *testing.T) {
 	spec := filepath.Join("..", "..", "spec", "format", "vectors", "leaks")
 	theirs, err := os.ReadDir(spec)
@@ -179,24 +164,10 @@ func TestCopies(t *testing.T) {
 	for _, name := range names(ours) {
 		a, _ := os.ReadFile(filepath.Join(vectors, name))
 		b, _ := os.ReadFile(filepath.Join(spec, name))
-		if !bytes.Equal(withoutComments(a), withoutComments(b)) {
-			t.Errorf("%s is not spec's: copy it again, and keep the opening comment of tutor's copy where spec's cites a section", name)
+		if !bytes.Equal(a, b) {
+			t.Errorf("%s is not spec's: copy it again", name)
 		}
 	}
-}
-
-// withoutComments drops the comment that opens a YAML file, its lines up to the first that is not a
-// comment; a later line that starts with # may be data, in a block scalar, and stays.
-func withoutComments(file []byte) []byte {
-	rest := file
-	for bytes.HasPrefix(rest, []byte("#")) {
-		end := bytes.IndexByte(rest, '\n')
-		if end < 0 {
-			return nil
-		}
-		rest = rest[end+1:]
-	}
-	return rest
 }
 
 // numbers are the numbers of a text, as numerator/denominator in lowest terms.
