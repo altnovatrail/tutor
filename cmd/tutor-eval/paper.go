@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/altnovatrail/tutor/internal/drawset"
 	"github.com/altnovatrail/tutor/internal/pageset"
 	"github.com/altnovatrail/tutor/internal/paperset"
 	"github.com/altnovatrail/tutor/internal/runner"
@@ -13,12 +14,13 @@ import (
 )
 
 // The sets of a task from paper that gen made, which the runs of its calls read by default: the crops
-// of tasks with the learner's work, the pages whose tasks are to be found, and the requests of the
-// tutor's words.
+// of tasks with the learner's work, the pages whose tasks are to be found, the requests of the
+// tutor's words, and the sheets with a grown-up's request to draw.
 const (
 	paperFile      = "eval/paper-gen.json"
 	pagesFile      = "eval/paper-pages.json"
 	paperWordsFile = "eval/paper-words.json"
+	drawingsFile   = "eval/paper-drawings.json"
 )
 
 // servedKind is a kind of call that a run asks through the library: the kind, the file of its set, and
@@ -60,6 +62,13 @@ func servedKinds() []servedKind {
 			return nil, 0, err
 		}
 		return paperset.WordsCases(s, part), s.Seed, nil
+	}}, servedKind{drawset.Kind(), drawingsFile, func(path, part string) ([]served.Case, uint64, error) {
+		s, err := drawset.Read(path)
+		if err != nil {
+			return nil, 0, err
+		}
+		cases, err := drawset.Cases(s, part)
+		return cases, s.Seed, err
 	}})
 }
 

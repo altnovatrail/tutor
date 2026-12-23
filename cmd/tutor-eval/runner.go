@@ -69,6 +69,7 @@ var plans = map[string]struct {
 	"statement":   {plan: planServed("statement"), file: "paper", caps: servedCaps},
 	"check":       {plan: planServed("check"), file: "paper", caps: servedCaps},
 	"paper-words": {plan: planServed("paper-words"), file: "paper", caps: servedCaps},
+	"drawing":     {plan: planServed("drawing"), file: "paper", caps: servedCaps},
 	"letter":      {plan: planLetter, file: "letter", caps: map[string]float64{"all": 3}},
 }
 
@@ -118,14 +119,14 @@ func runRun(ctx context.Context, args []string, stdin io.Reader, stdout, stderr 
 	flags := flag.NewFlagSet("tutor-eval run", flag.ContinueOnError)
 	var f sheetFlags
 	f.add(flags)
-	kind := flags.String("kind", "judge", "the kind of call to run: judge, reading, hint, correct, workbook, letter, or of a task from paper finding, statement, check or paper-words")
+	kind := flags.String("kind", "judge", "the kind of call to run: judge, reading, hint, correct, workbook, letter, or of a task from paper finding, statement, check, paper-words or drawing")
 	var setValues setsFlag
 	flags.Var(&setValues, "set", "a set of sheets, DIR,BANK,PLAN, in place of -dir, -bank and -plan; given once for each set, for a reading or a hint over several")
 	part := flags.String("part", "", "the part of the split to run, dev or test, or all for every sheet of the plan, without the split, or recorded for every sheet recorded so far, the rest of the plan left out; for the workbook, its pages of that part, or all")
 	repeats := flags.Int("repeats", 3, "how many times each call is repeated: of every judge, every tutor of the hint, and of every reader but Opus, which reads once")
 	readsList := flags.String("reads", "keys", "what a reading reads, joined by commas: keys, the finished sheet without a key, with the right key and with the false keys; heights, at 16, 24 and 48 px; states, the sheet as it was while it was written; plain, alone, the run of admission: the finished sheet without a key, by every reader in every repeat, Opus too, and the reader that reads once in a measurement, Opus, paired with each other. For the workbook, bare, its pages at 32 px without the lines of the items; captions, with them and without, by default; heights, at 16, 24 and 48 px; and plain, alone, the run of admission: the bare pages at 32 px by every reader in every repeat, Opus too")
 	wbFile := flags.String("workbook", workbookFile, "for -kind workbook, the file of the pages of the workbook")
-	paperPath := flags.String("paper", "", "for the kinds of a task from paper, the file of the set: "+pagesFile+" for finding, "+paperFile+" for statement and check, which take a folder of exported cases too, as eval/paper-cases, and "+paperWordsFile+" for paper-words, by default")
+	paperPath := flags.String("paper", "", "for the kinds of a task from paper, the file of the set: "+pagesFile+" for finding, "+paperFile+" for statement and check, which take a folder of exported cases too, as eval/paper-cases, "+paperWordsFile+" for paper-words, and "+drawingsFile+" for drawing, by default")
 	maxUSD := flags.Float64("max-usd", 0, "start no call that could take the run past this many US dollars; $3 for dev, $6 for test, $2 for all and $8 for recorded by default")
 	logPath := flags.String("log", "", "the log of the run, a new file out of git: in samples or synthetic, and in samples alone for sheets there; by default in runs next to the directory of the sheets, and for the workbook in synthetic/runs")
 	rest := flags.String("rest", "", "the log of this run that stopped short — broke off, or stopped by its cap or an interruption —, in place of -log: the run is planned with the same flags, asks only the calls the log does not hold, and appends them and the end to it; -max-usd counts what the log spent, and the log's record keeps the cap and the moment of its first start")

@@ -32,7 +32,6 @@ The last 28 days: tasks answered 11, of them right at the first try 6 and with a
 The 28 days before them: none, since the learner began within the last 28 days.
 Skills mastered in all since the learner began, a total at a moment and not a count of the skills mastered within any 28 days:
 - at the end of the last 28 days: 1, of them due for review 0
-Essays with feedback in the last 28 days: 0.
 Areas:
 - numbers: "Numbers"
 Skills:

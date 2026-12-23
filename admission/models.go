@@ -147,7 +147,7 @@ var Admitted = []Entry{
 		Models:     []Model{{Provider: "anthropic", ID: "claude-opus-5-5", Effort: "high"}},
 		Stage:      StageAuthor,
 		Report:     letterWord,
-		Prompt:     "45b9d70304026edc0acb073be70b0b8713f6b2245c003d407f245466420af145",
+		Prompt:     "f156750e0212a4210e3a22f3541a2b98c944fa372aa21c115e4faa1f049f13be",
 	},
 	// The three calls of a task from paper, by the author's word, without a run, until the day
 	// paperWord names, each a cascade of three attempts, the cheapest first: Haiku 5.5 at high, then
@@ -195,9 +195,9 @@ var Admitted = []Entry{
 		Prompt:     paperWordsPrompt,
 	},
 	// The drawing of grown-up mode on a task from paper, on version 4 of its prompt: the tutor's act
-	// on the sheet as a grown-up asks, with none of its limits. By the author's word, without a set
-	// and without a run, which are Д26, a cascade of its own of two attempts: Haiku 5.5 at medium,
-	// then Sonnet 5.5 at medium, named, since Sonnet's own default is high.
+	// on the sheet as a grown-up asks, with none of its limits. By the author's word: its set
+	// ran on the stub alone, and the paid run is Д26. A cascade of its own of two attempts: Haiku 5.5
+	// at medium, then Sonnet 5.5 at medium, named, since Sonnet's own default is high.
 	{
 		Capability: admissionv0.CapabilityDrawing,
 		Models:     drawingCascade,

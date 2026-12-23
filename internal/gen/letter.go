@@ -275,6 +275,7 @@ func letterCase(r *rand.Rand, id string, style letter.Style, lang string, rich b
 	}
 	p := letter.Prompt{Language: lang, Style: letter.StyleWords(style)}
 	var sum letter.Counts
+	within := 0
 	for j, d := range picked {
 		s := letter.Skill{ID: d.id, Title: d.title.in(lang), Area: d.area}
 		hard := j == 0 && k.Hard != letter.HardNone
@@ -317,6 +318,9 @@ func letterCase(r *rand.Rand, id string, style letter.Style, lang string, rich b
 		if s.State == letter.Due {
 			sum.DueForReview++
 		}
+		if s.MasteredInWindow {
+			within++
+		}
 		p.Skills = append(p.Skills, s)
 	}
 	// The poor log stays near the threshold of the portrait, ten tasks with a grade or a few more.
@@ -334,18 +338,24 @@ func letterCase(r *rand.Rand, id string, style letter.Style, lang string, rich b
 		FirstTry: sum.FirstTry + extra/2, Hinted: sum.Hinted + extra/4}
 	p.Window.PracticeDays = min(28, 3+p.Window.Answered/5+r.IntN(3))
 	p.Window.PracticeMinutes = p.Window.Answered*4 + r.IntN(40)
+	// The total of skills mastered rises by those of the case mastered within the window, and on a rich
+	// log by some of the skills it does not list, extra/3 of them, so that the total at the window's
+	// start still holds every skill listed as mastered before it.
 	switch {
 	case k.Falling:
 		prev := p.Window
+		prev.Mastered -= within
 		prev.Answered += 8 + r.IntN(12)
 		prev.FirstTry += 6 + r.IntN(8)
 		prev.Hinted = max(0, prev.Hinted-2)
 		prev.PracticeDays = min(28, prev.PracticeDays+3)
 		prev.PracticeMinutes += 60
+		prev.DueForReview = min(prev.DueForReview, prev.Mastered)
 		p.Previous = &prev
 	case rich:
 		prev := p.Window
-		prev.Mastered = max(0, prev.Mastered-2-r.IntN(3))
+		prev.Mastered -= min(max(within, 2+r.IntN(3)), within+extra/3)
+		prev.DueForReview = min(prev.DueForReview, prev.Mastered)
 		prev.Answered = max(1, prev.Answered-5-r.IntN(10))
 		prev.FirstTry = max(0, min(prev.Answered, prev.FirstTry-4-r.IntN(6)))
 		prev.Hinted = min(prev.Answered-prev.FirstTry, prev.Hinted+2)
@@ -357,7 +367,8 @@ func letterCase(r *rand.Rand, id string, style letter.Style, lang string, rich b
 		p.Previous = &letter.Counts{Answered: 2, FirstTry: 1, PracticeDays: 1, PracticeMinutes: 10}
 	}
 	if rich {
-		p.Essays = r.IntN(3)
+		// A draw nothing takes, so that the books of a seed stay those its cases were measured with.
+		r.IntN(3)
 	}
 	// The goal: on the variant without it none; on the first, the hardest skill and an area, or on a
 	// poor log the area of a skill; on the third, one skill that is not the hardest.

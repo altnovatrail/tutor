@@ -253,3 +253,33 @@ func Of(data []byte) (*Sheet, error) {
 	draw.Draw(s.img, s.img.Bounds(), img, img.Bounds().Min, draw.Src)
 	return s, nil
 }
+
+// Stroke draws a stroke of the learner's pen, its points across and down in pixels in pairs, joined by
+// a line width px wide with a soft edge, over what is there.
+func (s *Sheet) Stroke(points []float32, width float64) {
+	r := width/2 + 1
+	for i := 0; i+3 < len(points); i += 2 {
+		x0, y0, x1, y1 := float64(points[i]), float64(points[i+1]), float64(points[i+2]), float64(points[i+3])
+		dx, dy := x1-x0, y1-y0
+		long := float64(dx*dx) + float64(dy*dy)
+		on := image.Rect(int(min(x0, x1)-r), int(min(y0, y1)-r), int(max(x0, x1)+r)+2, int(max(y0, y1)+r)+2).Intersect(s.img.Rect)
+		for y := on.Min.Y; y < on.Max.Y; y++ {
+			for x := on.Min.X; x < on.Max.X; x++ {
+				px, py := float64(x)-x0, float64(y)-y0
+				t := 0.0
+				if long > 0 {
+					t = min(max((float64(px*dx)+float64(py*dy))/long, 0), 1)
+				}
+				cover := min(max(width/2+0.5-math.Hypot(px-float64(t*dx), py-float64(t*dy)), 0), 1)
+				if cover == 0 {
+					continue
+				}
+				at := s.img.Pix[s.img.PixOffset(x, y):]
+				for c, of := range [3]uint8{pen.R, pen.G, pen.B} {
+					// The sides of a stroke overlap at their joints: the darker of the two stays.
+					at[c] = min(at[c], uint8(0xff-float64((0xff-float64(of))*cover)))
+				}
+			}
+		}
+	}
+}

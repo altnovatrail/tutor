@@ -5,10 +5,12 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
 
+	"github.com/altnovatrail/tutor/internal/drawset"
 	"github.com/altnovatrail/tutor/internal/paperset"
 	"github.com/altnovatrail/tutor/internal/runner"
 	"github.com/altnovatrail/tutor/provider"
@@ -19,6 +21,16 @@ func admissionIt(typed string, args ...string) (int, string, string) {
 	var stdout, stderr bytes.Buffer
 	code := runAdmission(context.Background(), args, strings.NewReader(typed), &stdout, &stderr, func(string) string { return "" }, time.Now)
 	return code, stdout.String(), stderr.String()
+}
+
+// stageOf is a stage of a run by its name.
+func stageOf(t *testing.T, a *admissionRun, name string) stage {
+	t.Helper()
+	i := slices.IndexFunc(a.stages, func(s stage) bool { return s.name == name })
+	if i < 0 {
+		t.Fatalf("no stage %s", name)
+	}
+	return a.stages[i]
 }
 
 // The stages that ask no picture run on the stub within the cap: the table of estimates first, then a
@@ -98,7 +110,7 @@ func TestAdmissionStopsAndGoesOn(t *testing.T) {
 	}
 
 	// The judge of the words waits for them, and a judge wrong on a control phrase judges none.
-	words, judged := a.stages[len(a.stages)-2], a.stages[len(a.stages)-1]
+	words, judged := stageOf(t, a, stageWords), stageOf(t, a, stageJudged)
 	if _, err := a.ask(context.Background(), judged, runner.Stub, false, 30, &out, time.Now); err == nil || !strings.Contains(err.Error(), "waits for paper-words") {
 		t.Errorf("the judge before the words: %v", err)
 	}
@@ -143,12 +155,66 @@ func TestAdmissionStopsAndGoesOn(t *testing.T) {
 	}
 }
 
+// The stages of the letter: the judge on its control letters, the letter, and the judge of the letters
+// shown, whose verdict stands in the letter's part. Without the judge the letter is not admitted, a
+// judge wrong on a control letter judges none, and a log of the stub admits nothing.
+func TestAdmissionOfTheLetter(t *testing.T) {
+	t.Chdir("../..")
+	a := &admissionRun{dir: filepath.Join(t.TempDir(), "admission"), stages: admissionStages(), planned: map[string]*runner.Run{}}
+	var out bytes.Buffer
+	run := func(name string) {
+		t.Helper()
+		if stopped, err := a.ask(context.Background(), stageOf(t, a, name), runner.Stub, false, 30, &out, time.Now); err != nil || stopped != "" {
+			t.Fatalf("%s stops by %q, %v", name, stopped, err)
+		}
+	}
+	told := func(says ...string) {
+		t.Helper()
+		path, err := a.conclude(false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		data, _ := os.ReadFile(path)
+		for _, s := range says {
+			if !strings.Contains(string(data), s) {
+				t.Errorf("admission.md does not say %q:\n%s", s, data)
+			}
+		}
+	}
+	run(stageLetter)
+	told("Not admitted: the judge has not read its control letters to the end.")
+	run(stageLetterJudge)
+	told("The judge is right on 56 of 56 control letters.", "- not admitted: no judge's log of the 36 letters shown in 10-letter.jsonl")
+
+	path := a.path(stageLetterJudge)
+	data, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The verdict of a control letter as the log reads it, and the answer it is read off.
+	wrong := strings.Replace(strings.Replace(string(data), `\"invents\":true`, `\"invents\":false`, 1), `"verdict":{"invents":true`, `"verdict":{"invents":false`, 1)
+	if err := os.WriteFile(path, []byte(wrong), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	run(stageLettersJudged)
+	if !strings.Contains(out.String(), "the judge is wrong on 1 of its control letters") {
+		t.Errorf("a judge that is wrong judges:\n%s", out.String())
+	}
+	told("- wrong on ")
+	if err := os.WriteFile(path, data, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	run(stageLettersJudged)
+	told("- stage: author", "What the judge says of the letters is in the part letter.", "judged 36, its verdict did not come 0")
+}
+
 // The pictured stages plan on the stub what the sets hold: a cascade of each case, its price at every
 // model asked, and the fractions drawn stacked, once.
 func TestAdmissionPlans(t *testing.T) {
 	t.Chdir("../..")
 	a := &admissionRun{dir: filepath.Join(t.TempDir(), "admission"), stages: admissionStages(), planned: map[string]*runner.Run{}}
-	calls := map[string]int{stageJudge: 63, stageFractions: 165, paperset.CallStatement: 40, stageWords: 144, stageJudged: 144}
+	calls := map[string]int{stageJudge: 63, stageFractions: 165, paperset.CallStatement: 40, stageWords: 144, stageJudged: 144,
+		drawset.CallKind: 42, stageLetterJudge: 56, stageLetter: 36, stageLettersJudged: 36}
 	total := 0.0
 	for _, s := range a.stages {
 		if s.name == "finding" || s.name == paperset.CallCheck {

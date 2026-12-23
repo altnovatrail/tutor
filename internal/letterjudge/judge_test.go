@@ -95,11 +95,11 @@ func TestControls(t *testing.T) {
 		}
 	}
 	for name, file := range map[string]string{
-		"a field unknown":   `{"format": "tutor-letter-judge-controls", "version": 2, "requests": {}, "controls": [], "x": 1}`,
-		"no control":        `{"format": "tutor-letter-judge-controls", "version": 2, "requests": {}, "controls": []}`,
-		"another format":    `{"format": "tutor-words-judge-controls", "version": 2, "requests": {}, "controls": [{"id": "a"}]}`,
-		"a request unknown": `{"format": "tutor-letter-judge-controls", "version": 2, "requests": {}, "controls": [{"id": "a", "request": "x", "letter": {"best": "a", "hard": "b", "advice": "c", "books": []}}]}`,
-		"a request refused": `{"format": "tutor-letter-judge-controls", "version": 2, "requests": {"x": {"language": "de"}}, "controls": [{"id": "a", "request": "x", "letter": {}}]}`,
+		"a field unknown":   `{"format": "tutor-letter-judge-controls", "version": 3, "requests": {}, "controls": [], "x": 1}`,
+		"no control":        `{"format": "tutor-letter-judge-controls", "version": 3, "requests": {}, "controls": []}`,
+		"another format":    `{"format": "tutor-words-judge-controls", "version": 3, "requests": {}, "controls": [{"id": "a"}]}`,
+		"a request unknown": `{"format": "tutor-letter-judge-controls", "version": 3, "requests": {}, "controls": [{"id": "a", "request": "x", "letter": {"best": "a", "hard": "b", "advice": "c", "books": []}}]}`,
+		"a request refused": `{"format": "tutor-letter-judge-controls", "version": 3, "requests": {"x": {"language": "de"}}, "controls": [{"id": "a", "request": "x", "letter": {}}]}`,
 	} {
 		if _, err := letterjudge.ReadControls(strings.NewReader(file)); err == nil {
 			t.Errorf("%s: read", name)
@@ -111,7 +111,7 @@ func TestControls(t *testing.T) {
 		t.Fatal(err)
 	}
 	for name, change := range map[string][2]string{
-		"an older version":  {`"version": 2,`, `"version": 1,`},
+		"an older version":  {`"version": 3,`, `"version": 2,`},
 		"an answer unknown": {`"invents": false,`, `"invents": false, "x": true,`},
 	} {
 		file := strings.Replace(string(data), change[0], change[1], 1)

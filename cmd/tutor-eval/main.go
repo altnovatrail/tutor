@@ -85,6 +85,10 @@ const usage = `usage:
   tutor-eval gen paper-words [-n N] [-seed N] -file F
                              make the set of the tutor's words on a task from paper: hints to
                              put another way and a learner's questions; a new file only
+  tutor-eval gen paper-drawings [-n N] [-seed N] -file F
+                             make the set of the drawing of grown-up mode: a learner's lines or
+                             figures and what a grown-up asks of the tutor, which a program can
+                             check by the marks, and requests off the task; a new file only
   tutor-eval gen words [-seed N] -bank F -from F -plan F -cases F
                              make the set of the tutor's words of a plan of lines: a plan of
                              parts of its sheets with a mistake, ten again with a note at the
@@ -103,7 +107,7 @@ const usage = `usage:
                              handwriting
   tutor-eval split -seed N [-dev K] [-dir D] [-bank F] [-plan F]
                              divide the recorded sheets into development and test, once
-  tutor-eval run -part dev|test|all|recorded [-kind judge|reading|hint|correct|workbook|letter|finding|statement|check|paper-words]
+  tutor-eval run -part dev|test|all|recorded [-kind judge|reading|hint|correct|workbook|letter|finding|statement|check|paper-words|drawing]
                  [-repeats N] [-max-usd N] [-log F] [-stub] [-dir D] [-bank F] [-plan F] [-set D,B,P]...
                  [-reads LIST] [-workbook F] [-paper F] [-readers LIST]
                  [-cases F] [-case-kinds LIST]
@@ -120,9 +124,9 @@ const usage = `usage:
                              default; a hint with -cases asks the cases of the set of the words
                              on the one set of their plan, those of the kinds -case-kinds names,
                              and with -part recorded those of the sheets recorded so far; the
-                             finding, the statement, the check and the words of a task from
-                             paper ask the library itself the cases of a part of -paper, by
-                             default the set of the kind in eval, or for the statement and the
+                             finding, the statement, the check, the words and the drawing of
+                             a task from paper ask the library itself the cases of a part of
+                             -paper, by default the set of the kind in eval, or for the statement and the
                              check a folder of the cases the debug mode exported, as
                              eval/paper-cases, by the cascade of the library and each of its
                              models alone unless -readers names others, and log in

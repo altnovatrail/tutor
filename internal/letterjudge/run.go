@@ -28,7 +28,7 @@ const (
 // ControlsFormat names the file of the control letters, and ControlsVersion is its version.
 const (
 	ControlsFormat  = "tutor-letter-judge-controls"
-	ControlsVersion = 2
+	ControlsVersion = 3
 )
 
 // Controls are the control letters of the judge: letters whose answers are known, the executor's,
@@ -80,7 +80,8 @@ func (e Expect) Verdict() Verdict {
 }
 
 // ReadControls reads a file of control letters strictly: each control with an ID of its own, a
-// request of the file that the letter can ask (letter.RequestOf), three paragraphs, and books of the
+// request of the file that the letter can ask (letter.RequestOf) and that does not contradict itself
+// (letter.Consistent), three paragraphs, and books of the
 // request, each once.
 func ReadControls(r io.Reader) (*Controls, error) {
 	var c Controls
@@ -92,6 +93,9 @@ func ReadControls(r io.Reader) (*Controls, error) {
 	}
 	for name, p := range c.Requests {
 		if _, err := letter.RequestOf(p); err != nil {
+			return nil, fmt.Errorf("the controls: the request %s: %w", name, err)
+		}
+		if err := letter.Consistent(p); err != nil {
 			return nil, fmt.Errorf("the controls: the request %s: %w", name, err)
 		}
 	}

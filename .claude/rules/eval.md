@@ -5,6 +5,7 @@ paths:
   - "justfile"
   - "internal/board/**"
   - "internal/convert/**"
+  - "internal/drawset/**"
   - "internal/evalsample/**"
   - "internal/gen/**"
   - "internal/judge/**"

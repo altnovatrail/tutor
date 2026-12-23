@@ -52,7 +52,7 @@ func TestGen(t *testing.T) {
 		args []string
 		says string
 	}{
-		{nil, "give sheets, near, fractions, workbook, paper, paper-words, pages, words, words-cases, correct or letter"},
+		{nil, "give sheets, near, fractions, workbook, paper, paper-words, paper-drawings, pages, words, words-cases, correct or letter"},
 		{[]string{"tasks"}, `"tasks" is nothing gen makes`},
 		{[]string{"near", "-bank", bank}, "give -bank and -plan"},
 		{[]string{"near", "-tasks", "0", "-bank", "a", "-plan", "b"}, "0 tasks"},

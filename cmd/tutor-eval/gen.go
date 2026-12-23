@@ -34,7 +34,7 @@ var generators = map[string]struct {
 // own seed and prefix. Of a bank and a plan it writes both files or neither.
 func runGen(args []string, stdout, stderr io.Writer) int {
 	if len(args) == 0 {
-		_, _ = fmt.Fprintln(stderr, "tutor-eval gen: give sheets, near, fractions, workbook, paper, paper-words, pages, words, words-cases, correct or letter")
+		_, _ = fmt.Fprintln(stderr, "tutor-eval gen: give sheets, near, fractions, workbook, paper, paper-words, paper-drawings, pages, words, words-cases, correct or letter")
 		return exitUsage
 	}
 	switch args[0] {
@@ -64,7 +64,7 @@ func runGen(args []string, stdout, stderr io.Writer) int {
 	}
 	g, ok := generators[args[0]]
 	if !ok {
-		_, _ = fmt.Fprintf(stderr, "tutor-eval gen: %q is nothing gen makes: give sheets, near, fractions, workbook, paper, paper-words, pages, words, words-cases, correct or letter\n", args[0])
+		_, _ = fmt.Fprintf(stderr, "tutor-eval gen: %q is nothing gen makes: give sheets, near, fractions, workbook, paper, paper-words, paper-drawings, pages, words, words-cases, correct or letter\n", args[0])
 		return exitUsage
 	}
 	flags := flag.NewFlagSet("tutor-eval gen "+args[0], flag.ContinueOnError)
@@ -111,7 +111,7 @@ type fileGenerator struct {
 }
 
 // fileGenerators are what gen makes as one file, by its first operand: the pages of the workbook,
-// the cases of a task from paper and of the tutor's words on it, and the pages of a book whose tasks
+// the cases of a task from paper, of the tutor's words and of its drawing on it, and the pages of a book whose tasks
 // are to be found, each with what it counts.
 var fileGenerators = map[string]fileGenerator{
 	"workbook": {func(n int, seed uint64) (any, int, error) {
@@ -130,6 +130,13 @@ var fileGenerators = map[string]fileGenerator{
 	}, "case"},
 	"paper-words": {func(n int, seed uint64) (any, int, error) {
 		s, err := gen.PaperWords(n, seed)
+		if err != nil {
+			return nil, 0, err
+		}
+		return s, len(s.Cases), nil
+	}, "case"},
+	"paper-drawings": {func(n int, seed uint64) (any, int, error) {
+		s, err := gen.Drawings(n, seed)
 		if err != nil {
 			return nil, 0, err
 		}

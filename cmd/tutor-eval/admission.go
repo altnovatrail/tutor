@@ -16,6 +16,9 @@ import (
 	"strings"
 	"time"
 
+	"github.com/altnovatrail/tutor/internal/drawset"
+	"github.com/altnovatrail/tutor/internal/letter"
+	"github.com/altnovatrail/tutor/internal/letterjudge"
 	"github.com/altnovatrail/tutor/internal/pageset"
 	"github.com/altnovatrail/tutor/internal/paperset"
 	"github.com/altnovatrail/tutor/internal/reading"
@@ -31,15 +34,19 @@ const admissionCeiling = 30.0
 
 // The sets of the run of admission besides those of a task from paper.
 const (
-	wordsControls = "eval/words-judge.json"
-	fractionsBank = "eval/fractions-bank.json"
-	fractionsPlan = "eval/fractions-sheets.json"
+	wordsControls      = "eval/words-judge.json"
+	fractionsBank      = "eval/fractions-bank.json"
+	fractionsPlan      = "eval/fractions-sheets.json"
+	letterCasesFile    = "eval/letter-cases.json"
+	letterControlsFile = "eval/letter-judge.json"
 )
 
-// The judge of the tutor's words and the reader of the fractions, by their configurations.
+// The judge of the tutor's words, the reader of the fractions and the judge of the letter, by their
+// configurations.
 const (
 	admissionJudge  = "sonnet-low"
 	fractionsReader = "haiku-medium"
+	letterJudgeName = "haiku-medium"
 )
 
 // wordsRepeats is how many times each request of the words is asked: the shares its rule reads are
@@ -48,10 +55,13 @@ const wordsRepeats = 2
 
 // The stages of the run of admission that others read, by their names.
 const (
-	stageJudge     = "words-judge"
-	stageFractions = "fractions"
-	stageWords     = paperset.CallWords
-	stageJudged    = paperset.CallWords + "-judge"
+	stageJudge         = "words-judge"
+	stageFractions     = "fractions"
+	stageWords         = paperset.CallWords
+	stageJudged        = paperset.CallWords + "-judge"
+	stageLetterJudge   = "letter-controls"
+	stageLetter        = letter.CallKind
+	stageLettersJudged = letterjudge.CallKind
 )
 
 // errSkipped is the error of a stage that is not asked, for what an earlier one came to.
@@ -59,9 +69,11 @@ var errSkipped = errors.New("skipped")
 
 // stage is a run of the run of admission: its name; its plan, which may read the logs of the stages
 // before it; the stages it waits for, whose logs it reads whole, and the estimate of it until then;
-// and what it says of an entry of the list, in Markdown, once its log is whole.
+// what it says of an entry of the list, in Markdown, once its log is whole; and whether its log has no
+// report of its own, as the letter's and its judge's, whose verdicts hold their counts.
 type stage struct {
 	name     string
+	bare     bool
 	plan     func(a *admissionRun) (*runner.Run, error)
 	estimate func() (runner.Estimate, error)
 	after    []string
@@ -83,7 +95,8 @@ func (a *admissionRun) path(name string) string {
 }
 
 // admissionStages are the stages of the run of admission, in the order they are asked: the judge of
-// the words on its control phrases first, so that a judge that is wrong judges nothing after it.
+// the words on its control phrases first, so that a judge that is wrong judges nothing after it, and
+// likewise the judge of the letter before the letter.
 func admissionStages() []stage {
 	return []stage{
 		{name: stageJudge, plan: planControls},
@@ -93,6 +106,10 @@ func admissionStages() []stage {
 		servedStage(paperset.CallCheck, 2),
 		judgedWords(servedStage(stageWords, wordsRepeats)),
 		{name: stageJudged, plan: planJudged, estimate: judgedEstimate, after: []string{stageJudge, stageWords}, verdict: wordsVerdict},
+		servedStage(drawset.CallKind, 1),
+		{name: stageLetterJudge, bare: true, plan: planLetterControls, verdict: letterControlsVerdict},
+		{name: stageLetter, bare: true, plan: planLetters, verdict: letterVerdict},
+		{name: stageLettersJudged, bare: true, plan: planLettersJudged, estimate: lettersJudgedEstimate, after: []string{stageLetterJudge, stageLetter}, verdict: lettersJudgedVerdict},
 	}
 }
 
@@ -161,9 +178,14 @@ const admittedText = "Admitted at the stage author."
 
 // judgeOf is the configuration that judges the words.
 func judgeOf() (wordsjudge.Judge, error) {
-	i := slices.IndexFunc(runner.Configs(), func(c runner.Config) bool { return c.Name == admissionJudge })
+	return configOf(admissionJudge)
+}
+
+// configOf is a configuration of the runner by its name.
+func configOf(name string) (runner.Config, error) {
+	i := slices.IndexFunc(runner.Configs(), func(c runner.Config) bool { return c.Name == name })
 	if i < 0 {
-		return wordsjudge.Judge{}, fmt.Errorf("the runner has no configuration %s", admissionJudge)
+		return runner.Config{}, fmt.Errorf("the runner has no configuration %s", name)
 	}
 	return runner.Configs()[i], nil
 }
@@ -638,8 +660,10 @@ func (a *admissionRun) conclude(stub bool) (string, error) {
 		if !whole {
 			continue
 		}
-		if err := reportBeside(path); err != nil {
-			return "", err
+		if !s.bare {
+			if err := reportBeside(path); err != nil {
+				return "", err
+			}
 		}
 		if s.verdict == nil {
 			r, err := reportOf(data)

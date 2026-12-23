@@ -162,7 +162,7 @@ type withProtocol interface {
 
 // reportOf builds the report of a log by the kind of call it is of: the judge's, whose log tells no
 // kind, the reading's, the hint's, the workbook's, the words' after a correct answer,
-// or one of the three calls of a task from paper.
+// or one of the calls of a task from paper.
 func reportOf(data []byte) (written, error) {
 	switch kind := runner.CallKind(data); kind {
 	case "":

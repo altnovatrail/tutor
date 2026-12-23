@@ -15,21 +15,23 @@ func TestPaperOnTheStub(t *testing.T) {
 	t.Parallel()
 	dir := t.TempDir()
 	sets := map[string]string{}
-	for _, g := range []struct{ kind, n, says string }{{"paper", "8", "8 cases of the seed 3: "}, {"pages", "2", "2 pages of the seed 3: "}, {"paper-words", "6", "6 cases of the seed 3: "}} {
+	for _, g := range []struct{ kind, n, says string }{{"paper", "8", "8 cases of the seed 3: "}, {"pages", "2", "2 pages of the seed 3: "}, {"paper-words", "6", "6 cases of the seed 3: "}, {"paper-drawings", "7", "7 cases of the seed 3: "}} {
 		sets[g.kind] = filepath.Join(dir, g.kind+".json")
 		if code, out, errs := runIt("gen", g.kind, "-n", g.n, "-seed", "3", "-file", sets[g.kind]); code != exitOK || out != g.says+sets[g.kind]+".\n" {
 			t.Fatalf("gen %s ends %d: %s%s", g.kind, code, out, errs)
 		}
 	}
-	for _, c := range []struct{ kind, set, cases, says string }{
-		{"statement", "paper", "8 cases", "statement, cascade: 8 calls"},
-		{"check", "paper", "8 cases", "check, cascade: 8 calls"},
-		{"finding", "pages", "2 cases", "finding, cascade: 2 calls"},
-		{"paper-words", "paper-words", "6 cases", "paper-words, cascade: 6 calls"},
+	const cascade = "haiku-high and sonnet-medium and opus-medium"
+	for _, c := range []struct{ kind, set, cases, by, says string }{
+		{"statement", "paper", "8 cases", cascade, "statement, cascade: 8 calls"},
+		{"check", "paper", "8 cases", cascade, "check, cascade: 8 calls"},
+		{"finding", "pages", "2 cases", cascade, "finding, cascade: 2 calls"},
+		{"paper-words", "paper-words", "6 cases", cascade, "paper-words, cascade: 6 calls"},
+		{"drawing", "paper-drawings", "7 cases", "haiku-medium and sonnet-medium", "drawing, cascade: 7 calls"},
 	} {
 		log := filepath.Join(dir, c.kind+".jsonl")
 		code, out, errs := runMeasure("yes\n", "-kind", c.kind, "-paper", sets[c.set], "-part", "all", "-stub", "-repeats", "1", "-log", log)
-		if code != exitOK || !strings.HasPrefix(out, "All the sheets: "+c.cases+" of the set "+sets[c.set]+", of the seed 3, the call "+c.kind+" of the library by cascade and haiku-high and sonnet-medium and opus-medium, 1 repeat.\n") {
+		if code != exitOK || !strings.HasPrefix(out, "All the sheets: "+c.cases+" of the set "+sets[c.set]+", of the seed 3, the call "+c.kind+" of the library by cascade and "+c.by+", 1 repeat.\n") {
 			t.Fatalf("the run of %s ends %d:\n%s%s", c.kind, code, out, errs)
 		}
 		if code, out, errs = runIt("report", log); code != exitOK || !strings.Contains(out, c.says) {

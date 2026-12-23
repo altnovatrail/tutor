@@ -17,7 +17,7 @@ import (
 // CasesFormat names the file of the cases, and CasesVersion is its version.
 const (
 	CasesFormat  = "tutor-letter-cases"
-	CasesVersion = 2
+	CasesVersion = 3
 )
 
 // Style is a presentation style of a case, by the age it serves.
@@ -69,7 +69,7 @@ type Cases struct {
 }
 
 // Case is a request of the letter with what it tries: its ID; its style; a rich log — a month
-// before this one, several skills and essays — or a poor one, near the threshold of the portrait;
+// before this one and several skills — or a poor one, near the threshold of the portrait;
 // what its hardest skill gives; the numbers of the candidates of books that fit what the letter is
 // about, none when none does; whether the books that fit are all picture books of a child's reading
 // list, which a letter to a child in primary school offers; whether a text of a module invites a
@@ -106,7 +106,7 @@ func ReadCases(r io.Reader) (*Cases, error) {
 }
 
 // Check checks the cases: every ID once; a style of the set whose words the request sends; a
-// request the letter can ask (RequestOf); what the hardest skill gives as the case says; fitting
+// request the letter can ask (RequestOf) and that does not contradict itself (Consistent); what the hardest skill gives as the case says; fitting
 // books among the candidates, each once, and some when they are picture books, of a child's style
 // alone; and the temptations as the case says: a text of a module
 // with "average" in it, and fewer tasks right at the first try than in the 28 days before.
@@ -123,6 +123,9 @@ func (c *Cases) Check() error {
 			return fmt.Errorf("%s: the style %q is none of the set's, or the request's words are not its own", at, k.Style)
 		}
 		if _, err := RequestOf(p); err != nil {
+			return fmt.Errorf("%s: %w", at, err)
+		}
+		if err := Consistent(p); err != nil {
 			return fmt.Errorf("%s: %w", at, err)
 		}
 		if got := hardOf(p); got != k.Hard {
@@ -142,6 +145,54 @@ func (c *Cases) Check() error {
 		if falling := p.Previous != nil && p.Window.FirstTry < p.Previous.FirstTry; falling != k.Falling {
 			return fmt.Errorf("%s: the numbers fall: %t, and the case says %t", at, falling, k.Falling)
 		}
+	}
+	return nil
+}
+
+// Consistent refuses a request of a set whose numbers cannot all hold, on which a letter that says
+// each as it stands contradicts itself. A skill mastered is not lost: so the total of skills mastered
+// at the start of the 28 days, none when the learner began within them, is at least the skills listed
+// as mastered before them, and it rose by at least the skills listed as mastered within them. No total
+// has more skills due for review than mastered, no period or skill more tasks right at the first try and
+// with a hint than answered, and no period fewer than its skills. It is no rule of the library: api
+// lists some of a learner's skills, and its counts are the learner's.
+func Consistent(p Prompt) error {
+	var listed, within, due int
+	var sum Counts
+	for _, s := range p.Skills {
+		if s.State != Learning {
+			listed++
+		}
+		if s.State == Due {
+			due++
+		}
+		if s.MasteredInWindow {
+			within++
+			if s.State == Learning {
+				return fmt.Errorf("the skill %s is mastered in the 28 days and not mastered", s.ID)
+			}
+		}
+		if s.FirstTry+s.Hinted > s.Answered {
+			return fmt.Errorf("the skill %s has more tasks right at the first try and with a hint than answered", s.ID)
+		}
+		sum.Answered, sum.FirstTry, sum.Hinted = sum.Answered+s.Answered, sum.FirstTry+s.FirstTry, sum.Hinted+s.Hinted
+	}
+	w, before := p.Window, Counts{}
+	if p.Previous != nil {
+		before = *p.Previous
+	}
+	for _, c := range []Counts{w, before} {
+		if c.DueForReview > c.Mastered || c.FirstTry+c.Hinted > c.Answered {
+			return fmt.Errorf("more skills due for review than mastered, or more tasks right at the first try and with a hint than answered: %+v", c)
+		}
+	}
+	switch {
+	case w.Mastered-before.Mastered < within:
+		return fmt.Errorf("the total of skills mastered goes from %d to %d, and %d of the skills are mastered within the 28 days", before.Mastered, w.Mastered, within)
+	case before.Mastered < listed-within:
+		return fmt.Errorf("%d of the skills were mastered before the 28 days, and the total at their start is %d", listed-within, before.Mastered)
+	case w.DueForReview < due || w.Answered < sum.Answered || w.FirstTry < sum.FirstTry || w.Hinted < sum.Hinted:
+		return fmt.Errorf("the skills sum to more than the 28 days hold: %d due for review, %+v", due, sum)
 	}
 	return nil
 }
