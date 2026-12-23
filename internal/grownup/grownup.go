@@ -136,8 +136,9 @@ type Picture struct {
 	Width, Height int
 }
 
-// Stroke is a stroke the crop of the work shows: its ID on its sheet, and its points across and
-// down in pixels of the crop, in pairs x1, y1, x2, y2, ….
+// Stroke is a stroke the crop of the work shows: its number in the request, by place from 1, which
+// tells neither the order nor the direction of writing, and its points across and down in pixels of
+// the crop, in pairs x1, y1, x2, y2, ….
 type Stroke struct {
 	ID     int32
 	Points []float32
@@ -149,8 +150,8 @@ type Turn struct {
 	Text    string
 }
 
-// Prompt is what a request holds: the work, the task as printed, the strokes of the work in the
-// order of the sheet, the conversation before the request, oldest first, the request, and the
+// Prompt is what a request holds: the work, the task as printed, the strokes of the work by place
+// on the crop, the conversation before the request, oldest first, the request, and the
 // language of the words, by its tag.
 type Prompt struct {
 	Work      Picture

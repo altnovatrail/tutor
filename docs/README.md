@@ -4,7 +4,7 @@
 
 ## Documents
 
-- [architecture.md](architecture.md) — the component: what it does and does not do, its data and links, what is still to decide, and how it is built.
+- [architecture.md](architecture.md) — the component: what it does and does not do, its data and links, what is still to decide, and how it is built; its head says what each section holds.
 - [decisions.md](decisions.md) — the decision log: what was decided, why, and what was rejected.
 - [sources.md](sources.md) — the records of the facts no run checks that the documents rest on, each with its address, the date read and a quote.
 - [measurements.md](measurements.md) — the measurements: what was measured, how, on what, and the numbers.

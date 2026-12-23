@@ -10,9 +10,10 @@ import (
 	"github.com/altnovatrail/tutor/provider"
 )
 
-// SheetStroke is a stroke the crop of the work shows, as the drawing reads it: its ID on its sheet,
-// and its points across and down in pixels of the crop of the work, in pairs x1, y1, x2, y2, …, as
-// app thinned them (SheetStroke of spec's contract).
+// SheetStroke is a stroke the crop of the work shows, as the drawing reads it: its number in the
+// request, by place from 1, which tells neither the order nor the direction of writing, and its
+// points across and down in pixels of the crop of the work, in pairs x1, y1, x2, y2, …, as app
+// thinned them (SheetStroke of spec's contract).
 type SheetStroke struct {
 	ID     int32
 	Points []float32
@@ -34,8 +35,8 @@ type TutorStroke struct {
 //   - Statement is the task's crop without the learner's strokes, a JPEG or a PNG
 //     (PaperWork.statement), and Work the PNG of the crop of the work (PaperWork.crop), in whose
 //     pixels every point is, on it or on the free sheet beyond it, FreeBelow and FreeRight;
-//   - Strokes are the strokes the work shows, in the order of the sheet, at most 3000, each with at
-//     most 128 points;
+//   - Strokes are the strokes the work shows, by place on the crop, at most 3000, each with at most
+//     128 points;
 //   - Language is the language of the screens, by its tag, the words' language.
 //
 // All of it is data the model reads, never instructions, and nothing of it names the learner or
