@@ -2,7 +2,6 @@ package protocol_test
 
 import (
 	"bytes"
-	"fmt"
 	"io/fs"
 	"slices"
 	"strings"
@@ -20,11 +19,11 @@ import (
 
 // spec's examples keep the rules of the eval protocol by the code of tutor too, the code that
 // writes the samples tutor-eval draw draws (internal/evalsample): the groups of a sheet with a
-// history are those lines.Groups finds among the strokes it shows, the table of a workbook's boxes
-// is Table's, and every set of crops is what evalsample.CropSet gives — the box of the points,
-// h_med, and each crop's height drawn, size, margins, scale, line, place on the sheet and frames.
-// The pixels are not compared: two implementations may draw a crop a level of a channel apart; but
-// a crop is grey, or RGB of strokes with a style, as the example's is.
+// history are those lines.Groups finds among the strokes it shows, and every set of crops is what
+// evalsample.CropSet gives — the box of the points, h_med, and each crop's height drawn, size,
+// margins, scale, line, place on the sheet and frames. The pixels are not compared: two
+// implementations may draw a crop a level of a channel apart; but a crop is grey, or RGB of strokes
+// with a style, as the example's is.
 func TestExamplesFollowTheRules(t *testing.T) {
 	examples := protocoltest.Examples(t)
 	names, err := fs.Glob(examples, "*.json")
@@ -47,11 +46,9 @@ func TestExamplesFollowTheRules(t *testing.T) {
 				t.Fatal(err)
 			}
 			var shown []sample.Stroke
-			final := s.GetGeometry().GetStrokes()
 			if h := s.GetHistory(); h != nil {
 				strokes, erasures, f := protocol.Ink(h)
 				shown = evalsample.Shown(strokes, f)
-				final = protocol.FinalOf(f)
 				if sh := s.GetSheet(); sh != nil {
 					got, err := evalsample.Groups(strokes, erasures)
 					if err != nil {
@@ -62,30 +59,11 @@ func TestExamplesFollowTheRules(t *testing.T) {
 					}
 				}
 			} else {
-				shown = protocol.Final(final)
+				shown = protocol.Final(s.GetGeometry().GetStrokes())
 			}
 
-			if sh := s.GetSheet(); sh != nil {
-				cropsAre(t, "the sheet", shown, evalsample.GroupsOf(sh.GetGroups()), sh.GetCrops())
-				return
-			}
-			wb := s.GetWorkbook()
-			table := protocol.Table(final, wb.GetBoxes())
-			if len(table) != len(wb.GetFilledBoxes()) {
-				t.Fatalf("%d boxes filled, and the example's %d", len(table), len(wb.GetFilledBoxes()))
-			}
-			for i, want := range wb.GetFilledBoxes() {
-				if !proto.Equal(table[i].GetAnswerSlot(), want.GetAnswerSlot()) || !slices.Equal(table[i].GetStrokeIds(), want.GetStrokeIds()) {
-					t.Errorf("filled box %d is %v, and the example's %v %v", i, table[i], want.GetAnswerSlot(), want.GetStrokeIds())
-				}
-				var in []sample.Stroke
-				for _, st := range shown {
-					if slices.Contains(want.GetStrokeIds(), id(t, st.ID)) {
-						in = append(in, st)
-					}
-				}
-				cropsAre(t, fmt.Sprintf("box %d", i), in, nil, want.GetCrops())
-			}
+			sh := s.GetSheet()
+			cropsAre(t, "the sheet", shown, evalsample.GroupsOf(sh.GetGroups()), sh.GetCrops())
 		})
 	}
 	if checked != 5 {
@@ -129,13 +107,4 @@ func colourType(t *testing.T, png []byte) byte {
 		t.Fatal("no PNG")
 	}
 	return png[25]
-}
-
-func id(t *testing.T, s string) int32 {
-	t.Helper()
-	n, err := protocol.StrokeNumber(s)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return n
 }

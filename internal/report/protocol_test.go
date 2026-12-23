@@ -8,7 +8,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/altnovatrail/module-kit/verdict"
 	evalv1 "github.com/altnovatrail/spec/contracts/novatrail/eval/v1"
 	"google.golang.org/protobuf/proto"
 
@@ -18,8 +17,6 @@ import (
 	"github.com/altnovatrail/tutor/internal/reading"
 	"github.com/altnovatrail/tutor/internal/report"
 	"github.com/altnovatrail/tutor/internal/runner"
-	"github.com/altnovatrail/tutor/internal/sample"
-	"github.com/altnovatrail/tutor/internal/workbook"
 )
 
 // tag is a tag of a release, as the eval protocol writes the runner and the code of the verdicts.
@@ -104,8 +101,6 @@ func TestMeasuresOfSpecExamples(t *testing.T) {
 	}
 
 }
-
-func ptr[T any](v T) *T { return &v }
 
 // capped is the end of a run that its cap stopped: what it did not reach is the limit.
 var capped = &runner.End{Kind: "end", Stopped: runner.StoppedByCap + ": $0.0100 spent of $0.01, and the next call can cost up to $0.0100"}
@@ -219,76 +214,6 @@ func TestReadingReportsBlankSheet(t *testing.T) {
 	}
 }
 
-// A log of the workbook tells a report of each page's filled boxes with their truths and notes; a
-// reading of each by the record of the call bare at 32 px, a digit marked mirrored ambiguous to
-// module-kit; an answer with a cell missing is invalid, and the pair joins the two observations of
-// the page.
-func TestWorkbookReports(t *testing.T) {
-	box := func(item, slot int, key string, written *string, v string, traps ...sample.TrapValue) workbook.BoxRecord {
-		return workbook.BoxRecord{Item: item, Slot: slot, Kind: sample.KindNumber, Key: key, Written: written, Verdict: verdictOf(v), TrapValues: traps}
-	}
-	pr := workbook.PageRecord{Kind: "page", Page: 1, Part: "dev", Sample: "synthetic-1-workbook-01", Boxes: []workbook.BoxRecord{
-		box(1, 1, "8", ptr("8"), "correct", sample.TrapValue{Value: "9", Trap: "off-by-one"}), box(2, 1, "5", ptr("5"), "correct"), box(3, 1, "3", nil, "unreadable")},
-		Truth: []evalsample.Truth{{Item: 1, Slot: 1, Verdict: "correct"}, {Item: 2, Slot: 1, Verdict: "unreadable", Reason: "ambiguous", Mirrored: true}}}
-	l := &workbook.Log{Run: workbook.RunRecord{Kind: "run", CallKind: workbook.CallKind, Part: "dev", File: "eval/workbook.json", Readers: readers, Repeats: 2}, Sheets: []workbook.PageRecord{pr}, End: capped}
-	blank := workbook.Box{Item: 3, Slot: 1, Verdict: verdictOf("unreadable"), Reason: workbook.Reason("blank")}
-	call := func(reader string, rep int, boxes ...workbook.Box) *workbook.CallRecord {
-		l.Calls = append(l.Calls, workbook.CallRecord{Kind: "call", Call: workbook.Call{Page: 1, Condition: workbook.Bare, Reader: reader, Repeat: rep, Digit: 32}, Boxes: boxes, Items: make([]verdict.Verdict, 3)})
-		return &l.Calls[len(l.Calls)-1]
-	}
-	call("opus-high", 1, workbook.Box{Item: 1, Slot: 1, Text: ptr("9"), Verdict: verdictOf("not_yet"), Trap: "off-by-one"}, workbook.Box{Item: 2, Slot: 1, Text: ptr("5"), Verdict: verdictOf("unreadable"), Reason: workbook.Mirrored}, blank)
-	call("haiku-low", 1, workbook.Box{Item: 1, Slot: 1, Text: ptr("9"), Verdict: verdictOf("not_yet"), Trap: "off-by-one"}, workbook.Box{Item: 2, Slot: 1, Text: ptr("5"), Verdict: verdictOf("correct")}, blank)
-	call("haiku-low", 2, workbook.Box{Item: 1, Slot: 1, Verdict: verdictOf("unchecked"), Reason: workbook.Missing}, workbook.Box{Item: 2, Slot: 1, Verdict: verdictOf("unchecked")}, workbook.Box{Item: 3, Slot: 1, Verdict: verdictOf("unchecked")})
-	call("haiku-low", 1, workbook.Box{Item: 1, Slot: 1, Text: ptr("8"), Verdict: verdictOf("correct")}, workbook.Box{Item: 2, Slot: 1, Text: ptr("5"), Verdict: verdictOf("correct")}, blank).Condition = workbook.Captioned
-	rs := report.WorkbookReports(l)
-	if len(rs) != 3 {
-		t.Fatalf("%d reports", len(rs))
-	}
-	for _, n := range rs {
-		holds(t, n.Name, n.Report)
-	}
-	read := func(r *evalv1.Report) []string {
-		var out []string
-		for _, slot := range r.GetSamples()[0].GetMeasured().GetAnswerSlots() {
-			for _, rd := range slot.GetReadings() {
-				v := rd.GetVerdict()
-				out = append(out, v.GetVerdict()+"/"+v.GetReason()+"/"+v.GetTrap()+"/"+rd.GetUnchecked().String())
-			}
-		}
-		return out
-	}
-	if got := read(rs[0].Report); !slices.Equal(got, []string{"not_yet//off-by-one/UNCHECKED_CAUSE_UNSPECIFIED", "unreadable/ambiguous//UNCHECKED_CAUSE_UNSPECIFIED"}) {
-		t.Errorf("opus-high reads %q", got)
-	}
-	if got := read(rs[1].Report); !slices.Equal(got, []string{"not_yet//off-by-one/UNCHECKED_CAUSE_UNSPECIFIED", "unchecked///UNCHECKED_CAUSE_INVALID", "correct///UNCHECKED_CAUSE_UNSPECIFIED", "unchecked///UNCHECKED_CAUSE_INVALID"}) {
-		t.Errorf("haiku-low reads %q", got)
-	}
-	// The two read one value 9 in the first box and differ in the second, which joins ambiguous.
-	if got := read(rs[2].Report); !slices.Equal(got, []string{"not_yet//off-by-one/UNCHECKED_CAUSE_UNSPECIFIED", "unreadable/ambiguous//UNCHECKED_CAUSE_UNSPECIFIED"}) {
-		t.Errorf("the pair reads %q", got)
-	}
-	m := report.MeasuresOf(rs[1].Report)
-	if m.Mirrored.Readings != 2 || m.Mirrored.Kept != (report.Count{Of: 1}) || m.All.Unchecked[evalv1.UncheckedCause_UNCHECKED_CAUSE_INVALID] != 2 {
-		t.Errorf("haiku-low's measures: %+v", m)
-	}
-	if rs[0].Report.GetCapabilitySet().GetName() != "workbook-dev" {
-		t.Errorf("the set is %q", rs[0].Report.GetCapabilitySet().GetName())
-	}
-	w, err := report.NewWorkbook(l)
-	if err != nil {
-		t.Fatal(err)
-	}
-	var md bytes.Buffer
-	if err := w.Markdown(&md, "w.jsonl"); err != nil || !strings.Contains(md.String(), "| haiku-low, mirrored |") || len(w.Reports()) != 3 {
-		t.Errorf("the workbook's section of the reports, %v:\n%s", err, md.String())
-	}
-	if err := w.ProtocolCSV(&md); err != nil {
-		t.Error(err)
-	}
-}
-
-func verdictOf(v string) verdict.Verdict { return verdict.Verdict(v) }
-
 // The causes of an unchecked reading: a call not asked and a call that failed are failures, and so
 // is a check that module-kit refuses, a key out of the notation, which no bank gives; a reader with
 // no reading of the platform's tells no report, nor any pair with it; every reader is Anthropic's,
@@ -326,53 +251,6 @@ func TestReadingReportsCauses(t *testing.T) {
 	}
 	if tr := rs[0].Report.GetSamples()[0].GetMeasured().GetAnswerSlots()[0].GetTruth(); tr.GetTrap() != "carry" {
 		t.Errorf("the truth %v", tr)
-	}
-}
-
-// A page's readings: a call that failed, a box unchecked with no reason of the reading, a repeat not
-// reached by a run that stopped otherwise than at its cap, a pair one of whose readers did not read
-// the page or failed, and a check that module-kit refuses, which neither judges nor joins: each
-// unchecked with its cause, a failure.
-func TestWorkbookReportsCauses(t *testing.T) {
-	rds := []runner.ReaderRecord{readers[0], readers[1], {Name: "sonnet-low", Model: "claude-sonnet-5-5", Effort: "low"}}
-	page := func(n int, id string, traps ...sample.TrapValue) workbook.PageRecord {
-		return workbook.PageRecord{Kind: "page", Page: n, Part: "dev", Sample: id, Boxes: []workbook.BoxRecord{{Item: 1, Slot: 1, Kind: sample.KindNumber, Key: "8", Written: ptr("8"), Verdict: verdictOf("correct"), TrapValues: traps}},
-			Truth: []evalsample.Truth{{Item: 1, Slot: 1, Verdict: "correct"}}}
-	}
-	l := &workbook.Log{Run: workbook.RunRecord{Kind: "run", CallKind: workbook.CallKind, Part: "dev", File: "eval/workbook.json", Readers: rds, Repeats: 2},
-		Sheets: []workbook.PageRecord{page(1, "p-1"), page(2, "p-2"), page(3, "p-3", sample.TrapValue{Value: "{n}", Trap: "placeholder"})}}
-	right := func(page int, reader string) workbook.CallRecord {
-		return workbook.CallRecord{Kind: "call", Call: workbook.Call{Page: page, Condition: workbook.Bare, Reader: reader, Repeat: 1, Digit: 32}, Items: []verdict.Verdict{"correct"},
-			Boxes: []workbook.Box{{Item: 1, Slot: 1, Text: ptr("8"), Verdict: verdictOf("correct")}}}
-	}
-	failed := right(1, "opus-high")
-	failed.Error = "the provider did not answer"
-	blankless := right(1, "haiku-low")
-	blankless.Boxes[0].Verdict, blankless.Boxes[0].Text = verdictOf("unchecked"), nil
-	l.Calls = []workbook.CallRecord{failed, blankless, right(2, "haiku-low"), right(3, "opus-high"), right(3, "haiku-low")}
-	rs := report.WorkbookReports(l)
-	got := map[string][]string{}
-	for _, n := range rs {
-		holds(t, n.Name, n.Report)
-		for _, s := range n.Report.GetSamples() {
-			for _, rd := range s.GetMeasured().GetAnswerSlots()[0].GetReadings() {
-				got[n.Name] = append(got[n.Name], s.GetSample()+" "+rd.GetVerdict().GetVerdict()+" "+rd.GetUnchecked().String())
-			}
-		}
-	}
-	want := map[string][]string{
-		"opus-high": {"p-1 unchecked UNCHECKED_CAUSE_FAILURE", "p-2 unchecked UNCHECKED_CAUSE_FAILURE", "p-3 unchecked UNCHECKED_CAUSE_FAILURE"},
-		"haiku-low": {"p-1 unchecked UNCHECKED_CAUSE_FAILURE", "p-1 unchecked UNCHECKED_CAUSE_FAILURE", "p-2 correct UNCHECKED_CAUSE_UNSPECIFIED", "p-2 unchecked UNCHECKED_CAUSE_FAILURE",
-			"p-3 unchecked UNCHECKED_CAUSE_FAILURE", "p-3 unchecked UNCHECKED_CAUSE_FAILURE"},
-		"opus-high+haiku-low": {"p-1 unchecked UNCHECKED_CAUSE_FAILURE", "p-2 unchecked UNCHECKED_CAUSE_FAILURE", "p-3 unchecked UNCHECKED_CAUSE_FAILURE"},
-	}
-	if len(got) != len(want) {
-		t.Fatalf("the reports: %v", got)
-	}
-	for name, w := range want {
-		if !slices.Equal(got[name], w) {
-			t.Errorf("%s reads\n%q\nwant\n%q", name, got[name], w)
-		}
 	}
 }
 

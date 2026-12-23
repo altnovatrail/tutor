@@ -22,7 +22,7 @@ import (
 // claude.Dial of package provider/claude. The library builds no adapter in, so that a service
 // carries the SDKs of the adapters it gives alone. A provider with no adapter here is no route at
 // all, and one with no key no route of platform AI: Choose takes none of its models.
-// Reading is how the library reads a sheet and a workbook page, by the pair or by one reader; an
+// Reading is how the library reads a sheet, by the pair or by one reader; an
 // empty one is the pair. Debug lets a call's route carry the debug mode, Route.Debug, which api sets
 // for an account with the right to it, on a local run or on the deployment; off, such a route
 // fails.
@@ -36,7 +36,7 @@ type Config struct {
 	Debug    bool
 }
 
-// Reading is how the library reads the handwriting of a sheet and of a workbook page, which api
+// Reading is how the library reads the handwriting of a sheet, which api
 // chooses: ReadingPair, both readers of the entry chosen, the strong one first,
 // whose readings module-kit joins, or ReadingSingle, one reader, Haiku 5.5 at
 // medium, the pair's second, whose observation is the reading.
@@ -198,7 +198,7 @@ func (t *Tutor) Choose(c admissionv0.Capability, r Route) (admission.Entry, admi
 // the entries that measured its prompt (admission.Table.SelectPrompt), and for the words
 // with the work only with the hint on the same model. api calls it before an attempt, and the
 // call before it calls a model. The entry holds only the models the call asks: the first alone for
-// a call of one model, and the one reader of ReadingSingle for a reading of a sheet or a page.
+// a call of one model, and the one reader of ReadingSingle for a reading of a sheet.
 func (t *Tutor) ChooseCall(c Call, r Route) (admission.Entry, admission.Answer, error) {
 	if _, ok := kinds[c]; !ok {
 		return admission.Entry{}, admission.Answer{}, fmt.Errorf("tutor: no call %q of the library", c)
@@ -386,7 +386,7 @@ type Outcome struct {
 // library's call and the mode, which records it. attempt is the model's
 // place among the attempts of a cascade, from 1, and 0 where the call asks its models at once;
 // reader is a reader's place among the models of a reading, from 1, and 0 where the kind is no
-// reading of a sheet or a page.
+// reading of a sheet.
 type call struct {
 	model   admission.Model
 	client  provider.Model

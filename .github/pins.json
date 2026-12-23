@@ -1,0 +1,7 @@
+{
+  "module-kit": {
+    "files": [],
+    "recipe": "pin-module-kit",
+    "paths": ["internal/report/testdata/reading-stub.jsonl"]
+  }
+}

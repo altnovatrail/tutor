@@ -95,8 +95,8 @@ func TestNew(t *testing.T) {
 	}
 }
 
-// A sheet that shows no stroke has no crop: the run asks nothing of it, as of an empty box of a
-// workbook, and tells it with no h_med, beside the sheets it reads.
+// A sheet that shows no stroke has no crop: the run asks nothing of it, and tells it with no h_med,
+// beside the sheets it reads.
 func TestNewBlankSheet(t *testing.T) {
 	free := chosen(t, "free", "../../eval/free-sheets.json", "../../eval/free-bank.json", 1, 2)
 	blank := *free[1].Sample

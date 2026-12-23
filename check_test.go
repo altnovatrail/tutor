@@ -103,7 +103,8 @@ func TestCheckPaperInstructionAndHistory(t *testing.T) {
 }
 
 // The cascade goes on at a verdict of low confidence, a "correct" of less than high confidence, an
-// unreadable task or an answer off the schema, and the last answer stands.
+// unreadable task or an answer off the schema, and the last answer stands. A model after the first
+// ends it when it judged no task and is highly confident of each it could not read.
 func TestCascadeOfTheCheck(t *testing.T) {
 	low := checkAnswer("Check the first one again.", twoHints,
 		checkTask(1, checking.VerdictIncorrect, checking.ConfidenceLow, "13", "12"), checkTask(2, checking.VerdictCorrect, checking.ConfidenceHigh, "7", "7"))
@@ -113,19 +114,33 @@ func TestCascadeOfTheCheck(t *testing.T) {
 		checkTask(1, checking.VerdictCorrect, checking.ConfidenceMedium, "12", "12"), checkTask(2, checking.VerdictCorrect, checking.ConfidenceHigh, "7", "7"))
 	doubt := checkAnswer("Look again at the first one.", twoHints,
 		checkTask(1, checking.VerdictIncorrect, checking.ConfidenceMedium, "13", "12"), checkTask(2, checking.VerdictCorrect, checking.ConfidenceHigh, "7", "7"))
+	// two is a Check of a frame of two tasks, by the verdict and the confidence of each.
+	two := func(verdict1, confidence1, verdict2, confidence2 string) string {
+		return checkAnswer("", twoHints, checkTask(1, verdict1, confidence1, "", "12"), checkTask(2, verdict2, confidence2, "", "7"))
+	}
+	const high, medium, lowest = checking.ConfidenceHigh, checking.ConfidenceMedium, checking.ConfidenceLow
+	const unread, none = checking.VerdictUnreadable, checking.VerdictNoAnswer
+	blank := two(unread, high, none, medium)
 	for name, c := range map[string]struct {
 		haiku, sonnet string
 		asked         [3]int
 		verdict       string
 	}{
-		"a correct not sure of":  {guess, sureCheck, [3]int{1, 1, 0}, "incorrect"},
-		"an incorrect, medium":   {doubt, "{}", [3]int{1, 0, 0}, "incorrect"},
-		"low, then sure":         {low, sureCheck, [3]int{1, 1, 0}, "incorrect"},
-		"unreadable, then sure":  {unreadable, sureCheck, [3]int{1, 1, 0}, "incorrect"},
-		"off, then sure":         {`{"tasks": []}`, sureCheck, [3]int{1, 1, 0}, "incorrect"},
-		"low by all, the last's": {low, low, [3]int{1, 1, 1}, "unreadable"},
+		"unread by the first two":       {blank, blank, [3]int{1, 1, 0}, unread},
+		"no answer, by the first alone": {two(none, medium, none, high), "{}", [3]int{1, 0, 0}, none},
+		"off, then unread":              {"{}", blank, [3]int{1, 1, 0}, unread},
+		"unread, then medium":           {blank, two(unread, medium, none, high), [3]int{1, 1, 1}, "incorrect"},
+		"unread, then no answer, low":   {blank, two(unread, high, none, lowest), [3]int{1, 1, 1}, "incorrect"},
+		"unread, then one judged wrong": {blank, two(unread, high, checking.VerdictIncorrect, high), [3]int{1, 1, 1}, "incorrect"},
+		"unread, then one judged right": {blank, two(unread, high, checking.VerdictCorrect, high), [3]int{1, 1, 1}, "incorrect"},
+		"a correct not sure of":         {guess, sureCheck, [3]int{1, 1, 0}, "incorrect"},
+		"an incorrect, medium":          {doubt, "{}", [3]int{1, 0, 0}, "incorrect"},
+		"low, then sure":                {low, sureCheck, [3]int{1, 1, 0}, "incorrect"},
+		"unreadable, then sure":         {unreadable, sureCheck, [3]int{1, 1, 0}, "incorrect"},
+		"off, then sure":                {`{"tasks": []}`, sureCheck, [3]int{1, 1, 0}, "incorrect"},
+		"low by all, the last's":        {low, low, [3]int{1, 1, 1}, "unreadable"},
 	} {
-		opus := c.sonnet
+		opus := sureCheck
 		if name == "low by all, the last's" {
 			opus = unreadable
 		}

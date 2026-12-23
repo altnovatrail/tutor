@@ -28,7 +28,7 @@ import (
 const root = "../.."
 
 // files are the measurements' files of tasks, by their paths in the repository, with the number of
-// tasks each holds: the banks of the sheets and the workbooks.
+// tasks each holds: the banks of the sheets.
 var files = map[string]int{
 	"eval/bank.json":             10,
 	"eval/free-bank.json":        6,
@@ -40,8 +40,6 @@ var files = map[string]int{
 	"eval/lines-gen-3-bank.json": 10,
 	"eval/lines-gen-4-bank.json": 10,
 	"eval/lines-gen-5-bank.json": 10,
-	"eval/workbook.json":         20,
-	"eval/workbook-gen.json":     300,
 	"eval/author-bank.json":      9,
 }
 
@@ -141,10 +139,9 @@ func TestReadRefuses(t *testing.T) {
 		t.Errorf("a key with no number: %v", err)
 	}
 	for name, data := range map[string][]byte{
-		"plan":            readRoot(t, "eval/sheets.json"),
-		"not JSON":        []byte("["),
-		"broken bank":     []byte(`{"format": "tutor-bank", "version": 0, "tasks": []}`),
-		"broken workbook": []byte(`{"format": "tutor-workbook", "version": 0, "pages": []}`),
+		"plan":        readRoot(t, "eval/sheets.json"),
+		"not JSON":    []byte("["),
+		"broken bank": []byte(`{"format": "tutor-bank", "version": 0, "tasks": []}`),
 	} {
 		if f, err := task.Read(data); err == nil {
 			t.Errorf("%s: read %d tasks", name, len(f.Tasks))
@@ -185,61 +182,7 @@ func TestSheet(t *testing.T) {
 	}
 }
 
-// A line of the workbook keeps the order of its text and boxes in its open view, and each box has
-// the check of its box in the task; the solution is the line with the keys in its boxes.
-func TestPage(t *testing.T) {
-	form := formatv0.CheckFormReduced
-	page := sample.WorkbookPage{Number: 7, Items: []sample.WorkbookItem{
-		{Text: "88 : 9 = [ ] (ост. [ ])", Boxes: []sample.WorkbookBox{
-			{Check: sample.BoxCheck{Kind: sample.KindNumber, Key: "9", TrapValues: []sample.TrapValue{{Value: "8", Trap: "off-by-one"}}}},
-			{Check: sample.BoxCheck{Kind: sample.KindNumber, Key: "7"}},
-		}},
-		{Text: "[ ] + 1/4 = 3/4", Boxes: []sample.WorkbookBox{
-			{Check: sample.BoxCheck{Kind: sample.KindFraction, Key: "1/2", Form: &form}},
-		}},
-	}}
-	tk := task.Page(&page)
-	if tk.ID != "workbook-07" {
-		t.Errorf("ID %s", tk.ID)
-	}
-	v, err := mkview.Task(tk)
-	if err != nil {
-		t.Fatal(err)
-	}
-	got, err := json.Marshal(v.Items)
-	if err != nil {
-		t.Fatal(err)
-	}
-	want := `[{"line":[{"text":"88 : 9 ="},{"binding":"box"},{"text":"(ост."},{"binding":"box"},{"text":")"}]},` +
-		`{"line":[{"binding":"box"},{"text":"+ 1/4 = 3/4"}]}]`
-	if string(got) != want {
-		t.Errorf("items %s\nwant  %s", got, want)
-	}
-	first, fraction := tk.Items[0].Line[1].Check, tk.Items[1].Line[0].Check
-	if first == nil || *first.Key != "9" || first.Form != nil || len(first.TrapValues) != 1 || first.TrapValues[0].Trap != "off-by-one" {
-		t.Errorf("the first box's check %+v", first)
-	}
-	if fraction == nil || fraction.Kind != formatv0.CheckKindFraction || fraction.Form == nil || *fraction.Form != formatv0.CheckFormReduced {
-		t.Errorf("the fraction's check %+v", fraction)
-	}
-	var solution []string
-	for _, p := range tk.Solution {
-		solution = append(solution, string(*p.Text))
-	}
-	if want := []string{"88 : 9 = 9 (ост. 7)", "1/2 + 1/4 = 3/4"}; !slices.Equal(solution, want) {
-		t.Errorf("solution %q, want %q", solution, want)
-	}
-	// A page whose item shows more boxes than it has is no page of a file: Page panics on it.
-	defer func() {
-		if r := recover(); r == nil || !strings.Contains(fmt.Sprint(r), "page 1, item 1 has 0 boxes, but its text shows 1") {
-			t.Errorf("a page with a box and no check: %v", r)
-		}
-	}()
-	task.Page(&sample.WorkbookPage{Number: 1, Items: []sample.WorkbookItem{{Text: "[ ] + 1 = 2"}}})
-}
-
-// slotsOf is every answer slot of a task, with its place: in the item's answer slots, or among the
-// boxes of its line.
+// slotsOf is every answer slot of a task, in their order.
 func slotsOf(tk formatv0.Task) []verdict.AnswerSlot {
 	var out []verdict.AnswerSlot
 	for _, it := range tk.Items {

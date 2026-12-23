@@ -184,7 +184,7 @@ The sources of the cost and time of a check. Read 2026-10-25. The terms are our 
 - **Together AI:**
   - [privacy and security](https://docs.together.ai/docs/privacy-and-security): "Data sharing for training other models is opt-in and not enabled by default."; "By default, Together stores the prompts you send and the responses models return, and may use them for product improvements.";
   - [ZDR](https://docs.together.ai/docs/zero-data-retention): "ZDR is not enabled by default.";
-  - [the terms](https://www.together.ai/terms-of-service), "Updated May 19, 2026": "You will not use the Services to transmit or provide to the Company any financial or medical information of any nature or any sensitive personal data"; and one more prohibition: "engage in competitive analysis or benchmarking";
+  - [the terms](https://www.together.ai/terms-of-service), "Updated December 21, 2026", read again 2026-12-23: "You will not use the Services to transmit or provide to the Company any financial or medical information of any nature or any sensitive personal data"; and one more prohibition: "engage in competitive analysis or benchmarking";
   - [the privacy policy](https://www.together.ai/privacy): "Our Services are not directed to, or intended for anyone under the age of thirteen (13).";
   - the [table of models with images](https://docs.together.ai/docs/serverless/models) has four models, among them Qwen3.5 9B at $0.17 and $0.25 per 1M tokens;
   - [images](https://docs.together.ai/docs/inference/vision/overview): "Each image breaks into a tile grid (capped at 2×2 of 560-pixel tiles) and you pay 1,601 tokens per tile." The table and the formula of the same page disagree for sides from 560 to 1,119 px, so the board's picture is 1,601 or 6,404 tokens.

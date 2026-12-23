@@ -15,10 +15,10 @@ func TestOpen(t *testing.T) {
 	root := filepath.Join("..", "..")
 	t.Chdir(root)
 	file := filepath.Join(t.TempDir(), "open-tasks.json")
-	tasks := []string{"eval/bank.json", "eval/free-bank.json", "eval/workbook.json"}
+	tasks := []string{"eval/bank.json", "eval/free-bank.json"}
 	var out, errs bytes.Buffer
 	if code := runOpen(append([]string{"-file", file}, tasks...), &out, &errs); code != exitOK ||
-		out.String() != file+": ok, open views of 36 tasks from 3 files\n" {
+		out.String() != file+": ok, open views of 16 tasks from 2 files\n" {
 		t.Fatalf("open = %d: %s%s", code, out.String(), errs.String())
 	}
 	got, err := os.ReadFile(file)

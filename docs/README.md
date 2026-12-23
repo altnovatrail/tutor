@@ -4,11 +4,11 @@
 
 ## Documents
 
-- [architecture.md](architecture.md) — the component: what it does and does not do, its data and links, what is still to decide, and how it is built.
+- [architecture.md](architecture.md) — the component: what it does and does not do, its data and links, what is still to decide, and how it is built; its head says what each section holds.
 - [decisions.md](decisions.md) — the decision log: what was decided, why, and what was rejected.
 - [sources.md](sources.md) — the records of the facts no run checks that the documents rest on, each with its address, the date read and a quote.
 - [measurements.md](measurements.md) — the measurements: what was measured, how, on what, and the numbers.
-- The sheet plans and the drawn pages of eval: [sheets.md](sheets.md), [free-sheets.md](free-sheets.md), [near-sheets.md](near-sheets.md) and [workbook.md](workbook.md).
+- The sheet plans of eval: [sheets.md](sheets.md), [free-sheets.md](free-sheets.md) and [near-sheets.md](near-sheets.md).
 - [plan/](plan/) — the archives of the done epics and of the answered questions, in Russian.
 - [RUN.md](../RUN.md) — the work plan, in epics, and `run/` — its other tables: [the epics for later](../run/EPICS.md), [the open questions](../run/QUESTIONS.md) and [the technical debt](../run/DEBT.md).
 

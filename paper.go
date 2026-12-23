@@ -17,8 +17,8 @@ type PaperTask struct {
 }
 
 // StatementTask is a task the reading of a statement found on the crop: its statement as printed,
-// at most 200 bytes, and its formula, or "" when the statement is no formula. Whether the solver
-// takes a formula module-kit says.
+// which internal/statement cuts at its maxStatement bytes, and its formula, or "" when the statement
+// is no formula. Whether the solver takes a formula module-kit says.
 type StatementTask struct {
 	Statement string
 	Formula   string

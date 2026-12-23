@@ -175,6 +175,14 @@ func TestCheckText(t *testing.T) {
 	}
 }
 
+// The labels of the pictures count in the bound of the text.
+func TestCheckTextLabels(t *testing.T) {
+	r := provider.Request{Text: strings.Repeat("a", maxTextBytes-10), Images: []provider.Image{{Label: strings.Repeat("b", 11)}}}
+	if checkText(r) == nil {
+		t.Error("labels past the bound are not counted")
+	}
+}
+
 // longTask is a task whose statement takes more bytes than a request may.
 func longTask() *open.Task {
 	t := sheetOf()

@@ -380,7 +380,7 @@ func Heights(module int) []int {
 	return hs
 }
 
-// CropSet is the set of crops of strokes, with the frames of their groups (none on a workbook), at
+// CropSet is the set of crops of strokes, with the frames of their groups, at
 // each of the heights: the box of their points and h_med in whole tenths, and each crop's numbers
 // and PNG, as the rule of the crop gives them.
 func CropSet(strokes []sample.Stroke, groups []lines.StrokeGroup, heights []int) (*evalv1.CropSet, error) {

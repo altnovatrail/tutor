@@ -39,7 +39,7 @@ const (
 // holds. It is written here rather than read from spec.Format: the committed file names it too, so
 // a tag that changes the format changes the file's bytes, and TestPatterns fails until the move
 // writes the file anew and reviews it.
-const ModuleFormatVersion formatv0.ModuleFormatVersion = "0.7"
+const ModuleFormatVersion formatv0.ModuleFormatVersion = "0.11"
 
 // File is the file of open views: the banks of the measurement, each with its tasks.
 type File struct {
@@ -66,7 +66,7 @@ type Input struct {
 	Data []byte
 }
 
-// Build builds the file of open views of the given files: banks of tasks and the workbook, each
+// Build builds the file of open views of the given files: banks of tasks, each
 // read and checked as strictly as anywhere else. The file passes Check.
 func Build(inputs []Input) (*File, error) {
 	f := &File{Format: Format, Version: Version, ModuleFormatVersion: ModuleFormatVersion}
@@ -236,17 +236,11 @@ func checkTask(p *problems, at string, t *open.Task) {
 	if t.Canvas.GridStep != nil {
 		p.add(at+".canvas.grid_step", "the file sets no grid step")
 	}
-	switch t.Canvas.Kind {
-	case formatv0.CanvasKindHandwritingSheet:
-		checkSheet(p, at, t)
-	case formatv0.CanvasKindWorkbook:
-		if t.Canvas.Grid != nil {
-			p.add(at+".canvas.grid", "a workbook has no grid")
-		}
-		checkWorkbook(p, at, t)
-	default:
-		p.add(at+".canvas.kind", "%q is not %q or %q", t.Canvas.Kind, formatv0.CanvasKindHandwritingSheet, formatv0.CanvasKindWorkbook)
+	if t.Canvas.Kind != formatv0.CanvasKindHandwritingSheet {
+		p.add(at+".canvas.kind", "%q is not %q", t.Canvas.Kind, formatv0.CanvasKindHandwritingSheet)
+		return
 	}
+	checkSheet(p, at, t)
 }
 
 // checkSheet checks a task on a handwriting sheet: its grid, and items of answer slots alone, each
@@ -262,9 +256,6 @@ func checkSheet(p *problems, at string, t *open.Task) {
 	slots := 0
 	for i, it := range t.Items {
 		iat := fmt.Sprintf("%s.items[%d]", at, i)
-		if it.Line != nil {
-			p.add(iat+".line", "an item of a handwriting sheet has answer slots, not a line")
-		}
 		if it.Text != nil {
 			p.add(iat+".text", "the file carries no text of an item")
 		}
@@ -285,34 +276,6 @@ func checkSheet(p *problems, at string, t *open.Task) {
 			if s.Options != nil {
 				p.add(sat+".options", "the file carries no options")
 			}
-		}
-	}
-}
-
-// checkWorkbook checks a task on a workbook: items of a line alone, each piece of it a text or a box,
-// and a box in each line.
-func checkWorkbook(p *problems, at string, t *open.Task) {
-	for i, it := range t.Items {
-		iat := fmt.Sprintf("%s.items[%d]", at, i)
-		if it.Text != nil || it.AnswerSlots != nil {
-			p.add(iat, "an item of a workbook is a line alone")
-		}
-		boxes := 0
-		for j, part := range it.Line {
-			pat := fmt.Sprintf("%s.line[%d]", iat, j)
-			switch {
-			case part.Text != nil && part.Binding != nil, part.Text == nil && part.Binding == nil:
-				p.add(pat, "is a piece of text or a box")
-			case part.Binding != nil && *part.Binding != formatv0.LinePartBindingBox:
-				p.add(pat+".binding", "%q is not box", *part.Binding)
-			case part.Text != nil && *part.Text == "":
-				p.add(pat+".text", "is empty")
-			case part.Binding != nil:
-				boxes++
-			}
-		}
-		if boxes == 0 {
-			p.add(iat+".line", "has no box")
 		}
 	}
 }

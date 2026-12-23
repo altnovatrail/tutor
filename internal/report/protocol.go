@@ -2,12 +2,9 @@ package report
 
 import (
 	"cmp"
-	"context"
-	"path/filepath"
 	"slices"
 	"strings"
 
-	"github.com/altnovatrail/module-kit/observation"
 	"github.com/altnovatrail/module-kit/verdict"
 	evalv1 "github.com/altnovatrail/spec/contracts/novatrail/eval/v1"
 	observationv1 "github.com/altnovatrail/spec/contracts/novatrail/observation/v1"
@@ -19,16 +16,15 @@ import (
 	"github.com/altnovatrail/tutor/internal/reading"
 	"github.com/altnovatrail/tutor/internal/render"
 	"github.com/altnovatrail/tutor/internal/runner"
-	"github.com/altnovatrail/tutor/internal/workbook"
 )
 
-// The runner's report of the eval protocol: the message Report of
-// novatrail.eval.v1, made of a run's log. A log tells a report for each reader alone, with all its
-// repeats, and for each pair of the readers — the one that reads once, Opus, with each that reads
-// in repeats —, joined by module-kit (observation.Join), repeat by repeat. Of the calls, it takes
-// what the platform asks: a sheet without a key, a page of the workbook bare, the work as it is
-// finished, with its digits at 32 px. A log whose records name no sample, or whose samples are not
-// of the protocol, as one of the author's sheets of tutor-sample v0, tells none.
+// The runner's report of the eval protocol: the message Report of novatrail.eval.v1, made of a
+// run's log. A log tells a report for each reader alone, with all its repeats, and for each pair of
+// the readers — the one that reads once, Opus, with each that reads in repeats —, joined by
+// module-kit (observation.Join), repeat by repeat. Of the calls, it takes what the platform asks: a
+// sheet without a key, the work as it is finished, with its digits at 32 px. A log whose records
+// name no sample, or whose samples are not of the protocol, as one of the author's sheets of
+// tutor-sample v0, tells none.
 
 // Named is a runner's report with the name its file takes beside the log: the reader's, or the
 // pair's, strong+fast.
@@ -169,14 +165,8 @@ func repeatsOf(rd runner.ReaderRecord, repeats int, plain bool) int {
 }
 
 // setName is the name of a run's set of a capability, by the names of what it read and its part:
-// lines+free+near-dev, workbook-test.
+// lines+free+near-dev.
 func setName(names []string, part string) string { return strings.Join(names, "+") + "-" + part }
-
-func fileName(file string) string { return strings.TrimSuffix(filepath.Base(file), ".json") }
-
-// ctx is the context of a verdict: a check of number or fraction runs no predicate that it could
-// stop.
-var ctx = context.Background()
 
 // ReadingReports are the reports of a run of the reading of sheets, CAPABILITY_HANDWRITING_READING:
 // each sheet's one answer slot, with its truth, and a reading for each repeat of the finished
@@ -198,8 +188,7 @@ func ReadingReports(l *reading.Log) []Named {
 	}
 	var sheets []*reading.SheetRecord
 	for i := range l.Sheets {
-		// A sheet that shows no stroke has no answer slot a model reads: it is measured with none,
-		// as a page whose boxes are all empty is.
+		// A sheet that shows no stroke has no answer slot a model reads: it is measured with none.
 		if l.Sheets[i].Sample != "" && len(l.Sheets[i].Truth) <= 1 {
 			sheets = append(sheets, &l.Sheets[i])
 		}
@@ -268,138 +257,6 @@ func ReadingReports(l *reading.Log) []Named {
 				return unchecked(evalv1.UncheckedCause_UNCHECKED_CAUSE_FAILURE)
 			}
 			return checked(v)
-		}, modelOf(p[0]), modelOf(p[1])))
-	}
-	return out
-}
-
-// WorkbookReports are the reports of a run of the reading of the workbook,
-// CAPABILITY_HANDWRITING_READING: each page's filled boxes, which a model reads, with their truths,
-// and a reading of each for each repeat of the page bare at 32 px. In a run of admission, plain,
-// every reader reads in every repeat, the one that reads once too (workbook.Plain).
-func WorkbookReports(l *workbook.Log) []Named {
-	plain := slices.Contains(l.Run.Reads, workbook.Plain)
-	type key struct {
-		page, repeat int
-		reader       string
-	}
-	calls := map[key]*workbook.CallRecord{}
-	asked := map[string]bool{}
-	for i := range l.Calls {
-		c := &l.Calls[i]
-		if c.Condition == workbook.Bare && c.Digit == render.Digit {
-			calls[key{c.Page, c.Repeat, c.Reader}] = c
-			asked[c.Reader] = true
-		}
-	}
-	var pages []*workbook.PageRecord
-	for i := range l.Sheets {
-		if l.Sheets[i].Sample != "" {
-			pages = append(pages, &l.Sheets[i])
-		}
-	}
-	if len(pages) == 0 {
-		return nil
-	}
-	set := setName([]string{cmp.Or(l.Run.Set, fileName(l.Run.File))}, l.Run.Part)
-	// verdicts are module-kit's verdicts on an observation of a page, nil for none, by the slots of
-	// its items, each answer slot by its place.
-	verdicts := func(pr *workbook.PageRecord, obs *observationv1.Observation) map[[2]int]verdict.SlotVerdict {
-		items, err := observation.Verdicts(ctx, workbook.ItemsOf(pr), obs, nil)
-		if err != nil {
-			return nil
-		}
-		out := map[[2]int]verdict.SlotVerdict{}
-		for i, it := range items {
-			for k, v := range it.Slots {
-				out[[2]int{i + 1, k + 1}] = v
-			}
-		}
-		return out
-	}
-	// cause is why a call of a page gives no verdict, or none: a cell missing or twice is no valid
-	// observation of the page.
-	cause := func(c *workbook.CallRecord) evalv1.UncheckedCause {
-		if cs := failure(c.NotAsked, c.Error, c.Invalid); cs != evalv1.UncheckedCause_UNCHECKED_CAUSE_UNSPECIFIED {
-			return cs
-		}
-		if slices.ContainsFunc(c.Boxes, func(b workbook.Box) bool { return b.Reason == workbook.Missing || b.Reason == workbook.Twice }) {
-			return evalv1.UncheckedCause_UNCHECKED_CAUSE_INVALID
-		}
-		return evalv1.UncheckedCause_UNCHECKED_CAUSE_UNSPECIFIED
-	}
-	report := func(name string, repeats int, read func(pr *workbook.PageRecord, rep int) func(evalsample.Truth) *evalv1.Reading, readers ...*evalv1.Model) Named {
-		var measured []*evalv1.SampleResult
-		for _, pr := range pages {
-			var slots []*evalv1.AnswerSlotResult
-			for _, t := range pr.Truth {
-				slots = append(slots, &evalv1.AnswerSlotResult{AnswerSlot: &observationv1.AnswerSlotPlace{Item: int32(t.Item), Slot: int32(t.Slot)}, Truth: truthOf(t), Mirrored: t.Mirrored, CrossedOut: t.CrossedOut})
-			}
-			for rep := 1; rep <= repeats; rep++ {
-				of := read(pr, rep)
-				for i, t := range pr.Truth {
-					slots[i].Readings = append(slots[i].Readings, of(t))
-				}
-			}
-			measured = append(measured, &evalv1.SampleResult{Sample: pr.Sample, Result: &evalv1.SampleResult_Measured{Measured: &evalv1.Measurement{AnswerSlots: slots}}})
-		}
-		r := head(evalv1.Capability_CAPABILITY_HANDWRITING_READING, l.Run.Runner, l.Run.ModuleKit, set, repeats, readers...)
-		return Named{Name: name, Report: withRefused(r, measured, l.Run.Refused)}
-	}
-	// readingsOf are the readings of the boxes of a page by the observation of its readers, or of
-	// none, with the cause.
-	readingsOf := func(pr *workbook.PageRecord, cs evalv1.UncheckedCause, obs *observationv1.Observation) func(evalsample.Truth) *evalv1.Reading {
-		if cs != evalv1.UncheckedCause_UNCHECKED_CAUSE_UNSPECIFIED {
-			return func(evalsample.Truth) *evalv1.Reading { return unchecked(cs) }
-		}
-		vs := verdicts(pr, obs)
-		if obs == nil || vs == nil {
-			// No observation — a box judged with no text, or one the run left unchecked — and a
-			// check that module-kit refuses, which no file of the workbook gives, give none.
-			return func(evalsample.Truth) *evalv1.Reading {
-				return unchecked(evalv1.UncheckedCause_UNCHECKED_CAUSE_FAILURE)
-			}
-		}
-		return func(t evalsample.Truth) *evalv1.Reading { return checked(vs[[2]int{t.Item, t.Slot}]) }
-	}
-	none := func(cs evalv1.UncheckedCause) func(evalsample.Truth) *evalv1.Reading {
-		return func(evalsample.Truth) *evalv1.Reading { return unchecked(cs) }
-	}
-	var out []Named
-	for _, rd := range l.Run.Readers {
-		if !asked[rd.Name] {
-			continue
-		}
-		out = append(out, report(rd.Name, repeatsOf(rd, l.Run.Repeats, plain), func(pr *workbook.PageRecord, rep int) func(evalsample.Truth) *evalv1.Reading {
-			c := calls[key{pr.Page, rep, rd.Name}]
-			if c == nil {
-				return none(notReached(l.End))
-			}
-			return readingsOf(pr, cause(c), workbook.RecordObservation(pr, c))
-		}, modelOf(rd)))
-	}
-	for _, p := range pairsOf(l.Run.Readers) {
-		if !asked[p[0].Name] || !asked[p[1].Name] {
-			continue
-		}
-		repeats := min(repeatsOf(p[0], l.Run.Repeats, plain), repeatsOf(p[1], l.Run.Repeats, plain))
-		out = append(out, report(p[0].Name+"+"+p[1].Name, repeats, func(pr *workbook.PageRecord, rep int) func(evalsample.Truth) *evalv1.Reading {
-			a, b := calls[key{pr.Page, rep, p[0].Name}], calls[key{pr.Page, rep, p[1].Name}]
-			for _, c := range []*workbook.CallRecord{a, b} {
-				if c == nil {
-					return none(notReached(l.End))
-				}
-				if cs := cause(c); cs != evalv1.UncheckedCause_UNCHECKED_CAUSE_UNSPECIFIED {
-					return none(cs)
-				}
-			}
-			// A box judged with no text, or a check that module-kit refuses, joins nothing: as either
-			// reader alone, the page is unchecked, a failure.
-			j, err := observation.Join(workbook.ItemsOf(pr), workbook.RecordObservation(pr, a), workbook.RecordObservation(pr, b))
-			if err != nil {
-				return none(evalv1.UncheckedCause_UNCHECKED_CAUSE_FAILURE)
-			}
-			return readingsOf(pr, evalv1.UncheckedCause_UNCHECKED_CAUSE_UNSPECIFIED, j)
 		}, modelOf(p[0]), modelOf(p[1])))
 	}
 	return out

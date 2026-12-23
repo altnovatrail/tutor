@@ -98,30 +98,13 @@ func TestAtAuthor(t *testing.T) {
 	}
 }
 
-// The workbook, once an entry admits it, is priced by the tokens of the runs that tried its prompt,
-// which ExpectedTokens gives too: over both readers of the pair, or Haiku's alone in the mode of one reader.
-func TestByWordPrice(t *testing.T) {
-	admitWorkbook(t)
-	lib, _, _ := pricedPair(t)
-	if in, out, ok := ExpectedTokens(CallWorkbook, "claude-opus-5-5"); !ok || in != 1849 || out != 1090 {
+// ExpectedTokens gives what a call of a model is expected to take, and nothing for a kind whose
+// tokens no run measured.
+func TestExpectedTokens(t *testing.T) {
+	if in, out, ok := ExpectedTokens(CallSheet, "claude-haiku-5-5"); !ok || in != 1354 || out != 502 {
 		t.Errorf("the expected tokens are %d and %d, %v", in, out, ok)
 	}
 	if _, _, ok := ExpectedTokens(CallHint, "claude-opus-5-5"); ok {
 		t.Error("the hint without the work has expected tokens")
-	}
-	page := float64(24000 + 20*19*19)
-	for _, c := range []struct {
-		call            Call
-		reading         Reading
-		expected, worst float64
-	}{
-		{CallWorkbook, ReadingPair, (1849*4+1090*20)/1e6 + (1849*0.1+1568*0.5)/1e6, (page*5+16000*20)/1e6 + (page*0.1+16000*0.5)/1e6},
-		{CallWorkbook, ReadingSingle, (1849*0.1 + 1568*0.5) / 1e6, (page*0.1 + 16000*0.5) / 1e6},
-	} {
-		lib.reading = c.reading
-		p, a, err := lib.Price(c.call, platform)
-		if err != nil || !a.Admitted || !p.Expected || !p.Worst || !near(p.ExpectedUSD, c.expected) || !near(p.WorstUSD, c.worst) {
-			t.Errorf("the price of %s in the mode %s: %+v, %+v, %v; want expected %v and worst %v", c.call, c.reading, p, a, err, c.expected, c.worst)
-		}
 	}
 }

@@ -60,26 +60,6 @@ func TestReadSheetSingle(t *testing.T) {
 	}
 }
 
-// In the mode of one reader a workbook page goes to Haiku at medium alone, and a page with no filled
-// box gives the one observation of the blanks.
-func TestReadWorkbookSingle(t *testing.T) {
-	admitWorkbook(t)
-	lib, opus, haiku := single(t)
-	haiku.resp.JSON = cells
-	got := lib.ReadWorkbook(context.Background(), WorkbookReading{Route: platform, Task: pageOf(),
-		Boxes: []BoxCrop{{Item: 1, Slot: 1, Crop: cropPNG(t, 40, 30)}, {Item: 2, Slot: 2, Crop: cropPNG(t, 30, 30)}}})
-	if got.Outcome.Kind != Answered || len(got.Observations) != 1 || len(got.Outcome.Usage) != 1 || len(opus.asked) != 0 || len(haiku.asked) != 1 {
-		t.Fatalf("the reading: %+v, asked Opus %d times", got, len(opus.asked))
-	}
-	if s := got.Observations[0].GetAnswerSlots(); len(s) != 3 || s[0].GetValue() != "8" || s[2].GetValue() != "4" {
-		t.Errorf("the observation is %v", s)
-	}
-	blank := lib.ReadWorkbook(context.Background(), WorkbookReading{Route: platform, Task: pageOf()})
-	if blank.Outcome.Kind != Answered || len(blank.Observations) != 1 || len(haiku.asked) != 1 {
-		t.Errorf("a blank page: %+v", blank)
-	}
-}
-
 // The price of a reading in the mode of one reader is Haiku's alone: expected by its tokens of the
 // run that admitted the pair, at worst by the most input and output of the kind.
 func TestPriceSingle(t *testing.T) {

@@ -24,11 +24,11 @@ type Debug struct {
 }
 
 // DebugCall is one call of a model in the debug mode: the kind of the library's call; the model's
-// place among the attempts of its call, 1, 2 or 3; of a reading of a sheet or a workbook page, the
-// reader's place among the models it asks, 1 or 2, and 0 for any other kind; the model as it was asked, its effort and thinking with it; what the model
-// returned, as it returned it; its usage when it came back with tokens; and what failed. The answer
-// is the model's reading of the learner's work: it goes to the account that set the mode alone,
-// never to a log.
+// place among the attempts of its call, 1, 2 or 3; of a reading of a sheet, the reader's place
+// among the models it asks, 1 or 2, and 0 for any other kind; the model as it was asked, its effort
+// and thinking with it; what the model returned, as it returned it; its usage when it came back
+// with tokens; and what failed. The answer is the model's reading of the learner's work: it goes to
+// the account that set the mode alone, never to a log.
 type DebugCall struct {
 	Call    Call
 	Attempt int

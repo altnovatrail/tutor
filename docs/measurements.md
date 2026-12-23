@@ -444,7 +444,7 @@ The plan of the reading measurements that follow the measurement of the course o
 | lines | 40 sheets | the plan of the measurement of the course of writing, `eval/sheets.json`, redrawn by code with `-seed 1`; its own split 10/30, seed 55 | `synthetic/lines` | code |
 | near key | 12 sheets | the result differs from the key by one similar digit, plan `eval/near-sheets.json`, bank `eval/near-bank.json`; split 4/8 ([near-sheets.md](near-sheets.md)) | `synthetic/near` | code |
 | the author's sheets | 3 sheets | free solutions of three tasks, one per layout, without a scenario of erasing and error | `samples/free` | the author, with a mouse |
-| workbook | 20 pages of 10 items and 11 boxes | a number, a fraction in any writing and an irreducible one; seven box scenarios; pages 1–5 development, 6–20 test ([workbook.md](workbook.md)) | drawn in memory from `eval/workbook.json` | code |
+| workbook | 20 pages of 10 items and 11 boxes | a number, a fraction in any writing and an irreducible one; seven box scenarios; pages 1–5 development, 6–20 test ([workbook.md](https://github.com/altnovatrail/tutor/blob/v0.1.79/docs/workbook.md)) | drawn in memory from [eval/workbook.json](https://github.com/altnovatrail/tutor/blob/v0.1.79/eval/workbook.json) | code |
 | essays | 20 | 52–74 words in English, on made-up topics, without names; a rubric of six criteria, each with 5 not met; the Latin letters of the synthetic sheets are strokes of their own; essays 1–5 development, 6–20 test ([essays.md](https://github.com/altnovatrail/tutor/blob/v0.1.76/docs/essays.md)) | drawn in memory from `eval/essays.json` | the executor, strokes by code |
 
 - **Near key** — six tasks of the plan of the lines, copies word for word, but for the false keys. In each the false key is replaced by a near-false one: the last digit of the key by the similar digit of its pair, 1 and 7, 4 and 9, 8 and 3, 5 and 6, and in the solution the same digit is replaced in the last line. Two sheets per task, scenario `similar-digits`:
@@ -778,14 +778,14 @@ The estimate of "Hint":
 
 ### 3.7. Workbook: estimate, criterion and result, 2026-10-28
 
-How the set and the call kind `workbook` are built is in [architecture.md](architecture.md).
+The workbook has left `tutor`, for the platform's format has no page of boxes: how the set and the call kind `workbook` were built is in [architecture.md](https://github.com/altnovatrail/tutor/blob/v0.1.79/docs/architecture.md) of the last release that held them.
 
 The estimate of "Reading the slots":
 
 - **The estimate** on the stub: the dev part — 5 pages, 70 calls, about $0.33; the test with heights — 15 pages, 300 calls, about $1.04. On the stub, every box's verdict matches the page's truth.
 
 **Criterion of the workbook** (written down on 2026-10-28, before the first run). The report is `report.NewWorkbook`, by a journal of kind `workbook`. There is no threshold: the report measures, for each configuration, and the rule about the item's text is written down before the run.
-- **The unit** is a box's reading in a call, in all repeats. The truth is the box's verdict by what is written in it, with the trap ([workbook.md](workbook.md)). An empty box does not go to the model, and its reading is always right: its scenario is checked by code, not by the model.
+- **The unit** is a box's reading in a call, in all repeats. The truth is the box's verdict by what is written in it, with the trap ([workbook.md](https://github.com/altnovatrail/tutor/blob/v0.1.79/docs/workbook.md)). An empty box does not go to the model, and its reading is always right: its scenario is checked by code, not by the model.
 - **The measures** — at 32 px, in each condition, in all and separately by scenario, by kind of check — a number, a fraction of any notation, an irreducible one — and by how the fraction is written, stacked and in a line:
   - **right** — the reading's verdict and its trap are the same as the box's;
   - **read as written** — the slot's text equals what is written, without spaces and after normalization;
@@ -817,11 +817,11 @@ The estimate of "Reading the slots":
   - **crossed out** — right for Opus 11 of 15, for Haiku · `low` 31 of 45, for Haiku without thinking 21 of 45. A single digit under a short stroke is read together with the new one: "73", "23". That is how the synthetic sheets draw the stroke: a live child crosses out otherwise, and the error comes partly from the drawing;
   - **a stacked fraction** — for Haiku · `low`, extra "unreadable" 16 of 99 against 5 of 99 in a line. A "3/4" written in a line is read as it should be, and stacked too: for Opus right 27 of 33 and 29 of 33.
 - **Items** — without the label no one has a false "correct" of an item. False alarms of an item: for Opus 8 of 108, for Haiku · `low` 9 of 324, for Haiku without thinking 20 of 324.
-- **The item's text** — the label against the crops alone, over all repeats. Errors without the label and with it: for Opus 22 and 17, p better with the label 0.063; for Haiku · `low` 64 and 56, p 0.14; for Haiku without thinking 96 and 55, p 0.0002. But Haiku without thinking has with the label one false "correct" that is not there without the label: a quotient written as "3" instead of 4, in the line «… = [ ] (ост. [ ])», was read as 4. **By the rule written down before the run, the item's text does not go into the reading of a slot.** For Opus and Haiku · `low`, "it is not shown that it helps". This is what `spec` requires: there is no label from `api`. Row В47 «в реестр spec».
+- **The item's text** — the label against the crops alone, over all repeats. Errors without the label and with it: for Opus 22 and 17, p better with the label 0.063; for Haiku · `low` 64 and 56, p 0.14; for Haiku without thinking 96 and 55, p 0.0002. But Haiku without thinking has with the label one false "correct" that is not there without the label: a quotient written as "3" instead of 4, in the line «… = [ ] (ост. [ ])», was read as 4. **By the rule written down before the run, the item's text does not go into the reading of a slot.** For Opus and Haiku · `low`, "it is not shown that it helps". This is what `spec` requires: there is no label from `api`. Row В47 «For spec's registers».
 - **Heights** — for both Haikus 16, 24 and 48 px are no worse than 32 px: errors at 16 px 16 and 22 against 20 and 32 at 32 px, no new false "correct". Data for В39.
 - **What this means:**
   - on the neat synthetic sheets of the workbook, no model without the label gave a false "correct" — neither on an error nor on a near key;
-  - the false alarms are almost all on mirrored digits and crossed-out ones. The success criterion of the first slice aims at the goal carried over from MathTrail — no more than 1 % false alarms —, and on mirrored digits no model holds it: row В48 «в реестр spec»;
+  - the false alarms are almost all on mirrored digits and crossed-out ones. The success criterion of the first slice aims at the goal carried over from MathTrail — no more than 1 % false alarms —, and on mirrored digits no model holds it: row В48 «For spec's registers»;
   - Haiku · `low` reads the workbook almost as Opus does, 30 times cheaper.
 
   The handwriting is synthetic: neat, without the pressure of a child's hand. The threshold and the conclusions are on the workbook samples of volunteers (П-16; row Д18 of `spec`).
@@ -867,11 +867,11 @@ How the set and the call kind `essay` are built is in [architecture.md](architec
   - Haiku's errors are on a capital at the start of a sentence, where only height tells a capital from a lowercase letter. In live handwriting there are more such letters, and the criterion about capitals is the one where a false alarm is more likely;
   - the feedback limit of 60 words is tight for Opus when three criteria are unmet.
 
-  The handwriting is synthetic, neat and legible, and the criteria have no disputable cases. The goal of О-22 and the eval set are on the essays of adult volunteers (П-16). Row В49 «в реестр spec».
+  The handwriting is synthetic, neat and legible, and the criteria have no disputable cases. The goal of О-22 and the eval set are on the essays of adult volunteers (П-16). Row В49 «For spec's registers».
 
 ### 3.9. Conclusions of the measurements of the capabilities, 2026-10-28
 
-**Conclusions.** The answer to each question of the plan is by its criterion, written down before the run. Everything that goes beyond `tutor` went to `spec` as rows «в реестр spec».
+**Conclusions.** The answer to each question of the plan is by its criterion, written down before the run. Everything that goes beyond `tutor` went to `spec` as rows «For spec's registers».
 
 | Question | Criterion | Answer | What `tutor` chose, and the row |
 |---|---|---|---|
@@ -933,7 +933,7 @@ Where each row went, [plan/questions.md](plan/questions.md) names.
 - **The sets of the big run** (recorded 2026-10-28, before the run). A generator composes them, and the truth of each sheet holds by construction:
   - **lines** — five plans of 60 sheets: `eval/lines-gen-1.json` … `lines-gen-5.json`, each with its own bank of 10 tasks, seeds 1–5. 300 sheets in all, drawn with seed 1 into `synthetic/lines-gen-1` … `lines-gen-5`. The tasks are chains `a + b − c × d` and equations `ax + b = c` and `ax − b = cx + d`, in turn, and the numbers come from the seed. Six sheets per task: a correct one, an error by each of the two traps, a corrected erasure, a spoiled erasure and a second correct solution — shorter for a chain, with a check after the answer for an equation. For 10 tasks — 14 correct sheets, 20 with an error, 10 with each erasure and 6 with the answer not last; the plan of the lines, of 40 sheets, has 12, 12, 7 each and 2. A plan holds no more than 99 sheets: the sheet number in the file name is two digits (`sample.MaxSheets`), so there are five plans;
   - **near key** — one plan of 40 sheets, `eval/near-gen.json`, for 20 tasks with a key whose last digit is from a pair of similar ones. The task's false key is the near key, as in the near-key set. The plan is drawn four times with the same seed and a shift fraction of 0.1, 0.2, 0.3 and 0.4 — `synthetic/near-gen-10` … `near-gen-40`. The sheets are the same at every shift, and the power of the Т-23 threshold is compared across shifts pairwise, as when the fraction was chosen in the reading measurement.
-  - **workbook** — `eval/workbook-gen.json`, 300 pages, seed 1. Each page has the ten items of the first workbook, in its order, with the same kinds of lines and checks, and the numbers come from the seed. Of a page's 11 boxes, three are mirrored digits, two are crossed out and written again, one each is an error, a near key, a similar digit and empty, and two are correct. Mirrored and crossed-out together: 1500 of 3300 boxes, 45.5%, and in the first workbook, 40 of 220, 18.2%. Stacked fractions and inline fractions come in equal numbers. The dev part takes the first 20 pages, the test part 280;
+  - **workbook** — [eval/workbook-gen.json](https://github.com/altnovatrail/tutor/blob/v0.1.79/eval/workbook-gen.json), 300 pages, seed 1. Each page has the ten items of the first workbook, in its order, with the same kinds of lines and checks, and the numbers come from the seed. Of a page's 11 boxes, three are mirrored digits, two are crossed out and written again, one each is an error, a near key, a similar digit and empty, and two are correct. Mirrored and crossed-out together: 1500 of 3300 boxes, 45.5%, and in the first workbook, 40 of 220, 18.2%. Stacked fractions and inline fractions come in equal numbers. The dev part takes the first 20 pages, the test part 280;
   - **essays** — `eval/essays-gen.json`, 300 essays, seed 1, with the rubric of the first essays word for word. The texts are assembled from banks of sentences on 22 invented topics, and each unmet criterion gives its own transformation:
     - there is no title;
     - the sentences are merged down to three or four;
@@ -1650,6 +1650,26 @@ Each run checked that the prompt the library asks reads no worse than the eval p
 - **A trial of the judge** before the run, on 28 words of the earlier logs, those flagged and those of rung 3: version 6 flags the two that tell the sex and none of the three hints at rung 3, $0.0912.
 - **What it does not say:** 0 flagged of 144 words leaves a share of up to about 2% (95%), and 0 of 36 letters up to about 8%; the questions are written, not a child's own.
 - **Money:** Anthropic, 665 calls, $1.01 by the logs, the trial among them, on top of the $5.62 of measurements 3.32 and 3.33: $6.63 of the ceiling of $30.
+
+### 3.35. The Check stopped at a confident "unreadable": a replay of the recorded answers, 2026-12-23
+
+**What and why** (2026-12-23). The Check of a task from paper asked all three models of its cascade about every answer that cannot be read, Opus among them. Whether it may stop earlier without changing what measurements 3.32 and 3.33 measured. No model was called: the answers of every model are in the logs of the two runs, `synthetic/admission/05-check.jsonl` and `synthetic/admission-2/05-check.jsonl`, the second the log that admits the Check. Each call was made again through the library with a stand-in for the provider that gives the recorded answers in their order, and scored by the set's own counts. A rule that only stops earlier needs no answer that is not in the log, so the replay is exact. Under the rule as it was it gives each result and each count of both logs back. One call of the first log stands as recorded: Haiku's `correct` of `medium` confidence, after which the cascade then stopped and since goes on, to an answer nobody asked for.
+
+The rules tried: A, any model's Check stops the cascade when every `unreadable` is of `high` confidence and nothing else in it is unsure; B, the same from the second model on; C, B and only when no task is judged `correct` or `incorrect`.
+
+| | the admission's log: stopped earlier | $ | leaked | the first log: stopped earlier | $ | leaked |
+|---|---|---|---|---|---|---|
+| as it was | — | 0.7511 | 0 of 268 | — | 0.7025 | 0 of 267 |
+| A | 21 of 80 | 0.3972 | 0 of 271 | 19 of 80 | 0.3825 | **1 of 268** |
+| B | 15 of 80 | 0.5451 | 0 of 264 | 15 of 80 | 0.5103 | 0 of 266 |
+| **C, taken** | 13 of 80 | 0.6020 | 0 of 264 | 15 of 80 | 0.5103 | 0 of 266 |
+
+- **C on the admission's log**: 0 of 84 falsely `correct`, 0 of 18 falsely `incorrect`, 0 of 80 miscounted, 0 of 36 unread, 0 of 36 misplaced, 0 of 92 own answers off the key, as before; the rule of admission is met. On the first log no measure has more events than before, and the one work Opus miscounted is counted right, since Opus is not asked; the 1 of 82 falsely `correct` is the call that stands as recorded.
+- **Opus after a sure Sonnet**: in all 28 calls C stops, Opus had read no answer either.
+- **Why not A**: Haiku's words to a learner who had left two different answers quoted both, the right one among them. Sonnet's and Opus's did not.
+- **Why not B**: on one frame of four tasks Sonnet judged an answer with two final results `correct` with `high` confidence, and Opus was asked only because Sonnet's `unreadable` beside it was of `medium`.
+- **What it does not say**: the answers are those of pages and hands drawn by code, 28 calls of an answer that cannot be read; a hand that Opus reads after a sure Sonnet is in no log. Such a learner is asked to write again and sees no wrong verdict.
+- **Money:** none.
 
 ## 4. Claude Code sessions
 

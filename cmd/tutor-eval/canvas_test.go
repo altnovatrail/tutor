@@ -19,11 +19,11 @@ import (
 const canvasTag = "v0.0.1"
 
 // canvasSet writes a set as canvas's synthetic samples are, of tasks of a release of tutor, in a
-// directory of its own: drawn samples of internal/evalsample's testdata — sheets of lines and of free
-// writing, and a page of the workbook — named by the release at canvasTag, with a sheet and the page
-// of the final geometry of the eval set, a child's sheet, and a sheet with no stroke; and tutor's
-// tree of eval/ at the tag. change, when given, changes a sample by its file's name before it is
-// written. It gives the directory of the samples and that of the trees.
+// directory of its own: drawn samples of internal/evalsample's testdata — sheets of lines and of
+// free writing — named by the release at canvasTag, with a sheet of the final geometry of the eval
+// set, a child's sheet, and a sheet with no stroke; and tutor's tree of eval/ at the tag. change,
+// when given, changes a sample by its file's name before it is written. It gives the directory of
+// the samples and that of the trees.
 func canvasSet(t *testing.T, change func(name string, es *evalv1.Sample)) (dir, trees string) {
 	t.Helper()
 	root := t.TempDir()
@@ -33,7 +33,7 @@ func canvasSet(t *testing.T, change func(name string, es *evalv1.Sample)) (dir, 
 		t.Fatal(err)
 	}
 	digests := map[string]string{}
-	for _, f := range []string{"bank.json", "free-bank.json", "workbook.json", "sheets.json", "open-tasks.json"} {
+	for _, f := range []string{"bank.json", "free-bank.json", "sheets.json", "open-tasks.json"} {
 		data, err := os.ReadFile(filepath.Join("../../eval", f))
 		if err != nil {
 			t.Fatal(err)
@@ -78,7 +78,6 @@ func canvasSet(t *testing.T, change func(name string, es *evalv1.Sample)) (dir, 
 		"a-lines.json": read("lines-01-correct.json"),
 		"b-error.json": final(read("lines-03-error.json"), evalv1.Writer_WRITER_ADULT_AS_CHILD),
 		"c-free.json":  read("free-03-erasure-fixed.json"),
-		"d-page.json":  final(read("workbook-05.json"), evalv1.Writer_WRITER_ADULT),
 		"e-child.json": child,
 		"f-blank.json": blank,
 		"notes.txt":    nil,
@@ -110,10 +109,9 @@ func canvasRun(dir, trees string, more ...string) (int, string, string) {
 }
 
 // The check reads every sample of canvas's by the task it names at its tag of tutor — sheets of lines
-// and of free writing, a page of the workbook, of a history or of the final geometry — refuses the
-// child's alone, runs the sheets and the page on the stub, and joins their reports into one of the
-// set for each reader and pair, which measure every sample read, the blank sheet with no answer
-// slot, and refuse the child's.
+// and of free writing, of a history or of the final geometry —, refuses the child's alone, and runs
+// the sheets on the stub, whose reports, one for each reader and pair, measure every sample read,
+// the blank sheet with no answer slot, and refuse the child's.
 func TestCanvas(t *testing.T) {
 	dir, trees := canvasSet(t, nil)
 	code, out, errs := canvasRun(dir, trees)
@@ -123,12 +121,10 @@ func TestCanvas(t *testing.T) {
 	for _, want := range []string{
 		"a-lines.json: synthetic-1-sheets-01, of the task ",
 		"in eval/bank.json of tutor v0.0.1: read.",
-		"d-page.json: synthetic-1-workbook-05, of the task workbook-05 in eval/workbook.json of tutor v0.0.1: read.",
 		"e-child.json: synthetic-child, of the task ",
 		"refused as a child's: a child wrote it",
 		"f-blank.json: synthetic-blank, of the task ",
-		"Samples: 6; read 4 sheets and 1 page; refused 1; not read or refused for more than a child's, 0.",
-		"The runner's reports of the whole set, the sheets and the pages in one: ",
+		"Samples: 5; read 4 sheets; refused 1; not read or refused for more than a child's, 0.",
 		"The canvas check passes: ",
 	} {
 		if !strings.Contains(out, want) {
@@ -136,21 +132,12 @@ func TestCanvas(t *testing.T) {
 		}
 	}
 	runs := filepath.Join(filepath.Dir(dir), "runs")
-	joined, _ := filepath.Glob(filepath.Join(runs, "*-canvas-test.*.report.json"))
+	reports, _ := filepath.Glob(filepath.Join(runs, "*-canvas-test.*.report.json"))
 	logs, _ := filepath.Glob(filepath.Join(runs, "*.jsonl"))
-	if len(joined) != 5 || len(logs) != 2 {
-		t.Fatalf("%d reports of the set and %d logs: %v %v", len(joined), len(logs), joined, logs)
+	if len(reports) != 5 || len(logs) != 1 {
+		t.Fatalf("%d reports of the set and %d logs: %v %v", len(reports), len(logs), reports, logs)
 	}
-	for _, l := range logs {
-		head, err := os.ReadFile(l)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if strings.HasSuffix(l, "-workbook.jsonl") && (!strings.Contains(string(head), filepath.Join("trees", canvasTag, "eval", "workbook.json")) || !strings.Contains(string(head), `"set":"canvas-test-workbook"`)) {
-			t.Errorf("the log of the pages names its file and set so: %.300s", head)
-		}
-	}
-	data, err := os.ReadFile(joined[0])
+	data, err := os.ReadFile(reports[0])
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -162,9 +149,9 @@ func TestCanvas(t *testing.T) {
 	for _, s := range rep.GetSamples() {
 		got[s.GetSample()] = s
 	}
-	if rep.GetCapabilitySet().GetName() != "canvas-test" || len(got) != 6 || got["synthetic-child"].GetRefused() != evalv1.Refusal_REFUSAL_CHILD ||
+	if rep.GetCapabilitySet().GetName() != "canvas-test-all" || len(got) != 5 || got["synthetic-child"].GetRefused() != evalv1.Refusal_REFUSAL_CHILD ||
 		got["synthetic-blank"].GetMeasured() == nil || len(got["synthetic-blank"].GetMeasured().GetAnswerSlots()) != 0 ||
-		len(got["synthetic-1-workbook-05"].GetMeasured().GetAnswerSlots()) == 0 {
+		len(got["synthetic-1-sheets-01"].GetMeasured().GetAnswerSlots()) != 1 {
 		t.Errorf("the report of the set: %v", rep)
 	}
 }
@@ -190,8 +177,8 @@ func TestCanvasFails(t *testing.T) {
 			"refused as another task: its file of open tasks is of another digest than tutor v0.0.1's"},
 		"no such task": {only("a-lines.json", func(es *evalv1.Sample) { es.Task.Task = "no-such-task" }),
 			"refused as another task: the bank eval/bank.json has no task no-such-task"},
-		"an open view of another digest": {only("d-page.json", func(es *evalv1.Sample) { es.Task.OpenViewDigest = zeros }),
-			"refused as another task: the open view of its task workbook-05 is of another digest than the workbook's"},
+		"an open view of another digest": {only("a-lines.json", func(es *evalv1.Sample) { es.Task.OpenViewDigest = zeros }),
+			"refused as another task: the open view of its task posts is of another digest than the bank's"},
 		"no markup": {only("c-free.json", func(es *evalv1.Sample) { es.Markup = nil }),
 			"refused as no markup"},
 		"a truth of no answer slot": {only("a-lines.json", func(es *evalv1.Sample) { es.Markup.Truth.AnswerSlots = nil }),
@@ -202,16 +189,9 @@ func TestCanvasFails(t *testing.T) {
 		"a path out of the tree": {only("a-lines.json", func(es *evalv1.Sample) { es.GetTask().GetTutor().Bank = "../x.json" }),
 			"which is no file of tutor's tree"},
 		"a plan of sheets": {only("a-lines.json", func(es *evalv1.Sample) { es.GetTask().GetTutor().Bank = "eval/sheets.json" }),
-			"not read: evalsample: the file of its task is neither a bank of sheets nor the workbook"},
-		"a page the workbook's run cannot stand for": {only("d-page.json", func(es *evalv1.Sample) {
-			es.Markup.Truth.AnswerSlots[0].Read = &observationv1.AnswerSlotObservation_Unreadable{Unreadable: observationv1.Unreadable_UNREADABLE_ILLEGIBLE}
-		}), "d-page.json: synthetic-1-workbook-05, of the task workbook-05 in eval/workbook.json of tutor v0.0.1, not read: evalsample: the run of the workbook cannot stand for the markup of the page: the box 1.1"},
-		"a page on a sheet": {only("d-page.json", func(es *evalv1.Sample) {
-			es.Surface = &evalv1.Sample_Sheet{Sheet: &evalv1.Sheet{Width: 1000, Height: 600}}
-		}), "d-page.json: synthetic-1-workbook-05, of the task workbook-05 in eval/workbook.json of tutor v0.0.1, not read: evalsample: the sample is no page of a workbook"},
-		"a sheet on a page": {only("a-lines.json", func(es *evalv1.Sample) {
-			es.Surface = &evalv1.Sample_Workbook{Workbook: &evalv1.Workbook{}}
-		}), "a-lines.json: synthetic-1-sheets-01, of the task posts in eval/bank.json of tutor v0.0.1, not read: evalsample: the sample is no sheet"},
+			"not read: evalsample: the file of its task is no bank of sheets"},
+		"no sheet": {only("a-lines.json", func(es *evalv1.Sample) { es.Surface = nil }),
+			"a-lines.json: synthetic-1-sheets-01, of the task posts in eval/bank.json of tutor v0.0.1, not read: evalsample: the sample is no sheet"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			dir, trees := canvasSet(t, c.change)
@@ -234,20 +214,6 @@ func TestCanvasFails(t *testing.T) {
 		if code != exitFail || !strings.Contains(out, "c-free.json: a sample, refused as invalid: sample-check finds it breaks a rule of sections 11 and 12, at line 3.") ||
 			!strings.Contains(out, "g-loose.json: a sample, refused as invalid: it cannot be read strictly as a sample of the protocol.") ||
 			!strings.Contains(out, "The canvas check fails: 2 samples of ") {
-			t.Errorf("canvas = %d\n%s%s", code, out, errs)
-		}
-	})
-	t.Run("a page twice", func(t *testing.T) {
-		dir, trees := canvasSet(t, nil)
-		data, err := os.ReadFile(filepath.Join(dir, "d-page.json"))
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(filepath.Join(dir, "d2-page.json"), bytes.Replace(data, []byte(`"synthetic-1-workbook-05"`), []byte(`"synthetic-again"`), 1), 0o600); err != nil {
-			t.Fatal(err)
-		}
-		code, out, errs := canvasRun(dir, trees)
-		if code != exitFail || !strings.Contains(out, "d2-page.json: synthetic-again, of the task workbook-05 in eval/workbook.json of tutor v0.0.1, not read: its page 5 is d-page.json's too") {
 			t.Errorf("canvas = %d\n%s%s", code, out, errs)
 		}
 	})
@@ -324,8 +290,8 @@ func TestCanvasFlags(t *testing.T) {
 	}
 }
 
-// A run that cannot write its log, or that asks nothing — a set whose one page has no box filled —
-// stops the check.
+// A run that cannot write its log, or that reads nothing and so writes no runner's report — a set
+// whose sheets show no stroke — stops the check.
 func TestCanvasRunFails(t *testing.T) {
 	dir, trees := canvasSet(t, nil)
 	blocked := filepath.Join(filepath.Dir(dir), "file")
@@ -335,24 +301,19 @@ func TestCanvasRunFails(t *testing.T) {
 	if code, out, errs := runIt("canvas", "-dir", dir, "-at", trees, "-runs", filepath.Join(blocked, "runs")); code != exitFail || !strings.Contains(errs, "tutor-eval canvas: ") {
 		t.Errorf("runs under a file = %d\n%s%s", code, out, errs)
 	}
-	dir, trees = canvasSet(t, func(name string, es *evalv1.Sample) {
-		if name != "d-page.json" {
-			return
+	dir, trees = canvasSet(t, nil)
+	for _, name := range []string{"a-lines.json", "b-error.json", "c-free.json"} {
+		if err := os.Remove(filepath.Join(dir, name)); err != nil {
+			t.Fatal(err)
 		}
-		es.Ink = &evalv1.Sample_Geometry{Geometry: &evalv1.Geometry{}}
-		es.GetWorkbook().FilledBoxes = nil
-		es.Markup.Notes = nil
-		for _, a := range es.Markup.Truth.AnswerSlots {
-			a.Read = &observationv1.AnswerSlotObservation_Unreadable{Unreadable: observationv1.Unreadable_UNREADABLE_BLANK}
-		}
-	})
-	if code, out, errs := canvasRun(dir, trees); code != exitFail || !strings.Contains(errs, "the run asks nothing") {
-		t.Errorf("a blank page alone = %d\n%s%s", code, out, errs)
+	}
+	if code, out, errs := canvasRun(dir, trees); code != exitFail || !strings.Contains(errs, "the run wrote no runner's report") {
+		t.Errorf("a blank sheet alone = %d\n%s%s", code, out, errs)
 	}
 }
 
 // The reports of the set must measure each sample read and refuse each refused for its reason, with
-// no reading unchecked; and the runs must have written reports to join.
+// no reading unchecked.
 func TestCheckReports(t *testing.T) {
 	dir := t.TempDir()
 	write := func(name string, samples ...*evalv1.SampleResult) string {
@@ -378,7 +339,7 @@ func TestCheckReports(t *testing.T) {
 	if err := checkReports([]string{write("ok.json", measured("s-1", ok), refused), write("ok2.json", refused, measured("s-1", ok))}, read); err != nil {
 		t.Errorf("reports that hold: %v", err)
 	}
-	if err := checkReports([]string{write("ok3.json", measured("s-1", ok), refused), write("pages.json", refused)}, read); err == nil || !strings.Contains(err.Error(), "pages.json does not name the sample s-1") {
+	if err := checkReports([]string{write("ok3.json", measured("s-1", ok), refused), write("short.json", refused)}, read); err == nil || !strings.Contains(err.Error(), "short.json does not name the sample s-1") {
 		t.Errorf("a report of the set without a sample another has: %v", err)
 	}
 	for name, c := range map[string]struct {
@@ -402,14 +363,5 @@ func TestCheckReports(t *testing.T) {
 	}
 	if err := checkReports([]string{filepath.Join(dir, "none.json")}, read); err == nil {
 		t.Error("a report that is not there")
-	}
-	if _, err := joinReports(filepath.Join(dir, "set"), "x", []string{filepath.Join(dir, "log.jsonl")}); err == nil || !strings.Contains(err.Error(), "no runner's report") {
-		t.Errorf("logs with no report: %v", err)
-	}
-	if err := os.WriteFile(filepath.Join(dir, "log.r.report.json"), []byte("{"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := joinReports(filepath.Join(dir, "set"), "x", []string{filepath.Join(dir, "log.jsonl")}); err == nil {
-		t.Error("a report to join that does not parse")
 	}
 }

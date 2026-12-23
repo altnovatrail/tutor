@@ -191,8 +191,7 @@ func Final(strokes []*evalv1.FinalStroke) []sample.Stroke {
 }
 
 // FinalOf are the strokes a folded history shows at the end as strokes of a final geometry, in the
-// order they were written: each with its ID, its points, with no time, and its style. The table of boxes of a
-// workbook takes them (Table), since the rule of boxes takes a stroke's points alone.
+// order they were written: each with its ID, its points, with no time, and its style.
 func FinalOf(f Folded) []*evalv1.FinalStroke {
 	var out []*evalv1.FinalStroke
 	for _, w := range f.Written {

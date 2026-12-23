@@ -51,7 +51,7 @@ func TestPaperOnTheStub(t *testing.T) {
 		says string
 	}{
 		{[]string{"-kind", "check", "-paper", set, "-dir", dir, "-part", "all", "-stub"}, "-dir names samples, and the check draws its pictures from the set"},
-		{[]string{"-kind", "reading", "-paper", set, "-part", "all", "-stub"}, "-workbook and -paper are for"},
+		{[]string{"-kind", "reading", "-paper", set, "-part", "all", "-stub"}, "-paper is for the kinds of a task from paper"},
 		{[]string{"-kind", "check", "-paper", set, "-bank", set, "-part", "all", "-stub"}, "-bank names sheets"},
 		{[]string{"-kind", "check", "-paper", set, "-readers", "haiku", "-part", "all", "-stub"}, `-readers is "haiku"`},
 		{[]string{"-kind", "check", "-paper", filepath.Join(dir, "none.json"), "-part", "all", "-stub", "-log", filepath.Join(dir, "x.jsonl")}, "no such file"},

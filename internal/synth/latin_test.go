@@ -90,9 +90,8 @@ func TestLatinLetters(t *testing.T) {
 	}
 }
 
-// The Latin letters and signs change no sheet or page drawn before them: no text a plan writes holds
-// one but x, which the font has, and no value in a box of the workbook either
-// (TestSheetsOfLinesAsBefore and TestPagesAsBefore hold them). The text of a drawing is its
+// The Latin letters and signs change no sheet drawn before them: no text a plan writes holds
+// one but x, which the font has (TestSheetsOfLinesAsBefore holds them). The text of a drawing is its
 // description in words, which code draws as a figure, not as writing; its labels and the numbers of
 // a column are written.
 func TestLatinChangesNoPlan(t *testing.T) {
@@ -100,26 +99,6 @@ func TestLatinChangesNoPlan(t *testing.T) {
 		for _, r := range text {
 			if _, ok := latin[r]; ok {
 				t.Errorf("%s: %q holds the Latin %c", where, text, r)
-			}
-		}
-	}
-	wf, err := os.Open("../../eval/workbook.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	wb, err := sample.ReadWorkbook(wf)
-	_ = wf.Close()
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, pg := range wb.Pages {
-		for _, it := range pg.Items {
-			for _, b := range it.Boxes {
-				for _, v := range []*string{b.Written, b.Crossed} {
-					if v != nil {
-						check(fmt.Sprintf("page %d", pg.Number), *v)
-					}
-				}
 			}
 		}
 	}

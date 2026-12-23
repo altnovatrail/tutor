@@ -143,17 +143,16 @@ live *args:
     exit "$status"
 
 # The file of the open views of the measurement's tasks, which tutor's release carries for canvas's
-# sample page: what the learner sees of each task of the banks and the workbook, and
-# none of its key, solution, traps or checks. A change to one of those files fails the tests
-# until this recipe writes the file anew. The new file takes the old one's place only once it is
-# written whole.
+# sample page: what the learner sees of each task of the banks, and none of its key, solution,
+# traps or checks. A change to one of those files fails the tests until this recipe writes the file
+# anew. The new file takes the old one's place only once it is written whole.
 # Write eval/open-tasks.json anew from the files of the measurement's tasks.
 open-tasks:
     #!/usr/bin/env bash
     set -euo pipefail
     new="$(mktemp -u eval/open-tasks.XXXXXX.json)"
     trap 'rm -f "$new"' EXIT
-    go run ./cmd/tutor-eval open -file "$new" eval/bank.json eval/free-bank.json eval/workbook.json
+    go run ./cmd/tutor-eval open -file "$new" eval/bank.json eval/free-bank.json
     mv "$new" eval/open-tasks.json
 
 # What .github's shared release.yml runs to build a release, in the toolchain-core stage of the
@@ -275,6 +274,85 @@ release-files-test:
     [ "$(sha256sum < "$archive")" = "$first" ] || fail "the same tree gave other bytes"
     echo "release-files-test: ok"
 
+# The golden log of the reading names the version of module-kit its build held, so a raise of
+# module-kit in go.mod leaves it behind. spec's xrepo ship runs this by .github/pins.json once go.mod
+# requires the release; the folder, for the files of the release, is empty, since the pin names none.
+# Only the version is written: a release that changes anything else of the log fails the test, and
+# go test ./internal/report -update writes the golden files anew, for a reader to look at. xrepo gate
+# plays the pin before the release is out, under a go.work that replaces module-kit while go.mod keeps
+# the version before: the version is written then too, and the test, which that build cannot pass, is
+# left to ship.
+# Write the version of module-kit that go.mod requires into the golden log of the reading.
+pin-module-kit tag folder="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    work="$(go env GOWORK)"
+    export GOWORK=off
+    tag={{ quote(tag) }}
+    golden=internal/report/testdata/reading-stub.jsonl
+    if ! [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+        echo "pin-module-kit: ${tag} is no tag vX.Y.Z of a release of module-kit" >&2
+        exit 1
+    fi
+    required="$(go list -m -f '{{ "{{" }}.Version{{ "}}" }}' github.com/altnovatrail/module-kit)"
+    played=false
+    if [ "$required" != "$tag" ]; then
+        if ! grep -qE '^replace github\.com/altnovatrail/module-kit =>' "$work" 2>/dev/null; then
+            echo "pin-module-kit: go.mod requires module-kit ${required}, not ${tag}" >&2
+            exit 1
+        fi
+        played=true
+    fi
+    sed -i -E "1s/\"module_kit\":\"[^\"]*\"/\"module_kit\":\"${tag}\"/" "$golden"
+    if $played; then
+        echo "pin-module-kit: ${golden} names module-kit ${tag}, unchecked: go.mod requires ${required}, and go.work replaces it"
+        exit 0
+    fi
+    # GOFLAGS may skip that very test, as xrepo gate's does.
+    if ! GOFLAGS='' go test -count=1 -run '^TestReadingLogOfTheStub$' ./internal/report; then
+        echo "pin-module-kit: module-kit ${tag} changes more of the golden files than its version: write them by go test ./internal/report -update, and read what changed" >&2
+        exit 1
+    fi
+    echo "pin-module-kit: ${golden} names module-kit ${tag}"
+
+# pin-module-kit on a copy of the tree, whose golden log names another version: it writes the one
+# go.mod requires and nothing else, and refuses, writing nothing, a tag go.mod does not require and
+# one that is no tag; a golden file that differs in more than the version fails it; and under a
+# go.work that replaces module-kit it writes a tag go.mod does not require.
+# Check pin-module-kit in a temporary folder.
+pin-module-kit-test:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    tmp="$(mktemp -d)"
+    trap 'rm -rf "$tmp"' EXIT
+    fail() { echo "pin-module-kit-test: $*" >&2; cat "$tmp/out" >&2; exit 1; }
+    : > "$tmp/out"
+    tree="$tmp/tree"
+    mkdir "$tree"
+    cp -r go.mod go.sum justfile ./*.go admission eval internal provider words "$tree/"
+    golden=internal/report/testdata/reading-stub.jsonl
+    tag="$(GOWORK=off go list -m -f '{{ "{{" }}.Version{{ "}}" }}' github.com/altnovatrail/module-kit)"
+    run() { (cd "$tree" && env -u GOWORK just pin-module-kit "$1" "$tmp") > "$tmp/out" 2>&1; }
+    # The golden log as a release of module-kit leaves it, by the tag.
+    of() { sed -E "1s/\"module_kit\":\"[^\"]*\"/\"module_kit\":\"$1\"/" "$golden"; }
+    of v0.0.1 > "$tmp/stale"
+    of "$tag" > "$tmp/want"
+    ! cmp -s "$tmp/stale" "$tmp/want" || fail "the golden log names no version of module-kit"
+    cp "$tmp/stale" "$tree/$golden"
+    for wrong in v0.0.2 main; do
+        ! run "$wrong" || fail "it took ${wrong}, which go.mod does not require"
+        cmp -s "$tmp/stale" "$tree/$golden" || fail "it wrote the golden log before it refused ${wrong}"
+    done
+    run "$tag" || fail "it failed on ${tag}, which go.mod requires"
+    cmp -s "$tmp/want" "$tree/$golden" || fail "the golden log is not the one of ${tag}"
+    echo >> "$tree/internal/report/testdata/reading-stub.md"
+    ! run "$tag" || fail "it passed golden files that differ in more than the version"
+    grep -qF "changes more of the golden files" "$tmp/out" || fail "it failed for another reason"
+    printf 'go 1.27.0\n\nuse .\n\nreplace github.com/altnovatrail/module-kit => ../module-kit\n' > "$tree/go.work"
+    run v0.0.1 || fail "it failed under a go.work that replaces module-kit"
+    cmp -s "$tmp/stale" "$tree/$golden" || fail "under the go.work the golden log is not the one of v0.0.1"
+    echo "pin-module-kit-test: ok"
+
 # Run lint, the linters and the formatting check, under the name go.yml runs.
 ci-lint: lint
 
@@ -285,15 +363,15 @@ ci-lint: lint
 # TestRaceStartsGoroutines, in tutor_test.go, holds this list to the code both ways.
 RACE := ". ./internal/board ./provider/claude ./provider/gpt"
 
-# Run every test, without the test cache, and the check of the release recipe, which is shell and
-# not Go: the packages of RACE with the race detector, then the rest without it. The coverage of
+# Run every test, without the test cache, and the checks of the release recipe and of the pin of
+# module-kit, which are shell and not Go: the packages of RACE with the race detector, then the rest without it. The coverage of
 # both runs goes to coverage/go.out, one Go profile in one mode, which the coverage job of .github's
 # shared go.yml sends to Codecov. A package's lines count by its own tests: -coverpkg=./... would
 # make the profile far larger and the run twice as long for little more coverage. -timeout 15m
 # leaves the race detector its margin, and the job's own timeout
 # of 20 still stops a test that hangs. Both runs go to the end, so that a failure of the first does
 # not hide one of the second.
-ci-test: release-files-test
+ci-test: release-files-test pin-module-kit-test
     #!/usr/bin/env bash
     set -euo pipefail
     mkdir -p coverage
@@ -341,6 +419,9 @@ CANVAS_SYNTHETIC_SHA256 := "c538462f4a25274de49da6412b10ffaf163ce8a851222697e3aa
 # of tutor they name into synthetic/tutor-trees/<tag>, by git archive: the runner reads a sample's
 # task with the bank at that tag, so a bank changed since takes nothing from the samples. A tag
 # the clone lacks is fetched without --depth, so a full clone stays full. Both are written anew.
+# The archive of the pinned tag also holds pages of boxes, the surface workbook, which the format no
+# longer has and the runner does not read: they are left out, and this step goes with a pin of a
+# release without them.
 # Fetch canvas's synthetic samples and the trees of tutor's tags they name.
 canvas-fetch:
     #!/usr/bin/env bash
@@ -362,6 +443,8 @@ canvas-fetch:
     rm -rf -- "$dir"
     mkdir -p "$dir"
     tar -xzf "$tmp/$file" -C "$dir" --no-same-owner --no-same-permissions
+    node -e 'const fs = require("fs"); const dir = process.argv[1];
+        for (const f of fs.readdirSync(dir)) { if (JSON.parse(fs.readFileSync(dir + "/" + f, "utf8")).workbook) fs.rmSync(dir + "/" + f); }' "$dir"
     # The tags of tutor the samples name, each a version, as the runner takes one.
     tags="$(node -e 'const fs = require("fs"); const dir = process.argv[1]; const tags = new Set();
         for (const f of fs.readdirSync(dir)) { const t = JSON.parse(fs.readFileSync(dir + "/" + f, "utf8")).task?.tutor?.tag; if (/^v[0-9]+\.[0-9]+\.[0-9]+$/.test(t ?? "")) tags.add(t); }
@@ -378,9 +461,8 @@ canvas-fetch:
 # Check that the runner reads canvas's synthetic samples: each held to spec's rules, read by the
 # task it names at its tag of tutor, and run on the stub, with no key and no cost (tutor-eval
 # canvas). Then the runner's reports it wrote are held to spec's rules of a report by spec's recipe
-# report-check, without a check of tutor's own: the reports of the whole set to all its
-# samples, after --samples, and the reports of the sheets and of the pages, each of a part of the
-# set, alone. The runs log in a folder of their own, written anew.
+# report-check, without a check of tutor's own, with all the samples of the set after --samples.
+# The runs log in a folder of their own, written anew.
 # Check that the runner reads the samples of the pinned release of canvas, and spec's check of its reports.
 canvas-check: canvas-fetch
     #!/usr/bin/env bash
@@ -389,14 +471,12 @@ canvas-check: canvas-fetch
     rm -rf -- "$runs"
     go run ./cmd/tutor-eval canvas -dir synthetic/canvas-{{ CANVAS_TAG }} -at synthetic/tutor-trees -runs "$runs"
     shopt -s nullglob
-    whole=("$runs"/*-canvas-{{ CANVAS_TAG }}.*.report.json)
-    parts=("$runs"/*-canvas-{{ CANVAS_TAG }}-*.report.json)
-    if [ "${#whole[@]}" -eq 0 ] || [ "${#parts[@]}" -eq 0 ]; then
-        echo "canvas-check: the run wrote no runner's report of the set or of its parts" >&2
+    reports=("$runs"/*-canvas-{{ CANVAS_TAG }}.*.report.json)
+    if [ "${#reports[@]}" -eq 0 ]; then
+        echo "canvas-check: the run wrote no runner's report of the set" >&2
         exit 1
     fi
-    just -f spec/justfile report-check "${whole[@]}" --samples synthetic/canvas-{{ CANVAS_TAG }}/*.json
-    just -f spec/justfile report-check "${parts[@]}"
+    just -f spec/justfile report-check "${reports[@]}" --samples synthetic/canvas-{{ CANVAS_TAG }}/*.json
 
 # The check fails on a spoiled sample: in a copy of the samples, the first names an open view of
 # another digest, which sample-check still passes, and the check refuses it as another task.

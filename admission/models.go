@@ -273,8 +273,8 @@ func (t *Table) Select(f Facts, c admissionv0.Capability, route admissionv0.AiRo
 }
 
 // SelectPrompt is Select of the entries whose prompt is the one named: a call that asks another
-// prompt than the one an entry measured is another reading, and that entry admits nothing of it, such
-// as the reading of a workbook page beside the reading of a sheet, of one capability.
+// prompt than the one an entry measured is another call, and that entry admits nothing of it, such
+// as the words of a task from paper beside the hint of a module's task, of one capability.
 func (t *Table) SelectPrompt(f Facts, c admissionv0.Capability, route admissionv0.AiRoute, category admissionv0.AgeCategory, least Stage, providers []admissionv0.Provider, prompt string) (Entry, Answer) {
 	var list []Entry
 	for _, e := range Admitted {

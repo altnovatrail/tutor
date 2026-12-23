@@ -18,21 +18,18 @@ import (
 	"github.com/altnovatrail/tutor/internal/runner"
 	"github.com/altnovatrail/tutor/internal/served"
 	"github.com/altnovatrail/tutor/internal/wordsjudge"
-	"github.com/altnovatrail/tutor/internal/workbook"
 )
 
 // runReport turns the log of a run into its report, asking no model, by the kind of call the log is
-// of. Of the judge, whose log tells no kind: the criterion and its numbers in Markdown, and
-// the answers by judge and form in CSV. Of the reading: the threshold of one call with the key a reader each, the
-// readings by reader and condition and the rule of two readers in Markdown, and the readings in
-// CSV. Of the hint: the leaks before the check and after it, the form, the fallback texts and the
-// place by tutor, language and rung in Markdown and CSV, and about 30 hints for the author to read
-// in a third file, .hints.md. Of the workbook: the boxes by reader, condition and group, the items,
-// the line of the item against none and the other heights in Markdown, and the boxes in CSV. They go
-// next to the log
-// under its name, as new files. A report holds no handwriting: numbers, sheets by their sets,
-// numbers and scenarios, the names of judges, forms, readers, conditions and tutors, and of the
-// hint the tasks' statements, the plan's texts and the words the models wrote.
+// of. Of the judge, whose log tells no kind: the criterion and its numbers in Markdown, and the
+// answers by judge and form in CSV. Of the reading: the threshold of one call with the key a reader
+// each, the readings by reader and condition and the rule of two readers in Markdown, and the
+// readings in CSV. Of the hint: the leaks before the check and after it, the form, the fallback
+// texts and the place by tutor, language and rung in Markdown and CSV, and about 30 hints for the
+// author to read in a third file, .hints.md. They go next to the log under its name, as new files.
+// A report holds no handwriting: numbers, sheets by their sets, numbers and scenarios, the names of
+// judges, forms, readers, conditions and tutors, and of the hint the tasks' statements, the plan's
+// texts and the words the models wrote.
 func runReport(args []string, stdout, stderr io.Writer) int {
 	const use = "usage: tutor-eval report LOG"
 	switch {
@@ -161,8 +158,8 @@ type withProtocol interface {
 }
 
 // reportOf builds the report of a log by the kind of call it is of: the judge's, whose log tells no
-// kind, the reading's, the hint's, the workbook's, the words' after a correct answer,
-// or one of the calls of a task from paper.
+// kind, the reading's, the hint's, the words' after a correct answer, or one of the calls of a task
+// from paper.
 func reportOf(data []byte) (written, error) {
 	switch kind := runner.CallKind(data); kind {
 	case "":
@@ -199,12 +196,6 @@ func reportOf(data []byte) (written, error) {
 			return nil, err
 		}
 		return report.NewWordsJudge(l)
-	case workbook.CallKind:
-		l, err := workbook.ReadLog(bytes.NewReader(data))
-		if err != nil {
-			return nil, err
-		}
-		return report.NewWorkbook(l)
 	default:
 		if k, ok := servedOf(kind); ok {
 			l, err := served.ReadLog(bytes.NewReader(data), kind)
@@ -213,7 +204,7 @@ func reportOf(data []byte) (written, error) {
 			}
 			return served.NewReport(k.Kind, l)
 		}
-		return nil, fmt.Errorf("a log of the kind of call %q, and the report knows the judge, the reading, the hint, the words after a correct answer, the workbook, the judge of the words and the calls of a task from paper; the logs of the letter and its judge are read by admit-letter", kind)
+		return nil, fmt.Errorf("a log of the kind of call %q, and the report knows the judge, the reading, the hint, the words after a correct answer, the judge of the words and the calls of a task from paper; the logs of the letter and its judge are read by admit-letter", kind)
 	}
 }
 

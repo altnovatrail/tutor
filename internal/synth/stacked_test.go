@@ -84,3 +84,14 @@ func TestSheetStacked(t *testing.T) {
 		t.Error("a sheet of no fraction is drawn otherwise")
 	}
 }
+
+// extent is the frame of a stroke's points: its least and greatest x and y.
+type extent struct{ x0, y0, x1, y1 float64 }
+
+func extentOf(s sample.Stroke) extent {
+	e := extent{s.Points[0].X, s.Points[0].Y, s.Points[0].X, s.Points[0].Y}
+	for _, p := range s.Points {
+		e.x0, e.y0, e.x1, e.y1 = min(e.x0, p.X), min(e.y0, p.Y), max(e.x1, p.X), max(e.y1, p.Y)
+	}
+	return e
+}

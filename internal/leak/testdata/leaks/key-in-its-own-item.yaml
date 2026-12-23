@@ -1,21 +1,22 @@
-# Only the texts of its own item free a key: 3 stands in the first line, so its key is not searched
-# for, but 6 does not stand in the second, and its key is, even though the first line shows it.
+# Only the texts of its own item free a key: 3 stands in the first item, so its key is not searched
+# for, but 6 does not stand in the second, and its key is, even though the first item shows it.
 task:
   id: add-and-take
   statement:
     - text: Write the missing numbers.
   canvas:
-    kind: workbook
+    kind: handwriting_sheet
   items:
-    - line:
-        - text: "3 +"
-        - binding: box
+    - text: "3 + ? = 6"
+      answer_slots:
+        - binding: zone
+          zone: {left: 60, top: 60, width: 400, height: 100}
           check: {kind: number, key: "3"}
-        - text: "= 6"
-    - line:
-        - binding: box
+    - text: "? − 3 = 3"
+      answer_slots:
+        - binding: zone
+          zone: {left: 540, top: 60, width: 400, height: 100}
           check: {kind: number, key: "6"}
-        - text: "− 3 = 3"
   solution:
     - text: "3 + 3 = 6, and 6 − 3 = 3."
   skills:
