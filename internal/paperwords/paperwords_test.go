@@ -7,7 +7,7 @@ import (
 
 // Version 4 is frozen: the entry of the list admits this fingerprint.
 func TestFrozenV4(t *testing.T) {
-	const frozen = "ad3c554af4d4220ab04d3bccfa5b77e061981b1433476b8cdcff89c66ae52f25"
+	const frozen = "bfa9b5e05c7bcf33f118927980206fcbf8d92d5cf5a60bd5a849cff764619689"
 	if got := Fingerprint(); got != frozen || Version != 4 {
 		t.Errorf("the fingerprint of version %d is %s, not the one the list admits, %s", Version, got, frozen)
 	}

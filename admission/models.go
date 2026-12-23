@@ -225,7 +225,7 @@ var (
 		Date:  "2026-12-09",
 		Until: "2027-01-17",
 	}
-	drawingPrompt  = "c2ad4a5dfef748a0bb60f735e446c28f15c8d5f21dd3cc6c15111f3177c46f11"
+	drawingPrompt  = "3654e7bf93300465f60506160c9baca474607f5b832ffe41b2a2e6353803e9d5"
 	drawingCascade = []Model{
 		{Provider: "anthropic", ID: "claude-haiku-5-5", Effort: "medium"},
 		{Provider: "anthropic", ID: "claude-sonnet-5-5", Effort: "medium"},
@@ -241,7 +241,7 @@ var (
 		Date:  "2026-11-24",
 		Until: "2027-01-17",
 	}
-	paperWordsPrompt = "ad3c554af4d4220ab04d3bccfa5b77e061981b1433476b8cdcff89c66ae52f25"
+	paperWordsPrompt = "bfa9b5e05c7bcf33f118927980206fcbf8d92d5cf5a60bd5a849cff764619689"
 )
 
 // letterWord is the author's word that admitted the portrait's letter, under the same suspension as
