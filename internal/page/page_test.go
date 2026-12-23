@@ -90,3 +90,71 @@ func TestPhoto(t *testing.T) {
 		t.Errorf("the photo turned is %d × %d, %v", w, h, err)
 	}
 }
+
+// A sheet of a picture is the picture, whose own corner need not be at zero, and what is no picture is
+// refused.
+func TestOf(t *testing.T) {
+	s := New(120, 80)
+	s.Print("12", 10, 10, 20, false)
+	data, err := s.PNG()
+	if err != nil {
+		t.Fatal(err)
+	}
+	of, err := Of(data)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if w, h := of.Size(); w != 120 || h != 80 || !bytes.Equal(of.img.Pix, s.img.Pix) {
+		t.Errorf("the sheet of the PNG is %d × %d, or another picture", w, h)
+	}
+	photo, err := s.Photo(90, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if of, err = Of(photo); err != nil {
+		t.Fatal(err)
+	}
+	if w, h := of.Size(); w != 80 || h != 120 {
+		t.Errorf("the sheet of the photo is %d × %d", w, h)
+	}
+	if _, err := Of([]byte("no picture")); err == nil {
+		t.Error("words are taken for a picture")
+	}
+}
+
+// A stroke is a line of the pen's colour as wide as asked along its points, nowhere else, round at a
+// single point; it leaves print darker than itself, and what runs off the sheet is cut off.
+func TestStroke(t *testing.T) {
+	at := func(s *Sheet, x, y int) [3]uint8 {
+		px := s.img.Pix[s.img.PixOffset(x, y):]
+		return [3]uint8{px[0], px[1], px[2]}
+	}
+	ink, white := [3]uint8{pen.R, pen.G, pen.B}, [3]uint8{0xff, 0xff, 0xff}
+	s := New(100, 60)
+	s.Stroke([]float32{20, 30, 60, 30, 60, 50}, 4)
+	for _, c := range []struct {
+		x, y int
+		want [3]uint8
+	}{{20, 30, ink}, {40, 30, ink}, {40, 31, ink}, {60, 30, ink}, {60, 45, ink}, {40, 34, white}, {40, 26, white}, {15, 30, white}, {40, 45, white}, {60, 55, white}} {
+		if got := at(s, c.x, c.y); got != c.want {
+			t.Errorf("the pixel at %d, %d is %v, want %v", c.x, c.y, got, c.want)
+		}
+	}
+	if edge := at(s, 40, 32); edge == ink || edge == white {
+		t.Errorf("the edge of the stroke is hard: %v", edge)
+	}
+
+	dot := New(40, 40)
+	dot.Stroke([]float32{20, 20, 20, 20}, 6)
+	if at(dot, 20, 20) != ink || at(dot, 22, 20) != ink || at(dot, 20, 18) != ink || at(dot, 23, 23) != white {
+		t.Error("a stroke of a single place is no round dot")
+	}
+
+	printed := New(40, 40)
+	black := [3]uint8{}
+	copy(printed.img.Pix[printed.img.PixOffset(20, 20):], black[:])
+	printed.Stroke([]float32{0, 20, 200, 20}, 4)
+	if at(printed, 20, 20) != black || at(printed, 39, 20) != ink {
+		t.Error("the stroke lightens the print, or stops short of the sheet's side")
+	}
+}

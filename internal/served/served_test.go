@@ -234,3 +234,30 @@ func TestPlanRefuses(t *testing.T) {
 		t.Error("a log of another kind is read")
 	}
 }
+
+// The report tells what each model took a call: the calls that asked it, and its mean tokens, those of
+// the cache counted in; a model that gave no usage has none.
+func TestTokens(t *testing.T) {
+	n := int64(0)
+	took := func(ctx context.Context, st runner.Step, req provider.Request) (provider.Response, error) {
+		if st.Config.Name == "claude-haiku-5-5" {
+			return provider.Response{}, errors.New("overloaded")
+		}
+		r, err := runner.Stub(ctx, st, req)
+		n++
+		r.InputTokens, r.CacheReadTokens, r.CacheWrites, r.OutputTokens = 100*n, 10, nil, 20*n
+		return r, err
+	}
+	_, log := asked(t, wordsCases(2, "What do you add first?"), took, served.Cascade)
+	rep, _ := reportOf(t, log)
+	tokens := rep.Tokens()
+	if len(tokens) != 1 || !strings.HasPrefix(tokens[0].Model, "claude-sonnet-5-5") || tokens[0].Calls != 2 || tokens[0].In != 160 || tokens[0].Out != 30 {
+		t.Errorf("the models took %+v", tokens)
+	}
+	if again := rep.Tokens(); again[0] != tokens[0] {
+		t.Errorf("asked again, they took %+v", again)
+	}
+	if s := rep.Summary(); !strings.HasPrefix(s, "words, cascade: 2 calls, $") || !strings.Contains(s, "loud 0 of 2") || strings.Count(s, "\n") != 1 {
+		t.Errorf("the summary is %q", s)
+	}
+}

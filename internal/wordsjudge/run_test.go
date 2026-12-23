@@ -70,3 +70,38 @@ func correctLog() *correct.Log {
 		},
 	}
 }
+
+// The words of a call of another kind are judged each once, in their order, with what their records
+// tell of the call; the stub flags none, and the run's record names the kind. No words are refused.
+func TestOfWords(t *testing.T) {
+	words := []wordsjudge.Words{
+		{Item: wordsjudge.Item{Hint: "What do you add first?", Lang: "en", Statement: "2 + 3 =", Paper: true}, Rec: wordsjudge.CallRecord{Case: "1", CaseKind: "question", Lang: "en", Hint: "What do you add first?"}},
+		{Item: wordsjudge.Item{Hint: "С чего начать?", Lang: "ru", Statement: "4 + 5 =", Paper: true}, Rec: wordsjudge.CallRecord{Case: "2", CaseKind: "again", Lang: "ru", Hint: "С чего начать?"}},
+	}
+	r, err := wordsjudge.OfWords("paper-words", words, "w.jsonl", "abc", opus())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if req, err := r.Steps[1].Call.Request(); err != nil || !strings.Contains(req.Text, "Task, from the learner's own paper: 4 + 5 =\n") || !strings.Contains(req.Text, "С чего начать?") {
+		t.Errorf("the request is %q, %v", req.Text, err)
+	}
+	var log bytes.Buffer
+	if _, err := r.Do(context.Background(), runner.Stub, 10, &log, clock); err != nil {
+		t.Fatal(err)
+	}
+	l, err := wordsjudge.ReadLog(&log)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if l.Run.Words != "paper-words" || l.Run.Of != wordsjudge.OfLog || l.Run.File != "w.jsonl" || l.Run.SHA256 != "abc" || len(l.Calls) != len(words) {
+		t.Fatalf("the log is %+v with %d calls", l.Run, len(l.Calls))
+	}
+	for i, c := range l.Calls {
+		if c.Case != words[i].Rec.Case || c.CaseKind != words[i].Rec.CaseKind || c.Lang != words[i].Rec.Lang || c.Hint != words[i].Rec.Hint || c.Verdict == nil || c.Verdict.Flagged() || c.Verdict.Gender {
+			t.Errorf("the call %d is %+v", i+1, c)
+		}
+	}
+	if _, err := wordsjudge.OfWords("paper-words", nil, "w.jsonl", "abc", opus()); err == nil {
+		t.Error("a log of no words is judged")
+	}
+}
