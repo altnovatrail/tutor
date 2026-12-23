@@ -193,7 +193,7 @@ var Admitted = []Entry{
 		Report:     paperWord,
 		Prompt:     "3438f4cdbe732d044d7689d6db810badf97764f6e57a6423b5e6976d3b3db55b",
 	},
-	// The tutor's words of a task from paper without the work, on version 3 of their prompt: a rung
+	// The tutor's words of a task from paper without the work, on version 4 of their prompt: a rung
 	// of the Check's ladder put another way, and the answer to a question of the learner's own. By
 	// the author's word: their run did not meet the rule (Д24).
 	{
@@ -203,7 +203,7 @@ var Admitted = []Entry{
 		Report:     paperWordsWord,
 		Prompt:     paperWordsPrompt,
 	},
-	// The drawing of grown-up mode on a task from paper, on version 4 of its prompt: the tutor's act
+	// The drawing of grown-up mode on a task from paper, on version 5 of its prompt: the tutor's act
 	// on the sheet as a grown-up asks, with none of its limits. By the author's word: its run
 	// did not meet the rule (Д26). A cascade of its own of two attempts: Haiku 5.5
 	// at medium, then Sonnet 5.5 at medium, named, since Sonnet's own default is high.
@@ -218,14 +218,14 @@ var Admitted = []Entry{
 
 // drawingWord is the author's word that admitted the drawing of grown-up mode, under the same
 // suspension as paperWord, to the same last day, drawingPrompt the fingerprint of its prompt,
-// version 4, and drawingCascade its attempts, in their order.
+// version 5, and drawingCascade its attempts, in their order.
 var (
 	drawingWord = Evidence{
 		Word:  "the author's word, while eval before admission is suspended",
 		Date:  "2026-12-09",
 		Until: "2027-01-17",
 	}
-	drawingPrompt  = "e2ce6c455985f98cd890ce38907f01f06e9e7ed29d32bdf9dc1da2c3131af257"
+	drawingPrompt  = "c2ad4a5dfef748a0bb60f735e446c28f15c8d5f21dd3cc6c15111f3177c46f11"
 	drawingCascade = []Model{
 		{Provider: "anthropic", ID: "claude-haiku-5-5", Effort: "medium"},
 		{Provider: "anthropic", ID: "claude-sonnet-5-5", Effort: "medium"},
@@ -234,14 +234,14 @@ var (
 
 // paperWordsWord is the author's word that admitted the words of a task from paper, under the same
 // suspension as paperWord, to the same last day, and paperWordsPrompt the fingerprint of their
-// prompt, version 3, which the question of the learner's own came with.
+// prompt, version 4.
 var (
 	paperWordsWord = Evidence{
 		Word:  "the author's word, while eval before admission is suspended",
 		Date:  "2026-11-24",
 		Until: "2027-01-17",
 	}
-	paperWordsPrompt = "6d2e75eb43b6ebf21dec735033ba27cfb96e32117e3f2e77b723ac54473eda34"
+	paperWordsPrompt = "ad3c554af4d4220ab04d3bccfa5b77e061981b1433476b8cdcff89c66ae52f25"
 )
 
 // letterWord is the author's word that admitted the portrait's letter, under the same suspension as

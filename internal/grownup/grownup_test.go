@@ -12,10 +12,10 @@ import (
 	"github.com/altnovatrail/tutor/provider"
 )
 
-// Version 4 is frozen: the entry of the list admits this fingerprint.
-func TestFrozenV4(t *testing.T) {
-	const frozen = "e2ce6c455985f98cd890ce38907f01f06e9e7ed29d32bdf9dc1da2c3131af257"
-	if got := Fingerprint(); got != frozen || Version != 4 {
+// Version 5 is frozen: the entry of the list admits this fingerprint.
+func TestFrozenV5(t *testing.T) {
+	const frozen = "c2ad4a5dfef748a0bb60f735e446c28f15c8d5f21dd3cc6c15111f3177c46f11"
+	if got := Fingerprint(); got != frozen || Version != 5 {
 		t.Errorf("the fingerprint of version %d is %s, not the one the list admits, %s", Version, got, frozen)
 	}
 }

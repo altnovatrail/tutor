@@ -14,13 +14,16 @@ import (
 )
 
 // The sets of a task from paper that gen made, which the runs of its calls read by default: the crops
-// of tasks with the learner's work, the pages whose tasks are to be found, the requests of the
-// tutor's words, and the sheets with a grown-up's request to draw.
+// of tasks whose statement is read, those with the learner's work to check, the pages whose tasks are
+// to be found, the requests of the tutor's words, and the sheets with a grown-up's request to draw. A
+// set named -2 is the second seed of one whose failures a prompt or a rule was mended on: the mended
+// call is measured on the cases it was not mended on, and the first set is given by -paper.
 const (
 	paperFile      = "eval/paper-gen.json"
+	checkFile      = "eval/paper-gen-2.json"
 	pagesFile      = "eval/paper-pages.json"
-	paperWordsFile = "eval/paper-words.json"
-	drawingsFile   = "eval/paper-drawings.json"
+	paperWordsFile = "eval/paper-words-2.json"
+	drawingsFile   = "eval/paper-drawings-2.json"
 )
 
 // servedKind is a kind of call that a run asks through the library: the kind, the file of its set, and
@@ -54,7 +57,11 @@ func servedKinds() []servedKind {
 		return cases, s.Seed, err
 	}}}
 	for _, k := range paperset.CallKinds() {
-		kinds = append(kinds, servedKind{k, paperFile, paperCases(k.Name)})
+		file := paperFile
+		if k.Name == paperset.CallCheck {
+			file = checkFile
+		}
+		kinds = append(kinds, servedKind{k, file, paperCases(k.Name)})
 	}
 	return append(kinds, servedKind{paperset.WordsKind(), paperWordsFile, func(path, part string) ([]served.Case, uint64, error) {
 		s, err := paperset.ReadWords(path)

@@ -1,15 +1,54 @@
 package gen
 
 import (
+	"bytes"
 	"fmt"
+	"os"
+	"path/filepath"
 	"reflect"
+	"slices"
 	"testing"
 
 	"github.com/altnovatrail/module-kit/paper"
 
 	"github.com/altnovatrail/tutor/internal/checking"
 	"github.com/altnovatrail/tutor/internal/paperset"
+	"github.com/altnovatrail/tutor/internal/sample"
 )
+
+// The files of the sets of paper and of the words are what the generators make of their seeds, byte
+// for byte, and their readers take them.
+func TestPaperFiles(t *testing.T) {
+	file := func(name string) string { return filepath.Join("..", "..", "eval", name) }
+	for name, make := range map[string]func() (any, error){
+		"paper-gen.json":     func() (any, error) { return Paper(40, 1) },
+		"paper-gen-2.json":   func() (any, error) { return Paper(40, 2) },
+		"paper-words.json":   func() (any, error) { return PaperWords(72, 1) },
+		"paper-words-2.json": func() (any, error) { return PaperWords(72, 2) },
+	} {
+		s, err := make()
+		if err != nil {
+			t.Fatal(err)
+		}
+		data, err := sample.Marshal(s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got, err := os.ReadFile(file(name)); err != nil || !bytes.Equal(got, data) {
+			t.Errorf("eval/%s is not what the generator makes of its seed: %v", name, err)
+		}
+	}
+	for _, name := range []string{"paper-gen.json", "paper-gen-2.json"} {
+		if _, err := paperset.Read(file(name)); err != nil {
+			t.Error(err)
+		}
+	}
+	for _, name := range []string{"paper-words.json", "paper-words-2.json"} {
+		if _, err := paperset.ReadWords(file(name)); err != nil {
+			t.Error(err)
+		}
+	}
+}
 
 // The set of paper is the same of the same seed, takes the kinds in turn, both languages in each
 // kind, and the work of each task in turn right, wrong, blank, illegible and with two answers, and the
@@ -86,6 +125,12 @@ func TestPaperWords(t *testing.T) {
 		if c.Question != "" {
 			after[fmt.Sprintf("%s %v", c.Lang, len(c.Turns) > 0)]++
 			after[fmt.Sprintf("%s rung %d", c.Lang, c.Rung)]++
+		}
+	}
+	other, _ := PaperWords(72, 6)
+	for _, c := range other.Cases {
+		if c.Question != "" && slices.ContainsFunc(s.Cases, func(o paperset.WordsCase) bool { return o.Question == c.Question }) {
+			t.Errorf("a set of an even seed asks %q, as one of an odd seed does", c.Question)
 		}
 	}
 	if len(seen) != len(paperset.WordsKinds)*2*3 || len(after) != 2*(2+4) {

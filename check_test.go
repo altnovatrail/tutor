@@ -44,7 +44,7 @@ var (
 	twoHints = []string{"Where do you begin?", "Look at the tens."}
 	// sureCheck is a Check of two tasks Haiku is sure of: the first wrong, the second right.
 	sureCheck = checkAnswer("Look again at the first one.", twoHints,
-		checkTask(1, checking.VerdictIncorrect, checking.ConfidenceHigh, "13", "12"), checkTask(2, checking.VerdictCorrect, checking.ConfidenceMedium, "7", "7"))
+		checkTask(1, checking.VerdictIncorrect, checking.ConfidenceHigh, "13", "12"), checkTask(2, checking.VerdictCorrect, checking.ConfidenceHigh, "7", "7"))
 )
 
 func paperCheck(t *testing.T) PaperCheck {
@@ -102,18 +102,24 @@ func TestCheckPaperInstructionAndHistory(t *testing.T) {
 	}
 }
 
-// The cascade goes on at a verdict of low confidence, an unreadable task or an answer off the
-// schema, and the last answer stands.
+// The cascade goes on at a verdict of low confidence, a "correct" of less than high confidence, an
+// unreadable task or an answer off the schema, and the last answer stands.
 func TestCascadeOfTheCheck(t *testing.T) {
 	low := checkAnswer("Check the first one again.", twoHints,
 		checkTask(1, checking.VerdictIncorrect, checking.ConfidenceLow, "13", "12"), checkTask(2, checking.VerdictCorrect, checking.ConfidenceHigh, "7", "7"))
 	unreadable := checkAnswer("", twoHints,
 		checkTask(1, checking.VerdictUnreadable, checking.ConfidenceHigh, "", "12"), checkTask(2, checking.VerdictCorrect, checking.ConfidenceHigh, "7", "7"))
+	guess := checkAnswer("Your answer is right.", nil,
+		checkTask(1, checking.VerdictCorrect, checking.ConfidenceMedium, "12", "12"), checkTask(2, checking.VerdictCorrect, checking.ConfidenceHigh, "7", "7"))
+	doubt := checkAnswer("Look again at the first one.", twoHints,
+		checkTask(1, checking.VerdictIncorrect, checking.ConfidenceMedium, "13", "12"), checkTask(2, checking.VerdictCorrect, checking.ConfidenceHigh, "7", "7"))
 	for name, c := range map[string]struct {
 		haiku, sonnet string
 		asked         [3]int
 		verdict       string
 	}{
+		"a correct not sure of":  {guess, sureCheck, [3]int{1, 1, 0}, "incorrect"},
+		"an incorrect, medium":   {doubt, "{}", [3]int{1, 0, 0}, "incorrect"},
 		"low, then sure":         {low, sureCheck, [3]int{1, 1, 0}, "incorrect"},
 		"unreadable, then sure":  {unreadable, sureCheck, [3]int{1, 1, 0}, "incorrect"},
 		"off, then sure":         {`{"tasks": []}`, sureCheck, [3]int{1, 1, 0}, "incorrect"},

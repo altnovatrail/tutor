@@ -90,8 +90,8 @@ type CheckError struct {
 }
 
 // CheckPaper asks the admitted models of the Check (CallChecking), one at a time, a later one only
-// when the one before failed, answered off the schema, gave a verdict of low confidence or read a
-// task as unreadable; the last answer stands. The task's crop and the instruction go as photos do
+// when the one before failed, answered off the schema, gave a verdict of low confidence, a "correct"
+// of less than high confidence, or read a task as unreadable; the last answer stands. The task's crop and the instruction go as photos do
 // (provider.Photo), fitted to each model, and the work as the PNG it is, never shrunk, so that its
 // boxes are those of the picture app holds. Once the cascade is over, the tutor's words and each
 // rung are searched for the hidden answer of every task not yet correct, a number the learner wrote
@@ -174,10 +174,12 @@ func checkBy(ctx context.Context, a admission.Answer, cl call, p checking.Prompt
 }
 
 // sure tells whether a Check will do: no verdict of low confidence and no task unreadable, which a
-// stronger model may judge or read.
+// stronger model may judge or read, and no "correct" but of high confidence: a model that half reads
+// a line written over takes the answer it expects for what is there, and says so by its confidence.
 func sure(c *checking.Check) bool {
 	for _, s := range c.Slots {
-		if s.Confidence == checking.ConfidenceLow || s.Verdict == checking.VerdictUnreadable {
+		if s.Confidence == checking.ConfidenceLow || s.Verdict == checking.VerdictUnreadable ||
+			s.Verdict == checking.VerdictCorrect && s.Confidence != checking.ConfidenceHigh {
 			return false
 		}
 	}
