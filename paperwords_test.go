@@ -57,7 +57,7 @@ func TestPaperWordsQuestion(t *testing.T) {
 	}
 }
 
-// A request the words do not take fails before any call, and without the author's word the words
+// A request the words do not take fails before any call, and without their entry the words
 // are not admitted.
 func TestPaperWordsFail(t *testing.T) {
 	lib, m := cascadeOf(t, `{}`, `{}`, `{}`)
@@ -80,11 +80,11 @@ func TestPaperWordsFail(t *testing.T) {
 	if got := lib.PaperWords(context.Background(), PaperWordsRequest{Route: platform, Ask: PaperAgain, Tasks: frame, Task: 1, Rung: 1, Language: "en", Style: "s"}); got.Outcome.Kind != Failed || timesAsked(m) != [3]int{1, 1, 1} {
 		t.Errorf("off the schema: %+v", got)
 	}
-	withoutWord(t)
+	withoutAuthor(t)
 	lib, m = cascadeOf(t, `{}`, `{}`, `{}`)
 	if got := lib.PaperWords(context.Background(), PaperWordsRequest{Route: platform, Ask: PaperAgain, Tasks: frame, Task: 1, Rung: 1,
 		Language: "en", Style: "s"}); got.Outcome.Kind != NotAdmitted || timesAsked(m) != [3]int{} {
-		t.Errorf("without the word: %+v", got)
+		t.Errorf("without its entry: %+v", got)
 	}
 }
 

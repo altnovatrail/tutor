@@ -202,7 +202,7 @@ func TestGrownUpRefuses(t *testing.T) {
 	if got := lib.GrownUp(context.Background(), g); got.Outcome.Kind != NotAdmitted || got.Outcome.Admission.Admitted || len(got.Outcome.Usage) != 0 || timesAsked(m) != [3]int{0, 0, 0} {
 		t.Errorf("a child without the facts for minors: %+v", got)
 	}
-	withoutWord(t)
+	withoutAuthor(t)
 	if got := lib.GrownUp(context.Background(), grownUpRequest(t)); got.Outcome.Kind != NotAdmitted {
 		t.Errorf("without its entry: %+v", got)
 	}

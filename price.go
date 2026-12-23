@@ -102,11 +102,10 @@ type kind struct {
 // words after a correct answer are those of the runs that admitted them, on the prompts they have
 // now. The workbook is on no entry of the list: its tokens are the averages of
 // the runs that tried its prompt now. The
-// calls of a task from paper, admitted by the author's word too, had no run: theirs
-// are an estimate from the calls of the author's own pages, for each model of their cascade, so
-// that api reserves all three attempts; the finding's add those of the orientation before
-// it, an estimate of their own without a call — the photo and short instructions in, a few words
-// and the model's thinking out —; the Check's, an estimate without a call too, are those of the
+// calls of a task from paper have them for each model of their cascade, so that api reserves all
+// three attempts. The finding's are the averages of the run that admitted it, the orientation before
+// it counted in, and so are those of Haiku for the statement; Sonnet and Opus, whom that run never
+// needed, keep an estimate from the calls of the author's own pages. The Check's, an estimate without a call too, are those of the
 // statement, the solution and the reading of the work that it takes the place of, its words beside,
 // and the words put another way those of the words without their picture. The drawing's, an
 // estimate too, are those of the calls of a probe on a synthetic sheet, a 2 mm grid under a curve
@@ -175,7 +174,7 @@ var kinds = map[Call]kind{
 		models:     3,
 		cascade:    true,
 		ahead:      finding.OrientMaxOutputTokens,
-		expected:   map[string]tokens{"claude-haiku-5-5": {in: 1820 + 1500, out: 450 + 200}, "claude-sonnet-5-5": {in: 1820 + 1500, out: 150 + 80}, "claude-opus-5-5": {in: 1820 + 1500, out: 130 + 60}},
+		expected:   map[string]tokens{"claude-haiku-5-5": {in: 5555, out: 858}, "claude-sonnet-5-5": {in: 6621, out: 218}, "claude-opus-5-5": {in: 6620, out: 169}},
 	},
 	CallStatement: {
 		capability: admissionv0.CapabilityStatementReading,
@@ -184,7 +183,7 @@ var kinds = map[Call]kind{
 		maxOut:     statement.MaxOutputTokens,
 		models:     3,
 		cascade:    true,
-		expected:   map[string]tokens{"claude-haiku-5-5": {in: 1520, out: 500}, "claude-sonnet-5-5": {in: 1520, out: 260}, "claude-opus-5-5": {in: 1520, out: 260}},
+		expected:   map[string]tokens{"claude-haiku-5-5": {in: 1677, out: 266}, "claude-sonnet-5-5": {in: 1520, out: 260}, "claude-opus-5-5": {in: 1520, out: 260}},
 	},
 	// The Check takes the photo of the task's crop and of its instruction, each at most what a
 	// photo takes, and the work, a crop of handwriting never shrunk.

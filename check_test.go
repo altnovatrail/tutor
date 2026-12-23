@@ -212,7 +212,7 @@ func TestCheckPaperCounts(t *testing.T) {
 	}
 }
 
-// A request the Check does not take fails before any call, and without the author's word it is not
+// A request the Check does not take fails before any call, and without its entry it is not
 // admitted; a limit ends the cascade.
 func TestCheckPaperFails(t *testing.T) {
 	lib, m := cascadeOf(t, sureCheck, sureCheck, sureCheck)
@@ -254,9 +254,9 @@ func TestCheckPaperFails(t *testing.T) {
 	if got := lib.CheckPaper(context.Background(), child); got.Outcome.Kind != NotAdmitted {
 		t.Errorf("a child without the facts for minors: %+v", got)
 	}
-	withoutWord(t)
+	withoutAuthor(t)
 	lib, m = cascadeOf(t, sureCheck, sureCheck, sureCheck)
 	if got := lib.CheckPaper(context.Background(), paperCheck(t)); got.Outcome.Kind != NotAdmitted || timesAsked(m) != [3]int{} {
-		t.Errorf("without the word: %+v", got)
+		t.Errorf("without its entry: %+v", got)
 	}
 }

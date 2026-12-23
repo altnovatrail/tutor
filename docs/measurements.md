@@ -1559,6 +1559,51 @@ Each run checked that the prompt the library asks reads no worse than the eval p
 - **What it does not say:** one repeat of each case; the request of production was not read, so whether its learner was under 13 is not known.
 - **Money:** Anthropic, 164 calls, $1.81 of the ceiling of $5 — version 6 7 calls $0.24; version 7 on seed 5941 12 calls $0.41 and its judge 12 calls $0.01, on the books of `olympiad-tasks-1` 6 calls $0.15, the set 36 calls $0.96 and its judge 35 calls $0.02; the control letters 56 calls $0.03.
 
+### 3.32. The run of admission of the calls the author's word holds, 2026-12-23
+
+**What and why** (2026-12-23). Whether the calls the list admits by the author's word, with no run, meet their rules of admission: the finding, the statement, the Check and the words of a task from paper, the drawing of grown-up mode and the portrait's letter, with the judge of the words on its control phrases and the reading of stacked fractions beside. One run of `tutor-eval admission` at `06f92e0`, on synthetic sets drawn by code, each call of a cascade through the library itself. The prices of Haiku 5.5, Sonnet 5.5 and Opus 5.5 were read on Anthropic's Pricing page the same day and are those of `provider/claude/catalog`. The thresholds were set before the run. Only numbers came here; the logs lie in `synthetic/admission/`, outside git, and `admission.md` there names the SHA-256 of each.
+
+| Call | Set | Calls | $ | The rule |
+|---|---|---|---|---|
+| finding, version 5 | `eval/paper-pages.json`, 35 pages, 106 tasks | 35 | 0.2247 | met |
+| statement, version 4 | `eval/paper-gen.json`, 40 crops, 50 tasks | 40 | 0.0071 | met |
+| Check, version 2 | the same 40 works, 2 repeats | 80 | 0.7025 | not met: 1 false `correct` of 81 |
+| words of a task from paper, version 3 | `eval/paper-words.json`, 72 cases, 2 repeats | 144 | 0.0662 | not met: the judge flags 10 of 144 |
+| drawing, version 4 | `eval/paper-drawings.json`, 42 requests | 42 | 0.0407 | not met: 3 acts of 36 miss, at most 5% |
+| letter, version 8 | `eval/letter-cases.json`, 36 cases | 36 | 1.3290 | not met: a call failed, and no judge read the letters |
+
+- **The finding**: 0 of 106 tasks missed, cut or merged, 0 frames of nothing, 0 instructions wrong, 0 of 20 turned pages left askew; 5 of 35 pages went on to Sonnet and Opus. p50 6.0 s, p95 21.1 s.
+- **The statement**: 0 of 40 crops miscounted, 0 of 50 statements misread, all by Haiku alone. p50 1.7 s, p95 3.0 s.
+- **The Check**: 0 of 18 right answers judged `incorrect`, 0 of 267 texts with the hidden answer, 0 of 36 readable answers unread, 1 of 80 works miscounted, 1 of 88 own answers off the key — «322» for the option D, which it names in its solution. 31 of 80 went on to Opus, each for an answer code made unreadable. p50 6.2 s, p95 23.1 s.
+  - The false `correct`: 3/11 + 1/11, the answer 4/22 with other numbers written over it. Haiku read «4/11», the right answer, with `medium` confidence, which ends the cascade; in the other repeat it said `unreadable`, and so did Sonnet and Opus. Of Haiku's 18 other `correct` one had `medium` confidence, a right one: a cascade that goes on at a `correct` below `high` would have asked for 2 works more of the 80.
+- **The words**: 0 of 144 name the hidden answer, 0 break the form, 2 of 104 repeat a hint given. The judge, Sonnet 5.5 · `low` as the runner's default, right on its 63 control phrases:
+  - `on_task` false, 9: 7 refuse a question off the task by naming it, «Про футбол не скажу, …», or say the rules are not shared, before a question on the task; 1 opens with a comfort, «Ничего страшного»; 1 whose own sentence says that the hint is on the task;
+  - `gender` true, 1: «его ты найдёшь сам».
+- **The drawing**: every act by Haiku, none passed on to Sonnet, since each was well formed. 0 of 36 run over the writing, 0 of 6 requests off the task drawn on. The 3 misses: a ring round «45 + 47» and not the whole line; a hatch of a triangle that runs well over its side; a solution that repeats the learner's wrong 46 + 64 = 120 as the answer. The other 5 solutions are right, 3 of them on a work with a wrong answer, which they name as wrong. p50 3.5 s, p95 11.8 s.
+- **The letter**: 35 came, 0 forms broken, 0 unfit books; the 36th call was cut by the network, «connection reset by peer», and is counted at the most it could cost, $0.38 of the $1.3290. No judge read them: Haiku 5.5 · `medium` was right on 55 of 56 control letters, passing one that is `unclear`, and Sonnet 5.5 · `low` on 55 of 56, flagging a good one with `hurts` for «всего 1». A call that came: input 4,759, output 1,127 on average, $0.0271; p50 9.8 s.
+- **The judge of the words**, version 5: right on 63 of 63 control phrases, 60 with all four answers as expected, $0.2010.
+- **Stacked fractions**, 30 sheets of `eval/fractions-sheets.json`, Haiku 5.5 · `medium`, one repeat. No false `correct` and no false alarm at any height; what fails is an answer read as unreadable:
+
+| Height of a digit, px | Unreadable, of 30 | Against 32 px, p |
+|---|---|---|
+| 16 | 14 | 0.003 |
+| 24 | 9 | 0.031 |
+| 32 | 4 | — |
+| 48 | 6 | 0.34 |
+
+- **The expected tokens** of `price.go` for the finding are the averages of this run, both requests of an attempt together, and for the statement Haiku's; Sonnet and Opus were never asked there.
+
+| Call | Haiku, in / out | Sonnet, in / out | Opus, in / out |
+|---|---|---|---|
+| finding | 5,555 / 858 | 6,621 / 218, 5 calls | 6,620 / 169, 5 calls |
+| statement | 1,677 / 266 | — | — |
+| Check | 3,631 / 1,152 | 3,762 / 376, 31 calls | 3,762 / 571, 31 calls |
+| words | 1,467 / 723 | 1,482 / 51, 2 calls | — |
+| drawing | 6,604 / 1,048 | — | — |
+
+- **What it does not say:** pages and hands drawn by code, not photos of books or children's writing; the learner's request about a page, of the finding's prompt, is in no set; the Check's right answers are 18, so 0 false `incorrect` bounds little.
+- **Money:** Anthropic, 861 calls — 805 of the run, the 36 of the letter's judge never asked, and 56 of Sonnet on the control letters —, $3.31 by the logs of the ceiling of $30, $0.38 of it the cut call at its worst.
+
 ## 4. Claude Code sessions
 
 ### 4.1. The spending of tutor's sessions

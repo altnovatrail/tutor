@@ -76,7 +76,7 @@ func TestPaperTaskFails(t *testing.T) {
 	if got := lib.ReadStatement(context.Background(), p); got.Outcome.Kind != Failed {
 		t.Errorf("a failure: %+v", got)
 	}
-	withoutWord(t)
+	withoutAuthor(t)
 	lib, haiku, _ = haikuOf(t, `{"tasks": []}`, `{}`)
 	if lib.ReadStatement(context.Background(), p).Outcome.Kind != NotAdmitted || len(haiku.asked) != 0 {
 		t.Error("a call of a task from paper was asked without its entry")
