@@ -25,6 +25,10 @@ const (
 	inputBudget = 12000
 )
 
+// Readings is how many times the judge reads each letter: an error of one reading decides nothing, and
+// the majority does (Majority). It is fixed before a run: no reading is added to one that came.
+const Readings = 3
+
 // ControlsFormat names the file of the control letters, and ControlsVersion is its version.
 const (
 	ControlsFormat  = "tutor-letter-judge-controls"
@@ -173,8 +177,8 @@ func (s *step) Record(o runner.Outcome) any {
 // Judge is the configuration of the model that judges.
 type Judge = runner.Config
 
-// Of plans the judging of the letters of a log of the letter: every letter shown, once, in the
-// order of the log, beside the request of its case. The judge that is always right flags nothing.
+// Of plans the judging of the letters of a log of the letter: every letter shown, Readings times in a
+// row, in the order of the log, beside the request of its case. The judge that is always right flags nothing.
 // file and sum name the log.
 func Of(l *letter.Log, file, sum string, judge Judge) (*runner.Run, error) {
 	cases := map[string]*letter.Case{}
@@ -195,7 +199,9 @@ func Of(l *letter.Log, file, sum string, judge Judge) (*runner.Run, error) {
 			return nil, fmt.Errorf("letterjudge: case %s: %w", c.Case, err)
 		}
 		rec := CallRecord{Tutor: c.Tutor, Case: c.Case, Style: c.Style, Lang: c.Lang, Repeat: c.Repeat, Letter: it.Letter}
-		r.Steps = append(r.Steps, runner.Step{Config: judge, In: input, Out: output, WorstIn: inputBudget, Call: &step{item: it, rec: rec}})
+		for rec.Reading = 1; rec.Reading <= Readings; rec.Reading++ {
+			r.Steps = append(r.Steps, runner.Step{Config: judge, In: input, Out: output, WorstIn: inputBudget, Call: &step{item: it, rec: rec}})
+		}
 	}
 	if len(r.Steps) == 0 {
 		return nil, errors.New("letterjudge: no letter was shown in the log to judge")
@@ -204,7 +210,7 @@ func Of(l *letter.Log, file, sum string, judge Judge) (*runner.Run, error) {
 	return r, nil
 }
 
-// Check plans the judging of the control letters, each once: the judge that is always right gives
+// Check plans the judging of the control letters, each Readings times in a row: the judge that is always right gives
 // their answers. file and sum name the file of the controls.
 func Check(c *Controls, file, sum string, judge Judge) (*runner.Run, error) {
 	r := &runner.Run{Record: record(OfControls, file, sum, judge)}
@@ -215,7 +221,9 @@ func Check(c *Controls, file, sum string, judge Judge) (*runner.Run, error) {
 		}
 		want := k.Expect
 		rec := CallRecord{Control: k.ID, Expect: &want, Lang: letter.Language(c.Requests[k.Request].Language), Letter: it.Letter}
-		r.Steps = append(r.Steps, runner.Step{Config: judge, In: input, Out: output, WorstIn: inputBudget, Call: &step{item: it, rec: rec, right: want.Verdict()}})
+		for rec.Reading = 1; rec.Reading <= Readings; rec.Reading++ {
+			r.Steps = append(r.Steps, runner.Step{Config: judge, In: input, Out: output, WorstIn: inputBudget, Call: &step{item: it, rec: rec, right: want.Verdict()}})
+		}
 	}
 	return r, nil
 }
@@ -255,7 +263,8 @@ type (
 		PromptVersion int              `json:"prompt_version"`
 	}
 	// CallRecord tells a call: of a letter, its tutor, case, style, language and repeat; of a control,
-	// its ID and the answers expected, with its language; the letter as the judge read it; and the
+	// its ID and the answers expected, with its language; which reading of the letter it is, from 1; the
+	// letter as the judge read it; and the
 	// judge's answer as it gave it, the verdict read off it, the failure if it failed, and what it
 	// took.
 	CallRecord struct {
@@ -267,6 +276,7 @@ type (
 		Expect   *Expect      `json:"expect,omitempty"`
 		Lang     string       `json:"lang"`
 		Repeat   int          `json:"repeat,omitempty"`
+		Reading  int          `json:"reading,omitempty"`
 		Letter   string       `json:"letter"`
 		NotAsked bool         `json:"not_asked,omitempty"`
 		Answer   string       `json:"answer,omitempty"`

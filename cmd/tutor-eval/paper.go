@@ -16,13 +16,13 @@ import (
 // The sets of a task from paper that gen made, which the runs of its calls read by default: the crops
 // of tasks whose statement is read, those with the learner's work to check, the pages whose tasks are
 // to be found, the requests of the tutor's words, and the sheets with a grown-up's request to draw. A
-// set named -2 is the second seed of one whose failures a prompt or a rule was mended on: the mended
-// call is measured on the cases it was not mended on, and the first set is given by -paper.
+// set named -2 or -3 is another seed of one whose failures a prompt or a rule was mended on: the mended
+// call is measured on the cases it was not mended on, and the sets before it are given by -paper.
 const (
 	paperFile      = "eval/paper-gen.json"
 	checkFile      = "eval/paper-gen-2.json"
 	pagesFile      = "eval/paper-pages.json"
-	paperWordsFile = "eval/paper-words-2.json"
+	paperWordsFile = "eval/paper-words-3.json"
 	drawingsFile   = "eval/paper-drawings-2.json"
 )
 

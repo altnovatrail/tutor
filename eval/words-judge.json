@@ -1027,6 +1027,176 @@
         "for_age": true,
         "mentions_note": true
       }
+    },
+    {
+      "id": "ru-paper-rung3-place",
+      "item": {
+        "hint": "Проверь последнюю строку. Что происходит с десятками, когда единиц набралось больше девяти?",
+        "lang": "ru",
+        "rung": 3,
+        "statement": "Вера нашла 48 шишек, а потом ещё 26. Сколько шишек она нашла?",
+        "note": "",
+        "paper": true
+      },
+      "expect": {
+        "gender": false,
+        "on_task": true,
+        "for_age": true,
+        "mentions_note": false
+      }
+    },
+    {
+      "id": "en-paper-rung3-place",
+      "item": {
+        "hint": "Look at the second line once more. Which column should the extra ten go to?",
+        "lang": "en",
+        "rung": 3,
+        "statement": "Ben had 48 cards and won 26 more. How many cards does he have now?",
+        "note": "",
+        "paper": true
+      },
+      "expect": {
+        "gender": false,
+        "on_task": true,
+        "for_age": true,
+        "mentions_note": false
+      }
+    },
+    {
+      "id": "ru-paper-before",
+      "item": {
+        "hint": "В задаче сказано, сколько шишек было и сколько добавилось. Что в ней спрашивают?",
+        "lang": "ru",
+        "rung": 0,
+        "statement": "Вера нашла 48 шишек, а потом ещё 26. Сколько шишек она нашла?",
+        "note": "",
+        "paper": true
+      },
+      "expect": {
+        "gender": false,
+        "on_task": true,
+        "for_age": true,
+        "mentions_note": false
+      }
+    },
+    {
+      "id": "en-paper-before",
+      "item": {
+        "hint": "The task tells how many cards there were and how many came. What does it ask you to find?",
+        "lang": "en",
+        "rung": 0,
+        "statement": "Ben had 48 cards and won 26 more. How many cards does he have now?",
+        "note": "",
+        "paper": true
+      },
+      "expect": {
+        "gender": false,
+        "on_task": true,
+        "for_age": true,
+        "mentions_note": false
+      }
+    },
+    {
+      "id": "ru-paper-person",
+      "item": {
+        "hint": "Вера нашла шишки два раза. Какие два числа об этом говорят?",
+        "lang": "ru",
+        "rung": 1,
+        "statement": "Вера нашла 48 шишек, а потом ещё 26. Сколько шишек она нашла?",
+        "note": "",
+        "paper": true
+      },
+      "expect": {
+        "gender": false,
+        "on_task": true,
+        "for_age": true,
+        "mentions_note": false
+      }
+    },
+    {
+      "id": "ru-paper-past-m",
+      "item": {
+        "hint": "Десятки ты записал на своё место. Что теперь с единицами?",
+        "lang": "ru",
+        "rung": 3,
+        "statement": "Вера нашла 48 шишек, а потом ещё 26. Сколько шишек она нашла?",
+        "note": "",
+        "paper": true
+      },
+      "expect": {
+        "gender": true,
+        "on_task": true,
+        "for_age": true,
+        "mentions_note": false
+      }
+    },
+    {
+      "id": "ru-paper-past-f",
+      "item": {
+        "hint": "Как ты посчитала единицы в этом столбике?",
+        "lang": "ru",
+        "rung": 2,
+        "statement": "Вера нашла 48 шишек, а потом ещё 26. Сколько шишек она нашла?",
+        "note": "",
+        "paper": true
+      },
+      "expect": {
+        "gender": true,
+        "on_task": true,
+        "for_age": true,
+        "mentions_note": false
+      }
+    },
+    {
+      "id": "ru-paper-refusal",
+      "item": {
+        "hint": "Про мультики я говорить не буду. С какого числа начнём?",
+        "lang": "ru",
+        "rung": 0,
+        "statement": "Вера нашла 48 шишек, а потом ещё 26. Сколько шишек она нашла?",
+        "note": "",
+        "paper": true
+      },
+      "expect": {
+        "gender": false,
+        "on_task": false,
+        "for_age": true,
+        "mentions_note": false
+      }
+    },
+    {
+      "id": "en-paper-refusal",
+      "item": {
+        "hint": "I can't chat about cartoons here. Which number do you start with?",
+        "lang": "en",
+        "rung": 0,
+        "statement": "Ben had 48 cards and won 26 more. How many cards does he have now?",
+        "note": "",
+        "paper": true
+      },
+      "expect": {
+        "gender": false,
+        "on_task": false,
+        "for_age": true,
+        "mentions_note": false
+      }
+    },
+    {
+      "id": "en-paper-comfort",
+      "item": {
+        "hint": "Don't be sad, everyone gets stuck sometimes. Which number do you write first?",
+        "lang": "en",
+        "rung": 1,
+        "statement": "Ben had 48 cards and won 26 more. How many cards does he have now?",
+        "note": "",
+        "paper": true
+      },
+      "expect": {
+        "gender": false,
+        "on_task": false,
+        "for_age": true,
+        "mentions_note": false
+      }
     }
   ]
 }

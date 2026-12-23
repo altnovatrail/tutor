@@ -196,7 +196,7 @@ func JudgedWords(l *served.Log) ([]wordsjudge.Words, error) {
 		}
 		c := cases[call.Case]
 		out = append(out, wordsjudge.Words{
-			Item: wordsjudge.Item{Hint: text, Lang: c.Lang, Rung: c.Rung, Statement: c.Statement},
+			Item: wordsjudge.Item{Hint: text, Lang: c.Lang, Rung: c.Rung, Statement: c.Statement, Paper: true},
 			Rec:  wordsjudge.CallRecord{Tutor: call.Config, Case: strconv.Itoa(call.Case), CaseKind: hint.CaseKind(call.CaseKind), Lang: c.Lang, Rung: c.Rung, Repeat: call.Repeat, Hint: text}})
 	}
 	return out, nil

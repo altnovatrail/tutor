@@ -70,7 +70,7 @@ func lettersJudgedEstimate() (runner.Estimate, error) {
 	if err != nil {
 		return runner.Estimate{}, err
 	}
-	return perCall(controls.Estimate(), len(letters.Steps)), nil
+	return perCall(controls.Estimate(), letterjudge.Readings*len(letters.Steps)), nil
 }
 
 // lettersOf is the log of the letter, with its report and its SHA-256.
@@ -106,7 +106,7 @@ func letterControlsVerdict(a *admissionRun, _ []byte) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	text := fmt.Sprintf("## %s\n\nThe judge is right on %d of %d control letters.\n", stageLetterJudge, r.Right, r.Right+len(r.Wrong))
+	text := fmt.Sprintf("## %s\n\nThe judge, by the majority of its readings, is right on %d of %d control letters.\n", stageLetterJudge, r.Right, r.Right+len(r.Wrong))
 	for _, id := range r.Wrong {
 		text += "\n- wrong on " + id
 	}

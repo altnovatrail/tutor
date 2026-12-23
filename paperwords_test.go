@@ -57,6 +57,26 @@ func TestPaperWordsQuestion(t *testing.T) {
 	}
 }
 
+// Words that tell the learner's sex are no answer either, to a boy or to a girl: the next model is
+// asked; and a verb about a person of the task is one.
+func TestPaperWordsToldSex(t *testing.T) {
+	tasks := []PaperWordsTask{{Statement: "У Пети 37 марок, ему подарили ещё 48. Сколько марок стало?", Answer: "85"}}
+	w := PaperWordsRequest{Route: platform, Ask: PaperQuestion, Tasks: tasks, Task: 1, Language: "ru", Style: "a child", Question: "Что дальше?"}
+	for text, sonnet := range map[string]int{
+		"Сложение ты выбрал верно. Что с десятками?":    1,
+		"Как ты сложила десятки в последнем шаге?":      1,
+		"Петя сложил марки. Что ты сделаешь с числами?": 0,
+	} {
+		lib, m := cascadeOf(t, `{"hint": "`+text+`"}`, `{"hint": "Что спрашивают в задаче?"}`, `{"hint": "Никогда?"}`)
+		if got := lib.PaperWords(context.Background(), w); got.Outcome.Kind != Answered || timesAsked(m) != [3]int{1, sonnet, 0} {
+			t.Errorf("%q: %+v, asked %v", text, got, timesAsked(m))
+		}
+	}
+	if got := PaperBreach("Где ты ошибся?", "ru", tasks); got != BreachForm {
+		t.Errorf("the words tell the sex: %q", got)
+	}
+}
+
 // A request the words do not take fails before any call, and without their entry the words
 // are not admitted.
 func TestPaperWordsFail(t *testing.T) {

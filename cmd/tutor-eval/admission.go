@@ -46,7 +46,7 @@ const (
 const (
 	admissionJudge  = "sonnet-low"
 	fractionsReader = "haiku-medium"
-	letterJudgeName = "sonnet-medium"
+	letterJudgeName = "haiku-medium"
 )
 
 // wordsRepeats is how many times each request of the words is asked: the shares its rule reads are

@@ -47,7 +47,7 @@ func TestAdmissionOnTheStub(t *testing.T) {
 	if code != exitOK || errs != "" {
 		t.Fatalf("the run ends %d:\n%s%s", code, out, errs)
 	}
-	for _, says := range []string{"words-judge ", "paper-words-judge ", "Its cap is $30.00, of which $0.00 is spent.", "words-judge: 63 calls made", "paper-words: 144 calls made", "paper-words-judge: 144 calls made"} {
+	for _, says := range []string{"words-judge ", "paper-words-judge ", "Its cap is $30.00, of which $0.00 is spent.", "words-judge: 73 calls made", "paper-words: 144 calls made", "paper-words-judge: 144 calls made"} {
 		if !strings.Contains(out, says) {
 			t.Errorf("the run does not say %q:\n%s", says, out)
 		}
@@ -90,7 +90,7 @@ func TestAdmissionStopsAndGoesOn(t *testing.T) {
 	if err != nil || !strings.HasPrefix(stopped, "the provider: ") {
 		t.Fatalf("a refused key stops by %q, %v", stopped, err)
 	}
-	if l, err := a.leftOf(judge, false, false); err != nil || l.whole || l.done == nil || l.done.Steps != 2 || l.Calls != 61 {
+	if l, err := a.leftOf(judge, false, false); err != nil || l.whole || l.done == nil || l.done.Steps != 2 || l.Calls != 71 {
 		t.Fatalf("the log leaves %+v, %v", l, err)
 	}
 	if path, err := a.conclude(false); err != nil {
@@ -184,15 +184,23 @@ func TestAdmissionOfTheLetter(t *testing.T) {
 	run(stageLetter)
 	told("Not admitted: the judge has not read its control letters to the end.")
 	run(stageLetterJudge)
-	told("The judge is right on 56 of 56 control letters.", "- not admitted: no judge's log of the 36 letters shown in 10-letter.jsonl")
+	told("The judge, by the majority of its readings, is right on 56 of 56 control letters.", "- not admitted: no judge's log of the 36 letters shown in 10-letter.jsonl")
 
 	path := a.path(stageLetterJudge)
 	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	// The verdict of a control letter as the log reads it, and the answer it is read off.
-	wrong := strings.Replace(strings.Replace(string(data), `\"invents\":true`, `\"invents\":false`, 1), `"verdict":{"invents":true`, `"verdict":{"invents":false`, 1)
+	// The verdicts of the first readings of a control letter as the log reads them, and the answers
+	// they are read off: one wrong reading of three is outvoted, and two are not.
+	misread := func(readings int) string {
+		return strings.Replace(strings.Replace(string(data), `\"invents\":true`, `\"invents\":false`, readings), `"verdict":{"invents":true`, `"verdict":{"invents":false`, readings)
+	}
+	if err := os.WriteFile(path, []byte(misread(1)), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	told("is right on 56 of 56 control letters.")
+	wrong := misread(2)
 	if err := os.WriteFile(path, []byte(wrong), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -213,8 +221,8 @@ func TestAdmissionOfTheLetter(t *testing.T) {
 func TestAdmissionPlans(t *testing.T) {
 	t.Chdir("../..")
 	a := &admissionRun{dir: filepath.Join(t.TempDir(), "admission"), stages: admissionStages(), planned: map[string]*runner.Run{}}
-	calls := map[string]int{stageJudge: 63, stageFractions: 165, paperset.CallStatement: 40, stageWords: 144, stageJudged: 144,
-		drawset.CallKind: 42, stageLetterJudge: 56, stageLetter: 36, stageLettersJudged: 36}
+	calls := map[string]int{stageJudge: 73, stageFractions: 165, paperset.CallStatement: 40, stageWords: 144, stageJudged: 144,
+		drawset.CallKind: 42, stageLetterJudge: 3 * 56, stageLetter: 36, stageLettersJudged: 3 * 36}
 	total := 0.0
 	for _, s := range a.stages {
 		if s.name == "finding" || s.name == paperset.CallCheck {

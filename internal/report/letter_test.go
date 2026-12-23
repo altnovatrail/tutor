@@ -278,10 +278,19 @@ func TestNewLetter(t *testing.T) {
 	if _, err := NewLetterJudge(&letterjudge.Log{}); err == nil {
 		t.Error("no calls: reported")
 	}
-	if _, err := NewLetterJudge(&letterjudge.Log{Run: letterjudge.RunRecord{Of: "x"}, Calls: []letterjudge.CallRecord{{}}}); err == nil {
+	if _, err := NewLetterJudge(&letterjudge.Log{Run: letterjudge.RunRecord{Of: "x"}, Calls: []letterjudge.CallRecord{{Reading: 1}}}); err == nil || !strings.Contains(err.Error(), "neither the letters") {
 		t.Error("a run of another kind: reported")
 	}
-	if _, err := NewLetterJudge(&letterjudge.Log{Run: letterjudge.RunRecord{Of: letterjudge.OfControls}, Calls: []letterjudge.CallRecord{{}}}); err == nil {
+	if _, err := NewLetterJudge(&letterjudge.Log{Run: letterjudge.RunRecord{Of: letterjudge.OfControls}, Calls: []letterjudge.CallRecord{{Reading: 1}}}); err == nil || !strings.Contains(err.Error(), "without its answers") {
 		t.Error("a control without its answers: reported")
+	}
+	// A log of single readings, and readings of two letters.
+	once := letterjudge.CallRecord{Case: "l01", Letter: "x"}
+	first, other := once, once
+	first.Reading, other.Reading, other.Case = 1, 2, "l02"
+	for _, calls := range [][]letterjudge.CallRecord{{once}, {first, other}} {
+		if _, err := NewLetterJudge(&letterjudge.Log{Run: letterjudge.RunRecord{Of: letterjudge.OfLog}, Calls: calls}); err == nil {
+			t.Errorf("%+v: reported", calls)
+		}
 	}
 }

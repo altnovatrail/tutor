@@ -25,6 +25,7 @@ func TestPaperFiles(t *testing.T) {
 		"paper-gen-2.json":   func() (any, error) { return Paper(40, 2) },
 		"paper-words.json":   func() (any, error) { return PaperWords(72, 1) },
 		"paper-words-2.json": func() (any, error) { return PaperWords(72, 2) },
+		"paper-words-3.json": func() (any, error) { return PaperWords(72, 3) },
 	} {
 		s, err := make()
 		if err != nil {
@@ -43,7 +44,7 @@ func TestPaperFiles(t *testing.T) {
 			t.Error(err)
 		}
 	}
-	for _, name := range []string{"paper-words.json", "paper-words-2.json"} {
+	for _, name := range []string{"paper-words.json", "paper-words-2.json", "paper-words-3.json"} {
 		if _, err := paperset.ReadWords(file(name)); err != nil {
 			t.Error(err)
 		}
@@ -127,11 +128,25 @@ func TestPaperWords(t *testing.T) {
 			after[fmt.Sprintf("%s rung %d", c.Lang, c.Rung)]++
 		}
 	}
-	other, _ := PaperWords(72, 6)
-	for _, c := range other.Cases {
-		if c.Question != "" && slices.ContainsFunc(s.Cases, func(o paperset.WordsCase) bool { return o.Question == c.Question }) {
-			t.Errorf("a set of an even seed asks %q, as one of an odd seed does", c.Question)
+	for _, seed := range []uint64{6, 7} {
+		other, _ := PaperWords(72, seed)
+		for _, c := range other.Cases {
+			if c.Question != "" && slices.ContainsFunc(s.Cases, func(o paperset.WordsCase) bool { return o.Question == c.Question }) {
+				t.Errorf("the set of the seed %d asks %q, as that of the seed 5 does", seed, c.Question)
+			}
 		}
+	}
+	// The third pool is asked whole: three questions of a kind on the meaning and the beginning, and
+	// six on each other, in each language.
+	third, _ := PaperWords(72, 3)
+	asked := map[string]bool{}
+	for _, c := range third.Cases {
+		if c.Question != "" {
+			asked[c.Question] = true
+		}
+	}
+	if len(asked) != 2*(2*3+3*6) {
+		t.Errorf("the third pool gives %d questions", len(asked))
 	}
 	if len(seen) != len(paperset.WordsKinds)*2*3 || len(after) != 2*(2+4) {
 		t.Errorf("the kinds, languages and styles are %v, and the turns and rungs %v", seen, after)

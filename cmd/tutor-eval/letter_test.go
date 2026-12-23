@@ -60,7 +60,7 @@ func TestLetterOnTheStub(t *testing.T) {
 		t.Fatalf("the run ends %d: %s%s", code, out, errs)
 	}
 	asModel(t, log)
-	if code, out, errs := runLetterJudge("yes\n", noKey, "-stub", "-log", log); code != exitOK || !strings.Contains(out, "The letters shown of "+log) || !strings.Contains(out, "36 calls made") {
+	if code, out, errs := runLetterJudge("yes\n", noKey, "-stub", "-log", log); code != exitOK || !strings.Contains(out, "The letters shown of "+log) || !strings.Contains(out, "108 calls made") {
 		t.Fatalf("the judge ends %d: %s%s", code, out, errs)
 	}
 	controls := filepath.Join(dir, "controls.jsonl")
@@ -78,7 +78,7 @@ func TestLetterOnTheStub(t *testing.T) {
 	code, out, errs = runIt("admit-letter", "-controls", controls, log)
 	if code != exitOK || !strings.HasPrefix(out, "# The admission of the portrait's letter\n\n- stage: author\n") || !strings.Contains(out, "- calls: 36, letters that came 36, failed 0, form broken 0, shown 36, with a book that does not fit 0, with no book where a picture book serves 0") ||
 		!strings.Contains(out, "styles adult 12, primary 12, teenager 12; languages en 18, ru 18") ||
-		!strings.Contains(out, "right on 56 of 56 control letters of letter-judge.json, sha256 ") ||
+		!strings.Contains(out, "right by the majority of its readings on 56 of 56 control letters of letter-judge.json, sha256 ") ||
 		!strings.Contains(out, "- the judge by style: primary judged 12, flagged 0; teenager judged 12, flagged 0; adult judged 12, flagged 0\n") || strings.Count(out, ": sha256 ") != 3 || !strings.Contains(out, "| opus-high | all | all | 36 |") {
 		t.Errorf("admit-letter = %d: %s%s", code, out, errs)
 	}

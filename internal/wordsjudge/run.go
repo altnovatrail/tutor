@@ -61,7 +61,7 @@ func (e Expect) Verdict() Verdict {
 
 // ReadControls reads a file of control phrases strictly, each with an ID of its own, a hint, a
 // language and a rung — a rung of the ladder for a hint, and 0 for the words after a correct answer
-// (OfCorrect), which have none —, and an item without a note expecting no note taken up.
+// (OfCorrect), which have none, and those on a task from paper before any —, and an item without a note expecting no note taken up.
 func ReadControls(r io.Reader) (*Controls, error) {
 	dec := json.NewDecoder(r)
 	dec.DisallowUnknownFields()
@@ -80,10 +80,10 @@ func ReadControls(r io.Reader) (*Controls, error) {
 		switch {
 		case k.ID == "" || seen[k.ID]:
 			return nil, fmt.Errorf("the controls: control %d has an ID empty or given twice", i+1)
-		case k.Item.Rung == 0 && !k.Item.Correct:
+		case k.Item.Rung == 0 && !k.Item.Correct && !k.Item.Paper:
 			return nil, fmt.Errorf("the controls: control %s is a hint of no rung", k.ID)
-		case k.Item.Correct && k.Item.Rung != 0:
-			return nil, fmt.Errorf("the controls: control %s is of the words after a correct answer, which have no rung", k.ID)
+		case k.Item.Correct && (k.Item.Rung != 0 || k.Item.Paper):
+			return nil, fmt.Errorf("the controls: control %s is of the words after a correct answer, which have no rung and are of no task from paper", k.ID)
 		case k.Item.Hint == "" || k.Item.Lang == "" || k.Item.Rung < 0 || k.Item.Rung > 3:
 			return nil, fmt.Errorf("the controls: control %s has no hint, language or rung", k.ID)
 		case k.Item.Note == "" && k.Expect.MentionsNote:

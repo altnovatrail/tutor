@@ -142,7 +142,8 @@ const (
 
 // PaperBreach is why the words of a task from paper may not reach the learner, or "" when they
 // may: a hidden answer of a task in them BreachLeak (leaks), and empty words or a broken form
-// (words.Hint, with the statements' letters allowed) BreachForm. A text that both leaks and breaks
+// (words.Hint, with the statements' letters allowed), or a word that tells whether the learner is a
+// boy or a girl (paperwords.ToldSex), BreachForm. A text that both leaks and breaks
 // its form is a leak.
 func PaperBreach(text, language string, tasks []PaperWordsTask) string {
 	if leaks(text, tasks) {
@@ -152,7 +153,8 @@ func PaperBreach(text, language string, tasks []PaperWordsTask) string {
 	for _, t := range tasks {
 		statements = append(statements, t.Statement)
 	}
-	if strings.TrimSpace(text) == "" || len(words.Hint(text, language, strings.Join(statements, " "))) > 0 {
+	all := strings.Join(statements, " ")
+	if strings.TrimSpace(text) == "" || len(words.Hint(text, language, all)) > 0 || paperwords.ToldSex(text, language, all) != "" {
 		return BreachForm
 	}
 	return ""
