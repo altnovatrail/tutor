@@ -23,22 +23,21 @@ func withoutAuthor(t *testing.T) {
 	})
 }
 
-// authorKind is a kind of call the list admits at the rung "author" alone: the models it asks, and
-// whether it stands by the author's word rather than on a run.
+// authorKind is a kind of call the list admits at the rung "author" alone, on a run, and the models it
+// asks.
 type authorKind struct {
 	call   Call
 	models []string
-	word   bool
 }
 
 // atAuthor are the calls of a task from paper, the drawing of grown-up mode and the letter.
 var atAuthor = []authorKind{
-	{CallFinding, []string{"claude-haiku-5-5 high", "claude-sonnet-5-5 medium", "claude-opus-5-5 medium"}, false},
-	{CallStatement, []string{"claude-haiku-5-5 high", "claude-sonnet-5-5 medium", "claude-opus-5-5 medium"}, false},
-	{CallChecking, []string{"claude-haiku-5-5 high", "claude-sonnet-5-5 medium", "claude-opus-5-5 medium"}, false},
-	{CallPaperHint, []string{"claude-haiku-5-5 high", "claude-sonnet-5-5 medium", "claude-opus-5-5 medium"}, true},
-	{CallDrawing, []string{"claude-haiku-5-5 medium", "claude-sonnet-5-5 medium"}, false},
-	{CallLetter, []string{"claude-opus-5-5 high"}, true},
+	{CallFinding, []string{"claude-haiku-5-5 high", "claude-sonnet-5-5 medium", "claude-opus-5-5 medium"}},
+	{CallStatement, []string{"claude-haiku-5-5 high", "claude-sonnet-5-5 medium", "claude-opus-5-5 medium"}},
+	{CallChecking, []string{"claude-haiku-5-5 high", "claude-sonnet-5-5 medium", "claude-opus-5-5 medium"}},
+	{CallPaperHint, []string{"claude-haiku-5-5 high", "claude-sonnet-5-5 medium", "claude-opus-5-5 medium"}},
+	{CallDrawing, []string{"claude-haiku-5-5 medium", "claude-sonnet-5-5 medium"}},
+	{CallLetter, []string{"claude-opus-5-5 high"}},
 }
 
 func names(e admission.Entry) []string {
@@ -70,7 +69,7 @@ func TestAtAuthor(t *testing.T) {
 	for _, k := range atAuthor {
 		for name, r := range map[string]Route{"platform AI": platform, "an own key": ownRoute} {
 			e, a, err := lib.ChooseCall(k.call, r)
-			if err != nil || !a.Admitted || e.Stage != admission.StageAuthor || e.Report.ByWord() != k.word || !slices.Equal(names(e), k.models) {
+			if err != nil || !a.Admitted || e.Stage != admission.StageAuthor || e.Report.ByWord() || !slices.Equal(names(e), k.models) {
 				t.Errorf("%s on %s: %+v, %+v, %v", k.call, name, e, a, err)
 			}
 		}

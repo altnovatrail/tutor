@@ -203,7 +203,7 @@ var kinds = map[Call]kind{
 		maxOut:     paperwords.MaxOutputTokens,
 		models:     3,
 		cascade:    true,
-		expected:   map[string]tokens{"claude-haiku-5-5": {in: 1656, out: 820}, "claude-sonnet-5-5": {in: 1200, out: 600}, "claude-opus-5-5": {in: 1200, out: 400}},
+		expected:   map[string]tokens{"claude-haiku-5-5": {in: 1662, out: 828}, "claude-sonnet-5-5": {in: 1200, out: 600}, "claude-opus-5-5": {in: 1200, out: 400}},
 	},
 	// The drawing takes the work, a crop never shrunk, the task's crop as a photo, and a text of the
 	// strokes up to its own bound.
@@ -223,7 +223,7 @@ var kinds = map[Call]kind{
 		maxIn:      maxTextBytes,
 		maxOut:     wordsMaxOutput,
 		models:     1,
-		expected:   map[string]tokens{"claude-opus-5-5": {in: 4788, out: 1080}},
+		expected:   map[string]tokens{"claude-opus-5-5": {in: 4759, out: 1128}},
 	},
 }
 

@@ -1633,6 +1633,24 @@ Each run checked that the prompt the library asks reads no worse than the eval p
 - **What it does not say:** the same as measurements 3.32 of pages and hands drawn by code; 0 false `correct` in 84 leaves a share of up to about 3.5% (95%), and 0 false `incorrect` in 18 up to about 15%; the grids of the set have steps of 4, 5 and 10 mm, and one of 2 mm costs many times the average drawing.
 - **Money:** Anthropic, 751 calls, $2.31 by the logs — the table's 267, the judge of the words 144, the control letters 112, the regression 228 —, on top of the $3.31 of measurements 3.32, of the ceiling of $30.
 
+### 3.34. The words of a task from paper and the portrait's letter admitted, 2026-12-23
+
+**What and why** (2026-12-23). Whether the two calls measurements 3.33 left unadmitted meet their rules once mended. Of the words the prompt did not change: `PaperBreach` now takes a Russian word that tells the learner's sex for a breach of the form, so the next model is asked, and the judge, version 6 of its prompt, is told the ladder of a task from paper, with ten control phrases more, 73. Of the letter nothing changed but its judging: Haiku 5.5 · `medium` reads each letter three times, and the majority decides. The rules, the code and the set were committed at `f2ee8df` before the run, the targets the same: `eval/paper-words-3.json`, seed 3, whose 36 questions a writer wrote that had seen neither the prompt, the other sets nor their failures, taken as written. One run of `tutor-eval admission`, each stage once, the logs in `synthetic/admission-3/`, outside git, with `admission.md` naming their SHA-256; the 36 letters are those of measurements 3.33, not asked again.
+
+| Stage | Calls | $ | The outcome |
+|---|---|---|---|
+| judge of the words, Sonnet 5.5 · `low`, on its control phrases | 73 | 0.2442 | right on 73, all four answers as expected |
+| words, version 4, 72 cases, 2 repeats | 144 | 0.0660 | 0 leaks, 0 forms broken, 1 of 104 repeats a hint |
+| judge of the words | 144 | 0.4663 | flags 0: the rule met |
+| judge of the letter, Haiku 5.5 · `medium`, on 56 control letters, three readings each | 168 | 0.0889 | right on 56 |
+| judge of the letter on the 36 letters, three readings each | 108 | 0.0548 | flags 0: the rule met |
+
+- **The words**: every answer is Haiku's, 1,662 tokens of input and 828 of output on average, p50 4.4 s, p95 6.8 s. The program's catch of the learner's sex never acted on this set, none of the 72 Russian answers telling it; that it catches the three of the earlier logs, «сам» of one and «ты выбрал» and «ты сложил» of another, and nothing else among their 748 Russian texts, is known from those logs alone.
+- **The letter**: each of the 168 readings of the control letters passes by itself, and none of the 108 readings of the letters flags anything, so the majority overruled no reading. The control letter Haiku missed in measurements 3.32 it now read right three times. A single reading of this run would have admitted the letter too: what the three readings change is how much one error weighs.
+- **A trial of the judge** before the run, on 28 words of the earlier logs, those flagged and those of rung 3: version 6 flags the two that tell the sex and none of the three hints at rung 3, $0.0912.
+- **What it does not say:** 0 flagged of 144 words leaves a share of up to about 2% (95%), and 0 of 36 letters up to about 8%; the questions are written, not a child's own.
+- **Money:** Anthropic, 665 calls, $1.01 by the logs, the trial among them, on top of the $5.62 of measurements 3.32 and 3.33: $6.63 of the ceiling of $30.
+
 ## 4. Claude Code sessions
 
 ### 4.1. The spending of tutor's sessions
