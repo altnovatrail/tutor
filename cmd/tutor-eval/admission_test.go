@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"io"
 	"os"
 	"path/filepath"
 	"slices"
@@ -273,5 +274,78 @@ func TestAdmissionRefuses(t *testing.T) {
 	}
 	if code, _, errs := admissionIt("yes\n", "-out", dir, "-only", stageJudge, "-stub"); code != exitFail || !strings.Contains(errs, "starts in a directory of its own") {
 		t.Errorf("another run's log ends %d: %s", code, errs)
+	}
+}
+
+// A log that cannot be read is no log not written yet: what it spent is not known, so the run neither
+// counts, nor asks, nor concludes past it.
+func TestAdmissionOfALogUnread(t *testing.T) {
+	t.Chdir("../..")
+	a := &admissionRun{dir: filepath.Join(t.TempDir(), "admission"), stages: admissionStages(), planned: map[string]*runner.Run{}}
+	if err := os.MkdirAll(a.path(stageJudge), 0o700); err != nil { // a folder in the log's place
+		t.Fatal(err)
+	}
+	asked := false
+	ask := func(ctx context.Context, st runner.Step, req provider.Request) (provider.Response, error) {
+		asked = true
+		return runner.Stub(ctx, st, req)
+	}
+	for _, name := range []string{stageJudge, stageLetterJudge, stageJudged} {
+		if _, err := a.ask(context.Background(), stageOf(t, a, name), ask, false, 30, io.Discard, time.Now); err == nil || asked {
+			t.Errorf("%s is asked past a log unread: %v", name, err)
+		}
+		if _, _, _, err := a.table([]stage{stageOf(t, a, name)}, false); err == nil {
+			t.Errorf("the table of %s counts a log unread", name)
+		}
+	}
+	if path, err := a.conclude(false); err == nil {
+		t.Errorf("%s is written past a log unread", path)
+	}
+}
+
+// A whole log that is not of its stage's kind is an error that names it, with or without a report
+// beside it, and no verdict is written.
+func TestAdmissionOfAnotherLog(t *testing.T) {
+	t.Chdir("../..")
+	for _, s := range admissionStages() {
+		if s.name == stageLettersJudged {
+			continue // its verdict stands in the letter's part, which the logs of the letter are read for
+		}
+		a := &admissionRun{dir: t.TempDir(), stages: admissionStages(), planned: map[string]*runner.Run{}}
+		path := a.path(s.name)
+		logs := []string{path}
+		if s.name == stageLetter {
+			// Without the judge's log of its control letters the letter's own is not read yet.
+			logs = append(logs, a.path(stageLetterJudge))
+		}
+		for _, p := range logs {
+			if err := os.WriteFile(p, []byte(`{"kind":"run","call_kind":"another"}`+"\n"+`{"kind":"end"}`+"\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		for _, reported := range []bool{false, true} {
+			if reported {
+				if err := os.WriteFile(strings.TrimSuffix(path, ".jsonl")+".md", nil, 0o600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if _, err := a.conclude(false); err == nil || !strings.Contains(err.Error(), a.dir) {
+				t.Errorf("%s, a report beside it %v: %v", s.name, reported, err)
+			}
+			if _, err := os.Stat(filepath.Join(a.dir, "admission.md")); err == nil {
+				t.Errorf("%s: a verdict is written of another run's log", s.name)
+			}
+		}
+	}
+}
+
+// Without the files of its sets, no stage is planned.
+func TestAdmissionWithoutItsSets(t *testing.T) {
+	t.Chdir(t.TempDir())
+	a := &admissionRun{dir: "admission", stages: admissionStages(), planned: map[string]*runner.Run{}}
+	for _, s := range a.stages {
+		if _, err := a.leftOf(s, true, len(s.after) > 0); err == nil {
+			t.Errorf("%s is planned of no file", s.name)
+		}
 	}
 }
