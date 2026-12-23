@@ -84,51 +84,6 @@ func ruleIs(t *testing.T, v vectorFile, want map[string]any) {
 	}
 }
 
-// On every case of spec's vectors of boxes, each stroke fills the box the vectors name, or none,
-// and the table "box → stroke IDs" is theirs.
-func TestBoxesVectors(t *testing.T) {
-	v := readVectors(t, "boxes.json")
-	ruleIs(t, v, map[string]any{"margin": protocol.BoxMargin, "limit": protocol.BoxLimit})
-	if len(v.Cases) != 20 {
-		t.Errorf("%d cases, want spec's 20", len(v.Cases))
-	}
-	for _, c := range v.Cases {
-		t.Run(name(t, c), func(t *testing.T) {
-			boxes := list(t, c["boxes"], func() *evalv1.PageBox { return &evalv1.PageBox{} })
-			strokes := list(t, c["strokes"], func() *evalv1.FinalStroke { return &evalv1.FinalStroke{} })
-			var verdicts []struct {
-				StrokeID   int32           `json:"stroke_id"`
-				AnswerSlot json.RawMessage `json:"answer_slot"`
-			}
-			if err := json.Unmarshal(c["verdicts"], &verdicts); err != nil {
-				t.Fatal(err)
-			}
-			byID := map[int32]*evalv1.FinalStroke{}
-			for _, st := range strokes {
-				byID[st.GetId()] = st
-			}
-			for _, want := range verdicts {
-				i := protocol.BoxOf(byID[want.StrokeID].GetPoints(), boxes)
-				if string(want.AnswerSlot) == "null" {
-					if i >= 0 {
-						t.Errorf("stroke %d fills box %d, and the vectors' is the draft", want.StrokeID, i)
-					}
-					continue
-				}
-				place := message(t, want.AnswerSlot, &observationv1.AnswerSlotPlace{})
-				if i < 0 || !proto.Equal(boxes[i].GetAnswerSlot(), place) {
-					t.Errorf("stroke %d fills box %d, and the vectors' is %v", want.StrokeID, i, place)
-				}
-			}
-			want := list(t, c["filled_boxes"], func() *evalv1.FilledBox { return &evalv1.FilledBox{} })
-			got := protocol.Table(strokes, boxes)
-			if !slices.EqualFunc(got, want, func(a, b *evalv1.FilledBox) bool { return proto.Equal(a, b) }) {
-				t.Errorf("the table is %v, and the vectors' %v", got, want)
-			}
-		})
-	}
-}
-
 // On every case of spec's vectors of snapping, each box of a model on the crop at its height takes
 // the strokes the vectors name, and their box, or none.
 func TestSnapsVectors(t *testing.T) {

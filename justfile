@@ -143,17 +143,16 @@ live *args:
     exit "$status"
 
 # The file of the open views of the measurement's tasks, which tutor's release carries for canvas's
-# sample page: what the learner sees of each task of the banks and the workbook, and
-# none of its key, solution, traps or checks. A change to one of those files fails the tests
-# until this recipe writes the file anew. The new file takes the old one's place only once it is
-# written whole.
+# sample page: what the learner sees of each task of the banks, and none of its key, solution,
+# traps or checks. A change to one of those files fails the tests until this recipe writes the file
+# anew. The new file takes the old one's place only once it is written whole.
 # Write eval/open-tasks.json anew from the files of the measurement's tasks.
 open-tasks:
     #!/usr/bin/env bash
     set -euo pipefail
     new="$(mktemp -u eval/open-tasks.XXXXXX.json)"
     trap 'rm -f "$new"' EXIT
-    go run ./cmd/tutor-eval open -file "$new" eval/bank.json eval/free-bank.json eval/workbook.json
+    go run ./cmd/tutor-eval open -file "$new" eval/bank.json eval/free-bank.json
     mv "$new" eval/open-tasks.json
 
 # What .github's shared release.yml runs to build a release, in the toolchain-core stage of the
@@ -341,6 +340,9 @@ CANVAS_SYNTHETIC_SHA256 := "c538462f4a25274de49da6412b10ffaf163ce8a851222697e3aa
 # of tutor they name into synthetic/tutor-trees/<tag>, by git archive: the runner reads a sample's
 # task with the bank at that tag, so a bank changed since takes nothing from the samples. A tag
 # the clone lacks is fetched without --depth, so a full clone stays full. Both are written anew.
+# The archive of the pinned tag also holds pages of boxes, the surface workbook, which the format no
+# longer has and the runner does not read: they are left out, and this step goes with a pin of a
+# release without them.
 # Fetch canvas's synthetic samples and the trees of tutor's tags they name.
 canvas-fetch:
     #!/usr/bin/env bash
@@ -362,6 +364,8 @@ canvas-fetch:
     rm -rf -- "$dir"
     mkdir -p "$dir"
     tar -xzf "$tmp/$file" -C "$dir" --no-same-owner --no-same-permissions
+    node -e 'const fs = require("fs"); const dir = process.argv[1];
+        for (const f of fs.readdirSync(dir)) { if (JSON.parse(fs.readFileSync(dir + "/" + f, "utf8")).workbook) fs.rmSync(dir + "/" + f); }' "$dir"
     # The tags of tutor the samples name, each a version, as the runner takes one.
     tags="$(node -e 'const fs = require("fs"); const dir = process.argv[1]; const tags = new Set();
         for (const f of fs.readdirSync(dir)) { const t = JSON.parse(fs.readFileSync(dir + "/" + f, "utf8")).task?.tutor?.tag; if (/^v[0-9]+\.[0-9]+\.[0-9]+$/.test(t ?? "")) tags.add(t); }
@@ -378,9 +382,8 @@ canvas-fetch:
 # Check that the runner reads canvas's synthetic samples: each held to spec's rules, read by the
 # task it names at its tag of tutor, and run on the stub, with no key and no cost (tutor-eval
 # canvas). Then the runner's reports it wrote are held to spec's rules of a report by spec's recipe
-# report-check, without a check of tutor's own: the reports of the whole set to all its
-# samples, after --samples, and the reports of the sheets and of the pages, each of a part of the
-# set, alone. The runs log in a folder of their own, written anew.
+# report-check, without a check of tutor's own, with all the samples of the set after --samples.
+# The runs log in a folder of their own, written anew.
 # Check that the runner reads the samples of the pinned release of canvas, and spec's check of its reports.
 canvas-check: canvas-fetch
     #!/usr/bin/env bash
@@ -389,14 +392,12 @@ canvas-check: canvas-fetch
     rm -rf -- "$runs"
     go run ./cmd/tutor-eval canvas -dir synthetic/canvas-{{ CANVAS_TAG }} -at synthetic/tutor-trees -runs "$runs"
     shopt -s nullglob
-    whole=("$runs"/*-canvas-{{ CANVAS_TAG }}.*.report.json)
-    parts=("$runs"/*-canvas-{{ CANVAS_TAG }}-*.report.json)
-    if [ "${#whole[@]}" -eq 0 ] || [ "${#parts[@]}" -eq 0 ]; then
-        echo "canvas-check: the run wrote no runner's report of the set or of its parts" >&2
+    reports=("$runs"/*-canvas-{{ CANVAS_TAG }}.*.report.json)
+    if [ "${#reports[@]}" -eq 0 ]; then
+        echo "canvas-check: the run wrote no runner's report of the set" >&2
         exit 1
     fi
-    just -f spec/justfile report-check "${whole[@]}" --samples synthetic/canvas-{{ CANVAS_TAG }}/*.json
-    just -f spec/justfile report-check "${parts[@]}"
+    just -f spec/justfile report-check "${reports[@]}" --samples synthetic/canvas-{{ CANVAS_TAG }}/*.json
 
 # The check fails on a spoiled sample: in a copy of the samples, the first names an open view of
 # another digest, which sample-check still passes, and the check refuses it as another task.

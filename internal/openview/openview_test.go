@@ -21,7 +21,6 @@ import (
 	"github.com/altnovatrail/tutor/internal/openview"
 	"github.com/altnovatrail/tutor/internal/reading"
 	"github.com/altnovatrail/tutor/internal/sample"
-	"github.com/altnovatrail/tutor/internal/task"
 )
 
 // The root of the repository, the files the open views are built from, as just open-tasks builds
@@ -31,7 +30,7 @@ const (
 	committed = "eval/open-tasks.json"
 )
 
-var inputs = []string{"eval/bank.json", "eval/free-bank.json", "eval/workbook.json"}
+var inputs = []string{"eval/bank.json", "eval/free-bank.json"}
 
 func readRoot(t *testing.T, name string) []byte {
 	t.Helper()
@@ -67,7 +66,7 @@ func TestFile(t *testing.T) {
 	}
 }
 
-// The file holds the 36 tasks of the measurements, each bank by its path, the digest of its bytes
+// The file holds the 16 tasks of the measurements, each bank by its path, the digest of its bytes
 // and its language.
 func TestRead(t *testing.T) {
 	f, err := openview.Read(readRoot(t, committed))
@@ -77,7 +76,7 @@ func TestRead(t *testing.T) {
 	want := []struct {
 		bank, language string
 		tasks          int
-	}{{"eval/bank.json", "ru", 10}, {"eval/free-bank.json", "ru", 6}, {"eval/workbook.json", "ru", 20}}
+	}{{"eval/bank.json", "ru", 10}, {"eval/free-bank.json", "ru", 6}}
 	if len(f.Banks) != len(want) {
 		t.Fatalf("%d banks, want %d", len(f.Banks), len(want))
 	}
@@ -111,7 +110,6 @@ func TestReadRefuses(t *testing.T) {
 		cases["closed field "+closed] = strings.Replace(good, first, first+` "`+closed+`": null,`, 1)
 	}
 	cases["check of an answer slot"] = strings.Replace(good, `"binding": "anywhere"`, `"binding": "anywhere", "check": {"kind": "number", "key": "2"}`, 1)
-	cases["check of a box"] = strings.Replace(good, `"binding": "box"`, `"binding": "box", "check": {"kind": "number", "key": "5"}`, 1)
 	for name, data := range cases {
 		if data == good {
 			t.Fatalf("%s: the case changes nothing", name)
@@ -183,9 +181,6 @@ func TestCheck(t *testing.T) {
 			s := int64(50)
 			f.Banks[0].Tasks[0].Canvas.GridStep = &s
 		}, "banks[0].tasks[0].canvas.grid_step"},
-		{"line on a sheet", func(f *openview.File) {
-			f.Banks[0].Tasks[0].Items[0].Line = f.Banks[2].Tasks[0].Items[0].Line
-		}, "banks[0].tasks[0].items[0].line"},
 		{"item text", func(f *openview.File) { f.Banks[0].Tasks[0].Items[0].Text = text("a)") }, "banks[0].tasks[0].items[0].text"},
 		{"no slots", func(f *openview.File) { f.Banks[0].Tasks[0].Items[0].AnswerSlots = nil }, "banks[0].tasks[0].items[0].answer_slots"},
 		{"anywhere not alone", func(f *openview.File) {
@@ -210,25 +205,6 @@ func TestCheck(t *testing.T) {
 		{"options not bound so", func(f *openview.File) {
 			f.Banks[0].Tasks[0].Items[0].AnswerSlots[0].Options = []formatv0.Text{"2", "3"}
 		}, "banks[0].tasks[0].items[0].answer_slots[0].options"},
-		{"grid of a workbook", func(f *openview.File) {
-			g := formatv0.CanvasGridSquares
-			f.Banks[2].Tasks[0].Canvas.Grid = &g
-		}, "banks[2].tasks[0].canvas.grid"},
-		{"slots on a workbook", func(f *openview.File) {
-			f.Banks[2].Tasks[0].Items[0].AnswerSlots = f.Banks[0].Tasks[0].Items[0].AnswerSlots
-		}, "banks[2].tasks[0].items[0]"},
-		{"text and box", func(f *openview.File) {
-			box := formatv0.LinePartBindingBox
-			f.Banks[2].Tasks[0].Items[0].Line[0].Binding = &box
-		}, "banks[2].tasks[0].items[0].line[0]"},
-		{"empty piece", func(f *openview.File) { f.Banks[2].Tasks[0].Items[0].Line[0].Text = text("") }, "banks[2].tasks[0].items[0].line[0].text"},
-		{"not a box", func(f *openview.File) {
-			zone := formatv0.LinePartBinding("zone")
-			f.Banks[2].Tasks[0].Items[0].Line[1].Binding = &zone
-		}, "banks[2].tasks[0].items[0].line[1].binding"},
-		{"no box", func(f *openview.File) {
-			f.Banks[2].Tasks[0].Items[0].Line = []open.LinePart{{Text: text("6 × 5 = 30")}}
-		}, "banks[2].tasks[0].items[0].line"},
 	}
 	data := readRoot(t, committed)
 	for _, c := range cases {
@@ -263,7 +239,7 @@ type source struct {
 func sources(t *testing.T) map[formatv0.TaskID]source {
 	t.Helper()
 	out := map[formatv0.TaskID]source{}
-	for _, name := range inputs[:2] {
+	for _, name := range inputs {
 		bank, err := sample.ReadBank(bytes.NewReader(readRoot(t, name)))
 		if err != nil {
 			t.Fatal(err)
@@ -284,29 +260,6 @@ func sources(t *testing.T) map[formatv0.TaskID]source {
 			out[formatv0.TaskID(task.ID)] = s
 		}
 	}
-	wb, err := sample.ReadWorkbook(bytes.NewReader(readRoot(t, inputs[2])))
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, page := range wb.Pages {
-		s := source{shown: []string{task.WorkbookStatement}}
-		for _, it := range page.Items {
-			s.shown = append(s.shown, it.Text)
-			for _, box := range it.Boxes {
-				s.numbers = append(s.numbers, number(box.Check.Key))
-				for _, tv := range box.Check.TrapValues {
-					s.numbers = append(s.numbers, number(tv.Value))
-					s.phrases = append(s.phrases, tv.Trap)
-				}
-				for _, v := range []*string{box.Written, box.Crossed} {
-					if v != nil {
-						s.numbers = append(s.numbers, number(*v))
-					}
-				}
-			}
-		}
-		out[task.Page(&page).ID] = s
-	}
 	return out
 }
 
@@ -324,11 +277,6 @@ func texts(v *open.Task) []string {
 	for _, it := range v.Items {
 		if it.Text != nil {
 			out = append(out, string(*it.Text))
-		}
-		for _, p := range it.Line {
-			if p.Text != nil {
-				out = append(out, string(*p.Text))
-			}
 		}
 		for _, s := range it.AnswerSlots {
 			for _, o := range s.Options {
@@ -362,8 +310,7 @@ func found(v *open.Task, s source) []string {
 }
 
 // No open view shows what is closed: no key, solution, trap, leak phrase or false key of a bank's
-// task; no key, trap value, written or crossed value of a box. Its texts are what the file of tasks shows, and a spoiled
-// view of each kind is caught.
+// task. Its texts are what the file of tasks shows, and a spoiled view is caught.
 func TestLeaks(t *testing.T) {
 	src := sources(t)
 	f := build(t)
@@ -384,21 +331,18 @@ func TestLeaks(t *testing.T) {
 			}
 		}
 	}
-	if n != 36 {
-		t.Errorf("%d tasks, want 36", n)
+	if n != 16 {
+		t.Errorf("%d tasks, want 16", n)
 	}
 	spoil := func(v open.Task, extra string) *open.Task {
 		v.Statement = append(slices.Clone(v.Statement), open.StatementPart{Text: (*formatv0.Text)(&extra)})
 		return &v
 	}
-	sheet, page := f.Banks[0].Tasks[0], f.Banks[2].Tasks[0]
+	sheet := f.Banks[0].Tasks[0]
 	for name, v := range map[string]*open.Task{
 		"key of a sheet":           spoil(sheet, "Ответ: x = 2."),
 		"false key of a sheet":     spoil(sheet, "x = 8/3"),
 		"trap of a sheet":          spoil(sheet, "перенёс слагаемое в другую часть уравнения, не сменив знак"),
-		"key of a box":             spoil(page, "167"),
-		"trap value of a box":      spoil(page, "24"),
-		"trap of a box":            spoil(page, "wrong-operation"),
 		"solution line of a sheet": spoil(sheet, "3x = 6"),
 	} {
 		if len(found(v, src[v.ID])) == 0 {
@@ -407,11 +351,9 @@ func TestLeaks(t *testing.T) {
 	}
 }
 
-// squeeze joins texts without their spaces and box marks, so that a line of a workbook, its pieces
-// trimmed and its boxes apart, compares with the text it comes from.
+// squeeze joins texts without their spaces, so that a view's texts compare with the file's.
 func squeeze(texts []string) string {
-	all := strings.ReplaceAll(strings.Join(texts, ""), sample.BoxMark, "")
-	return strings.Join(strings.Fields(all), "")
+	return strings.Join(strings.Fields(strings.Join(texts, "")), "")
 }
 
 // Build refuses a file that is no file of tasks, and names it.

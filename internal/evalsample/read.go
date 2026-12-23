@@ -50,7 +50,7 @@ func refuse(r evalv1.Refusal, format string, args ...any) *Refusal {
 }
 
 // ErrNotSheet is the error of a sample that is no sheet of measurement with its history: a final
-// geometry, or a page of a workbook, which the runner of sheets does not read.
+// geometry, or another surface, which the runner of sheets does not read.
 var ErrNotSheet = errors.New("evalsample: the sample is no sheet of measurement with its history, and the runner of sheets reads only those")
 
 // Sheet is a sample of the protocol read as a sheet of its plan: the sample tutor's runner takes,
@@ -180,7 +180,7 @@ func readSheet(es *evalv1.Sample, b *Bank, sh *sample.PlanSheet) (*Sheet, *sampl
 		mouse = mouse || e.GetWrite().GetPointer() == "mouse"
 	}
 	if len(render.Shown(s, math.MaxInt64)) == 0 {
-		// A sheet that shows no stroke goes to no model, as an empty box of a workbook does not.
+		// A sheet that shows no stroke goes to no model.
 		truth = nil
 	}
 	return &Sheet{Sample: s, Mouse: mouse, ID: es.GetId(), Truth: truth}, sh, nil, nil

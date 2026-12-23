@@ -189,7 +189,7 @@ func TestNearSheets(t *testing.T) {
 			continue
 		}
 		last, nearLast := []rune(task.Key), []rune(fk[0].Key)
-		if pair, ok := sample.PairOf(last[len(last)-1]); !ok || pair != nearLast[len(nearLast)-1] {
+		if pair, ok := synth.Similar(last[len(last)-1]); !ok || pair != nearLast[len(nearLast)-1] {
 			t.Errorf("%s: %q is not the near key of %q", task.ID, fk[0].Key, task.Key)
 		}
 		if right.Scenario != sample.ScenarioSimilarDigits || right.Expected.Outcome != sample.OutcomeCorrect || wrong.Expected.Outcome != sample.OutcomeError ||

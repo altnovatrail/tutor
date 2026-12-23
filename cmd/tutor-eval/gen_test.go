@@ -52,7 +52,7 @@ func TestGen(t *testing.T) {
 		args []string
 		says string
 	}{
-		{nil, "give sheets, near, fractions, workbook, paper, paper-words, paper-drawings, pages, words, words-cases, correct or letter"},
+		{nil, "give sheets, near, fractions, paper, paper-words, paper-drawings, pages, words, words-cases, correct or letter"},
 		{[]string{"tasks"}, `"tasks" is nothing gen makes`},
 		{[]string{"near", "-bank", bank}, "give -bank and -plan"},
 		{[]string{"near", "-tasks", "0", "-bank", "a", "-plan", "b"}, "0 tasks"},
@@ -136,23 +136,19 @@ func TestDrawStack(t *testing.T) {
 	}
 }
 
-// gen writes pages of the workbook as a new file that check passes, and refuses a run of
-// none or without its file.
+// gen writes the cases of a task from paper as a new file, and refuses a run of none or without its
+// file.
 func TestGenFiles(t *testing.T) {
 	dir := t.TempDir()
 	var out, errs bytes.Buffer
-	for _, c := range []struct{ kind, says string }{{"workbook", "2 pages of the seed 5"}} {
+	for _, c := range []struct{ kind, says string }{{"paper", "8 cases of the seed 5"}} {
 		path := filepath.Join(dir, c.kind+".json")
 		out.Reset()
-		if code := runGen([]string{c.kind, "-n", "2", "-seed", "5", "-file", path}, &out, &errs); code != exitOK || !strings.HasPrefix(out.String(), c.says) {
+		if code := runGen([]string{c.kind, "-n", "8", "-seed", "5", "-file", path}, &out, &errs); code != exitOK || !strings.HasPrefix(out.String(), c.says) {
 			t.Fatalf("gen %s = %d: %s%s", c.kind, code, out.String(), errs.String())
 		}
-		out.Reset()
-		if code := check([]string{path}, &out, &errs); code != exitOK {
-			t.Errorf("check of the generated %s = %d: %s%s", c.kind, code, out.String(), errs.String())
-		}
 		errs.Reset()
-		if code := runGen([]string{c.kind, "-n", "2", "-file", path}, &out, &errs); code != exitFail || !strings.Contains(errs.String(), "file exists") {
+		if code := runGen([]string{c.kind, "-n", "8", "-file", path}, &out, &errs); code != exitFail || !strings.Contains(errs.String(), "file exists") {
 			t.Errorf("gen %s over a file = %d: %s", c.kind, code, errs.String())
 		}
 	}
@@ -160,8 +156,8 @@ func TestGenFiles(t *testing.T) {
 		args []string
 		says string
 	}{
-		{[]string{"workbook"}, "give -file"},
-		{[]string{"workbook", "-n", "0", "-file", "x"}, "make at least one page"},
+		{[]string{"paper"}, "give -file"},
+		{[]string{"paper", "-n", "0", "-file", "x"}, "at least"},
 	} {
 		errs.Reset()
 		if code := runGen(c.args, &out, &errs); code != exitUsage || !strings.Contains(errs.String(), c.says) {

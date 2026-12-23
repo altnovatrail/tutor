@@ -37,7 +37,7 @@ func TestReadStyledSheet(t *testing.T) {
 	bankPath := es.GetTask().GetTutor().GetBank()
 	es.Task.Source = &evalv1.TaskReference_File{File: &evalv1.TaskFileSource{Bank: bankPath}}
 	released(t, es, trees)
-	rb, _, _, err := evalsample.NewReleases(trees).Of(ref(tag, bankPath))
+	rb, _, err := evalsample.NewReleases(trees).Of(ref(tag, bankPath))
 	if err != nil {
 		t.Fatal(err)
 	}

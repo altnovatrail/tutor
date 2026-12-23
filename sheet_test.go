@@ -15,6 +15,7 @@ import (
 
 	observationv1 "github.com/altnovatrail/spec/contracts/novatrail/observation/v1"
 
+	"github.com/altnovatrail/tutor/admission"
 	"github.com/altnovatrail/tutor/internal/reading"
 	"github.com/altnovatrail/tutor/provider"
 )
@@ -118,12 +119,29 @@ func TestReadSheetFails(t *testing.T) {
 	}
 }
 
+// Each kind of call chooses by its own prompt: with an entry of another prompt of the same capability
+// ahead of the sheet's, a sheet is still read by the pair that measured its prompt.
+func TestCallsChooseByPrompt(t *testing.T) {
+	saved := admission.Admitted
+	t.Cleanup(func() { admission.Admitted = saved })
+	other := saved[0]
+	other.Prompt, other.Models = "another prompt", other.Models[1:]
+	admission.Admitted = append([]admission.Entry{other}, saved...)
+	lib, opus, _ := readers(t)
+	if got := lib.ReadSheet(context.Background(), SheetReading{Route: platform, Task: sheetOf(), Crop: cropPNG(t, 40, 30)}); got.Outcome.Kind != Answered || len(got.Observations) != 2 || len(opus.asked) != 1 {
+		t.Errorf("the sheet: %+v, Opus asked %d", got.Outcome, len(opus.asked))
+	}
+	if _, _, err := lib.ChooseCall("voice", platform); err == nil {
+		t.Error("a call the library has none of is chosen")
+	}
+}
+
 // A task this reading does not read, and a crop that is no PNG, fail before any call.
 func TestReadSheetRefuses(t *testing.T) {
 	lib, opus, _ := readers(t)
 	crop := cropPNG(t, 40, 40)
 	tasks := map[string]func(*open.Task){
-		"a workbook":       func(t *open.Task) { t.Canvas.Kind = formatv0.CanvasKindWorkbook },
+		"another canvas":   func(t *open.Task) { t.Canvas.Kind = "a board" },
 		"a zone":           func(t *open.Task) { t.Items[0].AnswerSlots[0].Binding = formatv0.AnswerSlotBindingZone },
 		"two anywhere":     func(t *open.Task) { t.Items[0].AnswerSlots[0].Binding = formatv0.AnswerSlotBindingAnywhere },
 		"nothing anywhere": func(t *open.Task) { t.Items = t.Items[:1] },

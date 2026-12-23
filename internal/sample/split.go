@@ -8,6 +8,12 @@ import (
 // SplitFormat is the name a split's file declares in its "format" field.
 const SplitFormat = "tutor-split"
 
+// The parts of the measurement a sheet or a case of a set belongs to.
+const (
+	PartDev  = "dev"
+	PartTest = "test"
+)
+
 // Split divides the recorded sheets of the measurement into a development part, on which the
 // prompt, the journal and the rule of frames are tuned, and a test part, which is run once they are
 // frozen. It is made once, before the first change of the prompt, and is never rewritten: each

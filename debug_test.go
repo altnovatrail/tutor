@@ -155,7 +155,6 @@ func TestDebugRecordsModuleCalls(t *testing.T) {
 // Every kind of call of the library carries the mode of its route to each of its models, so that
 // no model is asked without its record; a reading's models carry their places, any other none.
 func TestDebugRecordsEveryKind(t *testing.T) {
-	admitWorkbook(t)
 	lib, _ := debugLibrary(t, `{}`)
 	d := &Debug{Record: func(DebugCall) {}}
 	r := platform

@@ -26,8 +26,7 @@ import (
 // stay as they are, and so does every file already there. The same seed draws the same sheets, to
 // the byte. With -png it also saves the pictures of each sheet it draws, in a directory of their
 // own, so that the author and the executor can look at them. It draws the sheets of a plan of parts
-// too: text, columns and drawings. With -workbook it draws the pages of the workbook instead, as
-// samples of the protocol too, into a directory of their own (drawPages).
+// too: text, columns and drawings.
 func runDraw(args []string, stdout, stderr io.Writer, now func() time.Time) int {
 	flags := flag.NewFlagSet("tutor-eval draw", flag.ContinueOnError)
 	var f sheetFlags
@@ -35,13 +34,9 @@ func runDraw(args []string, stdout, stderr io.Writer, now func() time.Time) int 
 	seed := flags.Uint64("seed", 1, "the number the hands of the drawn sheets come from")
 	shift := flags.Float64("shift", synth.SimilarShift, "how far toward the digit of its pair the answer's last digit of a sheet of the scenario similar-digits is drawn, from 0, the font's digit, to 1, its pair's")
 	stack := flags.Bool("stack", false, "write every fraction of a line of the sheets, as 8/3, stacked, its numerator running into the bar")
-	pngDir := flags.String("png", "", "also save the final picture of each sheet drawn and its frame before each erasure, as PNG, in this directory, out of git and not among the sheets; of the pages, the crops at 32 px, in synthetic or out of the work tree")
-	pagesFile := flags.String("workbook", "", "draw the pages of this file of the workbook, in place of sheets, into -dir, by default synthetic/ and the file's name")
+	pngDir := flags.String("png", "", "also save the final picture of each sheet drawn and its frame before each erasure, as PNG, in this directory, out of git and not among the sheets")
 	if code, ok := parse(flags, args, stderr); !ok {
 		return code
-	}
-	if set := given(flags); set["workbook"] {
-		return drawOwn(set, f.dir, *pagesFile, *seed, *pngDir, stdout, stderr)
 	}
 	if !f.usable("tutor-eval draw", stderr) {
 		return exitUsage
@@ -145,37 +140,6 @@ func runDraw(args []string, stdout, stderr io.Writer, now func() time.Time) int 
 		return exitFail
 	}
 	return exitOK
-}
-
-// drawOwn draws the pages of the workbook of a file, with the seed, into the directory given or
-// their file's (drawnDir), and the crops into pngDir when -png is given. It refuses the flags of
-// the sheets.
-func drawOwn(set map[string]bool, dir, file string, seed uint64, pngDir string, stdout, stderr io.Writer) int {
-	for _, name := range []string{"bank", "plan", "shift", "stack"} {
-		if set[name] {
-			_, _ = fmt.Fprintf(stderr, "tutor-eval draw: -%s is for the sheets, and -workbook draws its own file\n", name)
-			return exitUsage
-		}
-	}
-	if file == "" {
-		_, _ = fmt.Fprintln(stderr, "tutor-eval draw: name the file to draw")
-		return exitUsage
-	}
-	dir, err := drawnDirOf(dir, file, set["dir"])
-	if err == nil && set["png"] {
-		err = cropsDir(pngDir)
-		if err == nil && within(absolute(dir), absolute(pngDir)) {
-			err = fmt.Errorf("-png %s is among the samples of %s: give the crops a directory of their own", pngDir, dir)
-		}
-	}
-	if err != nil {
-		_, _ = fmt.Fprintf(stderr, "tutor-eval draw: %v\n", err)
-		return exitUsage
-	}
-	if !set["png"] {
-		pngDir = ""
-	}
-	return drawPages(drawFlags{file: file, dir: dir, seed: seed, pngDir: pngDir}, stdout, stderr)
 }
 
 // picturesDir refuses a directory for the pictures that is not named, that is the directory of the
@@ -298,12 +262,9 @@ func drawnRight(s *sample.Sample, sh *sample.PlanSheet, bank *sample.Bank) error
 }
 
 // sheetList names sheets by number, or says there are none.
-func sheetList(numbers []int) string { return listOf("sheet", numbers) }
-
-// listOf names sheets or pages by number, the noun given, or says there are none.
-func listOf(noun string, numbers []int) string {
+func sheetList(numbers []int) string {
 	if len(numbers) == 0 {
 		return "none"
 	}
-	return fmt.Sprintf("%s, %ss %s", count(len(numbers), noun), noun, sheets.Numbers(numbers))
+	return fmt.Sprintf("%s, sheets %s", count(len(numbers), "sheet"), sheets.Numbers(numbers))
 }

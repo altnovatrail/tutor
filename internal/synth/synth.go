@@ -204,9 +204,6 @@ type writer struct {
 	// lean is the digit the next line written draws leaning toward the digit of its pair, on a
 	// sheet of the scenario "similar-digits", or nil.
 	lean *lean
-	// flip is the place, among the characters of the next string written, of the digit it draws
-	// mirrored, in a box of the workbook, or nil.
-	flip *int
 	// stack is whether a fraction of a line, as 8/3, is written stacked, its numerator over the bar.
 	stack bool
 	// pointMs is the time between two points of a stroke.

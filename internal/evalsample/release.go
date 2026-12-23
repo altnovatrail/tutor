@@ -19,10 +19,10 @@ import (
 // names it by that file's digest.
 const OpenTasks = "eval/open-tasks.json"
 
-// ErrOtherFile is the error of a sample whose task's file at its tag is neither a bank of sheets nor
-// the workbook: a file of tasks of another kind, or of no tasks, whose samples the check of canvas's synthetic
-// samples does not read.
-var ErrOtherFile = errors.New("evalsample: the file of its task is neither a bank of sheets nor the workbook, and the runner reads samples of tutor's releases of only those")
+// ErrOtherFile is the error of a sample whose task's file at its tag is no bank of sheets: a file of
+// tasks of another kind, or of no tasks, whose samples the check of canvas's synthetic samples does
+// not read.
+var ErrOtherFile = errors.New("evalsample: the file of its task is no bank of sheets, and the runner reads samples of tutor's releases of only those")
 
 // tagPattern is the form of the tag of a release of tutor: a version of three numbers, which names
 // a folder of the trees and nothing above it.
@@ -34,64 +34,58 @@ var tagPattern = regexp.MustCompile(`^v[0-9]+\.[0-9]+\.[0-9]+$`)
 // so a bank changed since that release takes nothing from the samples made on it.
 type Releases struct {
 	Dir   string
-	files map[[2]string]any
+	files map[[2]string]*Bank
 	open  map[string]string
 }
 
 // NewReleases are the trees of tutor's tags under dir.
 func NewReleases(dir string) *Releases {
-	return &Releases{Dir: dir, files: map[[2]string]any{}, open: map[string]string{}}
+	return &Releases{Dir: dir, files: map[[2]string]*Bank{}, open: map[string]string{}}
 }
 
-// Of is the file of tasks that a sample's task reference names, at its tag: a bank of sheets or the
-// workbook, whose Source holds the tag and the digest of the tree's file of open tasks, so that the
-// file refuses a sample of another release or digest (Source.refuse). A reference to no release of
-// tutor, a tag of no version, or a file the tree does not hold, is refused as another task; a file
-// of another kind is ErrOtherFile. The error is a tree that is not there, which the recipe that
-// fetches the samples writes, or a file of the tree that cannot be read.
-func (rs *Releases) Of(ref *evalv1.TaskReference) (*Bank, *Workbook, *Refusal, error) {
+// Of is the bank of sheets that a sample's task reference names, at its tag, whose Source holds the
+// tag and the digest of the tree's file of open tasks, so that the file refuses a sample of another
+// release or digest (Source.refuse). A reference to no release of tutor, a tag of no version, or a
+// file the tree does not hold, is refused as another task; a file of another kind is ErrOtherFile.
+// The error is a tree that is not there, which the recipe that fetches the samples writes, or a
+// file of the tree that cannot be read.
+func (rs *Releases) Of(ref *evalv1.TaskReference) (*Bank, *Refusal, error) {
 	src := ref.GetTutor()
 	switch {
 	case src == nil:
-		return nil, nil, refuse(evalv1.Refusal_REFUSAL_OTHER_TASK, "its task is of no release of tutor"), nil
+		return nil, refuse(evalv1.Refusal_REFUSAL_OTHER_TASK, "its task is of no release of tutor"), nil
 	case !tagPattern.MatchString(src.GetTag()):
-		return nil, nil, refuse(evalv1.Refusal_REFUSAL_OTHER_TASK, "its task is of the tag %q, which is no release of tutor", src.GetTag()), nil
+		return nil, refuse(evalv1.Refusal_REFUSAL_OTHER_TASK, "its task is of the tag %q, which is no release of tutor", src.GetTag()), nil
 	case !fs.ValidPath(src.GetBank()) || src.GetBank() == ".":
-		return nil, nil, refuse(evalv1.Refusal_REFUSAL_OTHER_TASK, "its task is of %q, which is no file of tutor's tree", src.GetBank()), nil
+		return nil, refuse(evalv1.Refusal_REFUSAL_OTHER_TASK, "its task is of %q, which is no file of tutor's tree", src.GetBank()), nil
 	}
 	tag, at := src.GetTag(), src.GetBank()
 	open, err := rs.openDigest(tag)
 	if err != nil {
-		return nil, nil, nil, err
+		return nil, nil, err
 	}
 	key := [2]string{tag, at}
 	f, ok := rs.files[key]
 	if !ok {
 		data, err := rs.read(tag, at)
 		if errors.Is(err, fs.ErrNotExist) {
-			return nil, nil, refuse(evalv1.Refusal_REFUSAL_OTHER_TASK, "tutor %s has no file %s", tag, at), nil
+			return nil, refuse(evalv1.Refusal_REFUSAL_OTHER_TASK, "tutor %s has no file %s", tag, at), nil
 		}
 		if err != nil {
-			return nil, nil, nil, err
+			return nil, nil, err
 		}
 		if f, err = fileOf(at, data); err != nil {
-			return nil, nil, nil, fmt.Errorf("evalsample: %s of tutor %s: %w", at, tag, err)
+			return nil, nil, fmt.Errorf("evalsample: %s of tutor %s: %w", at, tag, err)
 		}
-		switch f := f.(type) {
-		case *Bank:
-			f.Tag, f.Open = tag, open
-		case *Workbook:
+		if f != nil {
 			f.Tag, f.Open = tag, open
 		}
 		rs.files[key] = f
 	}
-	switch f := f.(type) {
-	case *Bank:
-		return f, nil, nil, nil
-	case *Workbook:
-		return nil, f, nil, nil
+	if f != nil {
+		return f, nil, nil
 	}
-	return nil, nil, nil, ErrOtherFile
+	return nil, nil, ErrOtherFile
 }
 
 // openDigest is the digest of the file of open tasks of a tag's tree, which must be there.
@@ -117,20 +111,17 @@ func (rs *Releases) read(tag, at string) ([]byte, error) {
 	return root.ReadFile(at)
 }
 
-// fileOf is the file of tasks at the path given, by the format it declares: a *Bank or a *Workbook,
-// or nil for a file of another format.
-func fileOf(at string, data []byte) (any, error) {
+// fileOf is the bank at the path given, by the format it declares, or nil for a file of another
+// format.
+func fileOf(at string, data []byte) (*Bank, error) {
 	var head struct {
 		Format string `json:"format"`
 	}
 	if err := json.Unmarshal(data, &head); err != nil {
 		return nil, err
 	}
-	switch head.Format {
-	case sample.BankFormat:
+	if head.Format == sample.BankFormat {
 		return BankOf(at, data)
-	case sample.WorkbookFormat:
-		return WorkbookOf(at, data)
 	}
 	return nil, nil
 }

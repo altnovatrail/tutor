@@ -297,8 +297,8 @@ type sheetPlan struct {
 }
 
 // plan cuts the crops of a sheet that the run reads and makes its calls, but for their reader and
-// repeat. A sheet that shows no stroke has no crop, and no call: it goes to no model, as an empty box
-// of a workbook does not, and the run tells it with no h_med.
+// repeat. A sheet that shows no stroke has no crop, and no call: it goes to no model, and the run
+// tells it with no h_med.
 func plan(sh sheets.Chosen, reads Reads) (sheetPlan, error) {
 	s := sh.Sample
 	finished := render.Shown(s, math.MaxInt64)

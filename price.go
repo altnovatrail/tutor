@@ -20,7 +20,6 @@ import (
 	"github.com/altnovatrail/tutor/internal/reading"
 	"github.com/altnovatrail/tutor/internal/render"
 	"github.com/altnovatrail/tutor/internal/statement"
-	"github.com/altnovatrail/tutor/internal/workbook"
 	"github.com/altnovatrail/tutor/provider"
 )
 
@@ -51,23 +50,21 @@ func checkTextWithin(r provider.Request, most int) error {
 // tokens are the input and output tokens of a call of one model.
 type tokens struct{ in, out int64 }
 
-// Call is a kind of call of the library: the reading of a sheet and of a workbook page, the call of
-// the words, with the work and without it, and
-// the words after a correct answer, the finding of the tasks on the photo of a page from paper, and
-// of a task from paper the reading of its statement, the Check of the work on it, the tutor's
-// words beyond it and the drawing of grown-up mode, and the portrait's letter.
-// Each serves a capability with a prompt of its own, and an entry of the list admits it only when it
-// measured that prompt.
+// Call is a kind of call of the library: the reading of a sheet, the call of the words, with the
+// work and without it, and the words after a correct answer, the finding of the tasks on the photo
+// of a page from paper, and of a task from paper the reading of its statement, the Check of the
+// work on it, the tutor's words beyond it and the drawing of grown-up mode, and the portrait's
+// letter. Each serves a capability with a prompt of its own, and an entry of the list admits it
+// only when it measured that prompt.
 type Call string
 
 // The kinds of call of the library.
 const (
-	CallSheet    Call = "sheet"
-	CallWorkbook Call = "workbook"
-	CallWords    Call = "words"
-	CallHint     Call = "hint"
-	CallCorrect  Call = "correct"
-	CallFinding  Call = "finding"
+	CallSheet   Call = "sheet"
+	CallWords   Call = "words"
+	CallHint    Call = "hint"
+	CallCorrect Call = "correct"
+	CallFinding Call = "finding"
 	// The calls of a task from paper: its statement read for Recognise, the Check of the work, and
 	// the tutor's words of a rung put another way, without the work.
 	CallStatement Call = "statement"
@@ -100,8 +97,7 @@ type kind struct {
 
 // kinds are the kinds of call of the library. The expected tokens of the sheet, the words and the
 // words after a correct answer are those of the runs that admitted them, on the prompts they have
-// now. The workbook is on no entry of the list: its tokens are the averages of the runs that tried
-// its prompt now. The calls of a task from paper have them for each model of their cascade, so that
+// now. The calls of a task from paper have them for each model of their cascade, so that
 // api reserves all three attempts. The finding's are the averages of the run that admitted it, the
 // orientation before it counted in, and so are those of Haiku for the statement; Sonnet and Opus,
 // whom that run never needed, keep an estimate from the calls of the author's own pages. The
@@ -124,7 +120,7 @@ var kinds = map[Call]kind{
 	CallSheet: {
 		capability: admissionv0.CapabilityHandwritingReading,
 		prompt:     reading.Fingerprint(),
-		maxIn:      maxTextBytes + tokensOf(maxCropSide, 1),
+		maxIn:      maxTextBytes + tokensOf(maxCropSide),
 		maxOut:     reading.MaxOutputTokens,
 		pair:       true,
 		expected: map[string]tokens{
@@ -132,21 +128,10 @@ var kinds = map[Call]kind{
 			"claude-haiku-5-5": {in: 1354, out: 502},
 		},
 	},
-	CallWorkbook: {
-		capability: admissionv0.CapabilityHandwritingReading,
-		prompt:     workbook.Fingerprint(),
-		maxIn:      maxTextBytes + tokensOf(maxBoxSide, maxBoxes),
-		maxOut:     reading.MaxOutputTokens,
-		pair:       true,
-		expected: map[string]tokens{
-			"claude-opus-5-5":  {in: 1849, out: 1090},
-			"claude-haiku-5-5": {in: 1849, out: 1568},
-		},
-	},
 	CallWords: {
 		capability: admissionv0.CapabilitySolutionAnalysis,
 		prompt:     hint.Fingerprint(),
-		maxIn:      maxTextBytes + tokensOf(maxCropSide, 1),
+		maxIn:      maxTextBytes + tokensOf(maxCropSide),
 		maxOut:     wordsMaxOutput,
 		models:     1,
 		expected:   map[string]tokens{"claude-opus-5-5": {in: 2356, out: 437}},
@@ -161,7 +146,7 @@ var kinds = map[Call]kind{
 	CallCorrect: {
 		capability: admissionv0.CapabilityCorrectAnswerWords,
 		prompt:     correct.Fingerprint(),
-		maxIn:      maxTextBytes + tokensOf(maxCropSide, 1),
+		maxIn:      maxTextBytes + tokensOf(maxCropSide),
 		maxOut:     wordsMaxOutput,
 		models:     1,
 		expected:   map[string]tokens{"claude-opus-5-5": {in: 1371, out: 402}},
@@ -190,7 +175,7 @@ var kinds = map[Call]kind{
 	CallChecking: {
 		capability: admissionv0.CapabilityTaskChecking,
 		prompt:     checking.Fingerprint(),
-		maxIn:      maxTextBytes + 2*maxPhotoTokens + tokensOf(maxCropSide, 1),
+		maxIn:      maxTextBytes + 2*maxPhotoTokens + tokensOf(maxCropSide),
 		maxOut:     checking.MaxOutputTokens,
 		models:     3,
 		cascade:    true,
@@ -210,7 +195,7 @@ var kinds = map[Call]kind{
 	CallDrawing: {
 		capability: admissionv0.CapabilityDrawing,
 		prompt:     grownup.Fingerprint(),
-		maxIn:      grownup.MaxTextBytes + maxPhotoTokens + tokensOf(maxCropSide, 1),
+		maxIn:      grownup.MaxTextBytes + maxPhotoTokens + tokensOf(maxCropSide),
 		maxOut:     grownup.DefaultMaxOutputTokens,
 		models:     2,
 		cascade:    true,
@@ -249,8 +234,8 @@ func (k kind) asked(models []admission.Model) []admission.Model {
 	return models
 }
 
-// tokensOf are the tokens of the pictures of n crops of side pixels on each side (render.Tokens).
-func tokensOf(side, n int) int64 { return int64(n * render.Tokens(side, side)) }
+// tokensOf are the tokens of the picture of a crop of side pixels on each side (render.Tokens).
+func tokensOf(side int) int64 { return int64(render.Tokens(side, side)) }
 
 // CallPrice is what a call of a capability is expected to cost and can cost at most, in US dollars,
 // over every model of the entry the call asks — both readers of a pair, or the one reader of

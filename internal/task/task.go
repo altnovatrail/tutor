@@ -1,35 +1,29 @@
-// Package task gives each task of tutor's measurements — a task of a bank, solved on a sheet, or a
-// page of the workbook — the task of spec's module format 0.3 it is, with its checks:
-// formatv0.Task. module-kit takes a task of the format alone: its open view and that view's digest,
-// by which a sample of the eval protocol names its task, and the verdicts on an observation, by
-// which the runner gets the outcome and the trap of the truth of a sample's markup. tutor's banks
-// are not modules, and their files keep their own formats: the tasks are built here, by the kind of
-// each file's tasks.
+// Package task gives each task of tutor's measurements, a task of a bank, solved on a sheet, the
+// task of spec's module format 0.3 it is, with its checks: formatv0.Task. module-kit takes a task
+// of the format alone: its open view and that view's digest, by which a sample of the eval protocol
+// names its task, and the verdicts on an observation, by which the runner gets the outcome and the
+// trap of the truth of a sample's markup. tutor's banks are not modules, and their files keep their
+// own formats: the tasks are built here.
 package task
 
 import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"strings"
 
 	"github.com/altnovatrail/spec/types/formatv0"
 
 	"github.com/altnovatrail/tutor/internal/sample"
 )
 
-// WorkbookStatement is the statement of each page of the workbook: its file gives the items of a
-// page, and no statement.
-const WorkbookStatement = "Впиши ответы в окошки."
-
 // The closed fields that task.schema.json requires of every task and that a measurement has no use
 // for: no engine picks a task of tutor's by its skills, band or difficulty, and no module gives
-// them. A task's skill is the kind of its task — SkillWorkbook on a page —, its band Band and its
-// difficulty Difficulty. None of them is in the open view, so none changes its digest.
+// them. A task's skill is the kind of its task, its band Band and its difficulty Difficulty. None of
+// them is in the open view, so none changes its digest.
 const (
-	SkillWorkbook formatv0.SkillID = "workbook"
-	Band          formatv0.BandID  = "measurement"
-	Difficulty                     = 1
+	Band formatv0.BandID = "measurement"
+
+	Difficulty = 1
 )
 
 // File is a file of the measurement's tasks: the language of its texts, and its tasks in its order.
@@ -38,9 +32,9 @@ type File struct {
 	Tasks    []formatv0.Task
 }
 
-// Read reads a file of tasks by the format it declares — a bank or the workbook —, as
-// strictly as anywhere else, and builds its tasks. A bank whose key gives no number is refused: the
-// check of its sheet would have no key.
+// Read reads a file of tasks, a bank by the format it declares, as strictly as anywhere else, and
+// builds its tasks. A bank whose key gives no number is refused: the check of its sheet would have
+// no key.
 func Read(data []byte) (*File, error) {
 	var head struct {
 		Format string `json:"format"`
@@ -48,32 +42,19 @@ func Read(data []byte) (*File, error) {
 	if err := json.Unmarshal(data, &head); err != nil {
 		return nil, fmt.Errorf("not a JSON object: %w", err)
 	}
-	r := bytes.NewReader(data)
-	f := &File{}
-	switch head.Format {
-	case sample.BankFormat:
-		bank, err := sample.ReadBank(r)
-		if err != nil {
-			return nil, err
+	if head.Format != sample.BankFormat {
+		return nil, fmt.Errorf("format %q is not %q", head.Format, sample.BankFormat)
+	}
+	bank, err := sample.ReadBank(bytes.NewReader(data))
+	if err != nil {
+		return nil, err
+	}
+	f := &File{Language: formatv0.LanguageTag(sample.LangRussian)}
+	for i := range bank.Tasks {
+		if sample.KeyOf(bank.Tasks[i].Key) == "" {
+			return nil, fmt.Errorf("task %s: the key %q gives no number", bank.Tasks[i].ID, bank.Tasks[i].Key)
 		}
-		f.Language = formatv0.LanguageTag(sample.LangRussian)
-		for i := range bank.Tasks {
-			if sample.KeyOf(bank.Tasks[i].Key) == "" {
-				return nil, fmt.Errorf("task %s: the key %q gives no number", bank.Tasks[i].ID, bank.Tasks[i].Key)
-			}
-			f.Tasks = append(f.Tasks, Sheet(&bank.Tasks[i]))
-		}
-	case sample.WorkbookFormat:
-		wb, err := sample.ReadWorkbook(r)
-		if err != nil {
-			return nil, err
-		}
-		f.Language = formatv0.LanguageTag(sample.LangRussian)
-		for i := range wb.Pages {
-			f.Tasks = append(f.Tasks, Page(&wb.Pages[i]))
-		}
-	default:
-		return nil, fmt.Errorf("format %q is not %q or %q", head.Format, sample.BankFormat, sample.WorkbookFormat)
+		f.Tasks = append(f.Tasks, Sheet(&bank.Tasks[i]))
 	}
 	return f, nil
 }
@@ -111,55 +92,6 @@ func SheetItem(key string) formatv0.Item {
 		Binding: formatv0.AnswerSlotBindingAnywhere,
 		Check:   formatv0.Check{Kind: formatv0.CheckKindNumber, Key: &key},
 	}}}
-}
-
-// Page is a page of the workbook, workbook-01 for the first: WorkbookStatement, a workbook, and an
-// item to each of the page's, a line of its text with a box for each "[ ]", its pieces of text
-// trimmed, as the format's vectors write a line. Each box has its check: number, or fraction with
-// its form, and the trap values. The format wants a solution of a task whose items have verdicts,
-// and the workbook's file gives none: the solution is each item's line with the keys in its boxes.
-// The page is one as sample.ReadWorkbook takes it, with a box to each "[ ]" of an item's text: Page
-// panics on an item whose boxes do not match its text.
-func Page(p *sample.WorkbookPage) formatv0.Task {
-	items := make([]formatv0.Item, len(p.Items))
-	solution := make([]string, len(p.Items))
-	for i, it := range p.Items {
-		if n := strings.Count(it.Text, sample.BoxMark); n != len(it.Boxes) {
-			panic(fmt.Sprintf("task: page %d, item %d has %d boxes, but its text shows %d", p.Number, i+1, len(it.Boxes), n))
-		}
-		var line []formatv0.LinePart
-		line, solution[i] = lineOf(it)
-		items[i] = formatv0.Item{Line: line}
-	}
-	return closed(formatv0.Task{
-		ID:        formatv0.TaskID(fmt.Sprintf("workbook-%02d", p.Number)),
-		Statement: paragraphs(WorkbookStatement),
-		Canvas:    formatv0.Canvas{Kind: formatv0.CanvasKindWorkbook},
-		Items:     items,
-		Solution:  paragraphs(solution...),
-	}, SkillWorkbook)
-}
-
-// lineOf is the line of an item of the workbook — pieces of its text, and a box for each
-// sample.BoxMark with the check of the item's box in its place — and the text of the line with the
-// key of each box in its place.
-func lineOf(it sample.WorkbookItem) ([]formatv0.LinePart, string) {
-	var parts []formatv0.LinePart
-	var solved strings.Builder
-	for i, piece := range strings.Split(it.Text, sample.BoxMark) {
-		if i > 0 {
-			box := formatv0.LinePartBindingBox
-			c := it.Boxes[i-1].Check.Format()
-			parts = append(parts, formatv0.LinePart{Binding: &box, Check: &c})
-			solved.WriteString(it.Boxes[i-1].Check.Key)
-		}
-		solved.WriteString(piece)
-		if piece = strings.TrimSpace(piece); piece != "" {
-			text := formatv0.Text(piece)
-			parts = append(parts, formatv0.LinePart{Text: &text})
-		}
-	}
-	return parts, solved.String()
 }
 
 // closed gives a task the closed fields that every task has: its skill, Band and Difficulty.

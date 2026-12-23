@@ -19,7 +19,6 @@ import (
 	"github.com/altnovatrail/tutor/internal/paperwords"
 	"github.com/altnovatrail/tutor/internal/reading"
 	"github.com/altnovatrail/tutor/internal/statement"
-	"github.com/altnovatrail/tutor/internal/workbook"
 	"github.com/altnovatrail/tutor/provider/claude/catalog"
 )
 
@@ -149,9 +148,8 @@ var (
 
 // Every entry of the platform's list names a model an adapter calls, at an effort it takes, none
 // that needs 30-day retention, and the report that admitted it or, at the stage author, the author's
-// word with its last day; a reading of a sheet or of a workbook page is a pair, Opus first, with
-// the prompt the reading has now, so that a new prompt fails
-// here until it is measured.
+// word with its last day; a reading of a sheet is a pair, Opus first, with the prompt
+// it has now, so that a new prompt fails here until it is measured.
 func TestAdmitted(t *testing.T) {
 	for _, f := range listFaults(Admitted) {
 		t.Error(f)
@@ -247,11 +245,11 @@ func TestAdmitted(t *testing.T) {
 	// An entry by the author's word has no report but the word, its day and its last day, holds the
 	// stage author alone, and is a fault once that day has passed.
 	word := Evidence{Word: "the author's word", Date: "2026-11-17", Until: "2027-01-17"}
-	page := Entry{Capability: admissionv0.CapabilityHandwritingReading, Models: []Model{opus, haiku}, Stage: StageAuthor, Report: word, Prompt: workbook.Fingerprint()}
-	if f := listFaultsOn([]Entry{page}, "2027-01-17"); len(f) != 0 {
+	sheet := Entry{Capability: admissionv0.CapabilityHandwritingReading, Models: []Model{opus, haiku}, Stage: StageAuthor, Report: word, Prompt: reading.Fingerprint()}
+	if f := listFaultsOn([]Entry{sheet}, "2027-01-17"); len(f) != 0 {
 		t.Errorf("a good entry by the author's word has faults on its last day: %v", f)
 	}
-	if f := listFaultsOn([]Entry{page}, "2027-01-18"); len(f) != 1 || !strings.Contains(f[0], "take it off the list") {
+	if f := listFaultsOn([]Entry{sheet}, "2027-01-18"); len(f) != 1 || !strings.Contains(f[0], "take it off the list") {
 		t.Errorf("a word past its last day: %v", f)
 	}
 	for name, change := range map[string]func(*Entry){
@@ -259,13 +257,13 @@ func TestAdmitted(t *testing.T) {
 		"a report too":   func(e *Entry) { e.Report.SHA256 = strings.Repeat("ab", 32) },
 		"no last day":    func(e *Entry) { e.Report.Until = "" },
 		"no day":         func(e *Entry) { e.Report.Date = "" },
-		"a page of one":  func(e *Entry) { e.Models = []Model{haiku} },
+		"one reader":     func(e *Entry) { e.Models = []Model{haiku} },
 		"a report with a last day": func(e *Entry) {
 			e.Report = Evidence{Set: "s", File: "f", SHA256: strings.Repeat("ab", 32), Date: "2026-11-17", Until: "2027-01-17"}
 		},
 		"Haiku first": func(e *Entry) { e.Models = []Model{haiku, opus} },
 	} {
-		e := page
+		e := sheet
 		change(&e)
 		if len(listFaultsOn([]Entry{e}, "2026-11-17")) == 0 {
 			t.Errorf("by the author's word, %s: no fault", name)
@@ -346,15 +344,13 @@ func listFaultsOn(list []Entry, today string) []string {
 		if e.Capability == admissionv0.CapabilityLearnerSummary && (len(e.Models) != 1 || e.Prompt != letter.Fingerprint()) {
 			out = append(out, fmt.Sprintf("entry %d of the letter: %d models, prompt %s, theirs now %s", i, len(e.Models), e.Prompt, letter.Fingerprint()))
 		}
-		// A reading is of a sheet or of a workbook page, by a pair, each with its prompt now. A call of a
+		// A reading is of a sheet, by a pair, with its prompt now. A call of a
 		// task from paper is a cascade of one to three attempts.
 		cascade := len(e.Models) >= 1 && len(e.Models) <= 3
 		if e.Capability == admissionv0.CapabilityHandwritingReading {
-			pair := e.Prompt == reading.Fingerprint() || e.Prompt == workbook.Fingerprint()
 			strongFirst := len(e.Models) == 2 && e.Models[0].ID == "claude-opus-5-5"
-			if !pair || !strongFirst {
-				out = append(out, fmt.Sprintf("entry %d of reading: %d models, prompt %s, the readings' now %s and %s", i, len(e.Models), e.Prompt,
-					reading.Fingerprint(), workbook.Fingerprint()))
+			if e.Prompt != reading.Fingerprint() || !strongFirst {
+				out = append(out, fmt.Sprintf("entry %d of reading: %d models, prompt %s, theirs now %s", i, len(e.Models), e.Prompt, reading.Fingerprint()))
 			}
 		}
 		if e.Capability == admissionv0.CapabilityTaskFinding && (!cascade || e.Prompt != finding.Fingerprint()) {

@@ -3,8 +3,6 @@ package synth
 import (
 	"math"
 	"slices"
-
-	"github.com/altnovatrail/tutor/internal/sample"
 )
 
 // SimilarShift is how far toward the digit of its pair the digit of a sheet of the scenario
@@ -14,10 +12,15 @@ import (
 // is not drawn again.
 const SimilarShift = 0.1
 
-// Similar is the digit of a digit's pair, and false for a digit of no pair or no digit at all: the
-// pairs of digits a hand writes alike, each the other's (sample.PairOf), so the digit of a key
-// and the digit of its near key, which a sheet of the near set mixes.
-func Similar(r rune) (rune, bool) { return sample.PairOf(r) }
+// similarDigits are the pairs of digits a hand writes alike, each the other's.
+var similarDigits = map[rune]rune{'1': '7', '7': '1', '4': '9', '9': '4', '3': '8', '8': '3', '5': '6', '6': '5'}
+
+// Similar is the digit of a digit's pair, and false for a digit of no pair or no digit at all: so
+// the digit of a key and the digit of its near key, which a sheet of the near set mixes.
+func Similar(r rune) (rune, bool) {
+	s, ok := similarDigits[r]
+	return s, ok
+}
 
 // SimilarDigit is the digit a sheet of the scenario "similar-digits" draws shifted in its answer
 // line: the last digit of the line, by its place among the characters of the line, and the digit

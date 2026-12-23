@@ -84,9 +84,8 @@ func TestPatterns(t *testing.T) {
 		got  []string
 		want any
 	}{
-		{"canvas kinds", []string{"handwriting_sheet", "workbook"}, at(t, common, "$defs", "canvas", "properties", "kind", "enum")},
+		{"canvas kinds", []string{"handwriting_sheet"}, at(t, common, "$defs", "canvas", "properties", "kind", "enum")},
 		{"grids", []string{"squares", "lines", "dots"}, at(t, common, "$defs", "canvas", "properties", "grid", "enum")},
-		{"line bindings", []string{"box"}, at(t, task, "$defs", "line_part", "properties", "binding", "enum")},
 	} {
 		if want := enum(t, c.want); !slices.Equal(c.got, want) {
 			t.Errorf("%s: %v here, %v in spec's format", c.name, c.got, want)

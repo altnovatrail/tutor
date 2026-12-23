@@ -70,7 +70,7 @@ func CallKind(log []byte) string {
 }
 
 // Records are the log of a run of a kind of call read back: the run, its items, which are the
-// sheets of the run or the pages of the workbook (ReadItems), and its calls in the order they were
+// sheets of the run or the cases of a set (ReadItems), and its calls in the order they were
 // made, each as the kind's own record, and how the run ended, or nil when the log stops before the
 // end.
 type Records[R, S, C any] struct {
@@ -89,7 +89,7 @@ func ReadRecords[R, S, C any](r io.Reader, callKind, name string) (*Records[R, S
 }
 
 // ReadItems is ReadRecords for a kind whose items are records of another kind than "sheet", as the
-// pages of the workbook are, "page": a record of the kind of item goes to the Sheets of the
+// cases of a call of the library are, "case": a record of the kind of item goes to the Sheets of the
 // log, and one of the other kind has no place in it.
 func ReadItems[R, S, C any](r io.Reader, callKind, name, item string) (*Records[R, S, C], error) {
 	var l Records[R, S, C]

@@ -1,7 +1,7 @@
 // Package protocol is spec's eval protocol in tutor's code: the package novatrail.eval.v1, whose
 // messages Sample and Report are the sample file and the runner's report. It reads and writes their
-// files, folds a history of writing into the strokes a sheet shows, and holds the rules of a
-// workbook's boxes and of snapping that the device and the runner share. The groups of strokes and
+// files, folds a history of writing into the strokes a sheet shows, and holds the rule of
+// snapping that the device and the runner share. The groups of strokes and
 // the crop are internal/lines' and internal/render's, and their tests pass spec's vectors too.
 //
 // The messages are the generated code of the module github.com/altnovatrail/spec/contracts, at the
