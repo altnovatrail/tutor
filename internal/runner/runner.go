@@ -25,6 +25,8 @@ const (
 	MaxOutputTokens = 16000
 	// callTimeout is how long one call may take, as on the board.
 	callTimeout = 10 * time.Minute
+	// servedTimeout is how long a call of the library may take, with every model of its cascade.
+	servedTimeout = 3 * callTimeout
 )
 
 // Config is a configuration of a model that a run asks: a Claude model at an effort level,
@@ -139,15 +141,51 @@ type Step struct {
 	In, Out, WorstIn int64
 	Call             Call
 	Note             any
+	// MaxOut is the most output tokens of the call, for a kind whose bound is its own; 0 is
+	// MaxOutputTokens.
+	MaxOut int64
+}
+
+// Served is a call the library makes itself, through its whole path — the request it builds, the
+// cascade of its models and its checks —, rather than the runner by one request. Its step gives the
+// call alone: its price is the library's.
+type Served interface {
+	Call
+	// Price is what the call is expected to cost and the most it can cost, in US dollars.
+	Price() (expected, worst float64)
+	// Do makes the call, each model of it asked through ask, and gives what it came to, its cost
+	// that of every model asked. The error is a provider's refusal (Refusal), and nothing else.
+	Do(ctx context.Context, ask Asker) (Outcome, error)
+}
+
+// maxOut is the most output tokens of the step's call.
+func (st Step) maxOut() int64 {
+	if st.MaxOut > 0 {
+		return st.MaxOut
+	}
+	return MaxOutputTokens
+}
+
+// Expected is what the step's call is expected to cost.
+func (st Step) Expected() float64 {
+	if s, ok := st.Call.(Served); ok {
+		usd, _ := s.Price()
+		return usd
+	}
+	return st.Config.Cost(st.In, st.Out)
 }
 
 // Worst is the most the step's call can cost: its most input tokens, or the expected ones if the
 // kind gave fewer, each at the higher of the input's price and that of a write to the cache for 5
 // minutes, which a request that caches its instructions pays for them on a miss, and the most
-// a call may write.
+// the call may write; of a call the library makes, the library's worst.
 func (st Step) Worst() float64 {
+	if s, ok := st.Call.(Served); ok {
+		_, worst := s.Price()
+		return worst
+	}
 	m := st.Config.Model
-	return (float64(max(st.WorstIn, st.In))*max(m.Input, m.Write5m) + float64(MaxOutputTokens)*m.Output) / 1e6
+	return (float64(max(st.WorstIn, st.In))*max(m.Input, m.Write5m) + float64(st.maxOut())*m.Output) / 1e6
 }
 
 // Call is what a kind says of a call of its run.
@@ -208,6 +246,8 @@ type Head struct {
 	// runner's report.
 	Runner, ModuleKit string
 	Refused           []Refused
+	// Stub is whether the stub answers the run: no rule of admission takes its log.
+	Stub bool
 }
 
 // Run is a run as its kind planned it: the record that tells the run, the first line of its log,
@@ -222,6 +262,9 @@ type Run struct {
 	// Refused are the samples the run refuses, which its record names; the command that plans the
 	// run sets them.
 	Refused []Refused
+	// Stub is whether the stub answers the run, which its record tells; the command that starts the
+	// run sets it.
+	Stub bool
 }
 
 // Estimate is what the run is expected to take.
@@ -232,14 +275,14 @@ func (r *Run) Estimate() Estimate {
 			continue
 		}
 		e.Calls++
-		e.USD += st.Config.Cost(st.In, st.Out)
+		e.USD += st.Expected()
 		e.WorstUSD += st.Worst()
 	}
 	return e
 }
 
 // Result is how a run ended: the calls it made and what they cost, and why it stopped short, if it
-// did: the cap, or an interruption.
+// did: the cap, an interruption, or a provider's refusal.
 type Result struct {
 	Calls    int     `json:"calls"`
 	SpentUSD float64 `json:"spent_usd"`
@@ -256,7 +299,10 @@ type End struct {
 // Do runs the steps in order, asking each call of ask, and logs every answer to log as it comes:
 // the run's record first, then those of its items, one each step, and the end. Before each call it
 // reserves the call's worst case: a call that could take what the run has spent past maxUSD is not
-// started, and the run stops there. A context that ends stops the run too. A failed call is logged
+// started, and the run stops there. A context that ends stops the run too, and so does a provider's
+// refusal for a limit or of the key, which every later call would meet: its call is not logged, so
+// that the rest of the run asks it again; nor is a call the interruption cut off. Any other failed
+// call is logged
 // with its error and counts as an answer, and its tokens are billed; a call whose bill is not known
 // counts at its worst. The error is a log that cannot be written: the run stops then, since an
 // answer it cannot keep is lost. The time of the run and of its calls is that of now: time.Now in
@@ -296,7 +342,18 @@ func (r *Run) steps(ctx context.Context, ask Asker, maxUSD float64, w *writer, d
 			res.Stopped = fmt.Sprintf("%s: $%.4f spent of $%.2f, and the next call can cost up to $%.4f", StoppedByCap, res.SpentUSD, maxUSD, worst)
 			break
 		}
-		o := call(ctx, ask, st, now)
+		o, err := call(ctx, ask, st, now)
+		if err != nil {
+			res.SpentUSD += o.CostUSD
+			res.Stopped = fmt.Sprintf("the provider: %v", err)
+			break
+		}
+		if ctx.Err() != nil && o.Error != "" {
+			// The interruption cut the call off: it is no answer, and the rest of the run asks it again.
+			res.SpentUSD += o.CostUSD
+			res.Stopped = "interrupted"
+			break
+		}
 		if !o.NotAsked {
 			res.Calls++
 		}
@@ -309,7 +366,7 @@ func (r *Run) steps(ctx context.Context, ask Asker, maxUSD float64, w *writer, d
 
 func (r *Run) head(at time.Time, maxUSD float64) Head {
 	tutor, moduleKit := Versions()
-	return Head{Time: at, MaxUSD: maxUSD, Estimate: r.Estimate(), Runner: tutor, ModuleKit: moduleKit, Refused: r.Refused}
+	return Head{Time: at, MaxUSD: maxUSD, Estimate: r.Estimate(), Runner: tutor, ModuleKit: moduleKit, Refused: r.Refused, Stub: r.Stub}
 }
 
 // Done is what a log of a run that stopped short holds of it: how many of its steps it came to,
@@ -337,8 +394,31 @@ func (r *Run) RestEstimate(done Done) Estimate {
 // stays; a log that ended whole, one whose last line is cut off, one that broke off before its
 // items were written and one that holds more steps than the run has are refused.
 func (r *Run) Done(log []byte) (Done, error) {
+	d, end, err := r.held(log)
+	if err == nil && end != nil && end.Stopped == "" {
+		err = errors.New("the log has its end: the run did not stop short, and there is no rest to ask")
+	}
+	return d, err
+}
+
+// Whole tells whether a log of this run, held to it as Done holds one, came to its end, and how it
+// ended: every step made, and nothing that stopped it. The error is of a log of another run.
+func (r *Run) Whole(log []byte) (Result, bool, error) {
+	d, end, err := r.held(log)
+	if err != nil || end == nil || end.Stopped != "" {
+		return Result{Calls: d.Calls, SpentUSD: d.SpentUSD}, false, err
+	}
+	if d.Steps != len(r.Steps) {
+		return end.Result, false, fmt.Errorf("the log ended with %d of the run's %d steps", d.Steps, len(r.Steps))
+	}
+	return end.Result, true, nil
+}
+
+// held reads what a log holds of this run and its end, or none, as Done tells.
+func (r *Run) held(log []byte) (Done, *End, error) {
+	var ended *End
 	if len(log) == 0 || log[len(log)-1] != '\n' {
-		return Done{}, errors.New("the log is empty, or its last line is cut off: a log the run broke off while writing it is trimmed to its last whole line first")
+		return Done{}, nil, errors.New("the log is empty, or its last line is cut off: a log the run broke off while writing it is trimmed to its last whole line first")
 	}
 	lines := bytes.Split(log[:len(log)-1], []byte("\n"))
 	d := Done{Size: int64(len(log))}
@@ -349,17 +429,17 @@ func (r *Run) Done(log []byte) (Done, error) {
 	_ = json.Unmarshal(lines[0], &told)
 	want, err := json.Marshal(r.Record(r.head(told.Time, told.MaxUSD)))
 	if err != nil {
-		return d, err
+		return d, nil, err
 	}
 	if !bytes.Equal(lines[0], want) {
-		return d, errors.New("the record of the run in the log is not this run's: it was planned with other flags, sheets or prompt")
+		return d, nil, errors.New("the record of the run in the log is not this run's: it was planned with other flags, sheets or prompt")
 	}
 	if len(lines) < 1+len(r.Items) {
-		return d, fmt.Errorf("the log holds %d of the run's %d items and no call: start the run anew", len(lines)-1, len(r.Items))
+		return d, nil, fmt.Errorf("the log holds %d of the run's %d items and no call: start the run anew", len(lines)-1, len(r.Items))
 	}
 	for i, it := range r.Items {
 		if err := same(lines[1+i], it); err != nil {
-			return d, fmt.Errorf("line %d of the log is not the run's item %d: the sheets are not those of the log", 2+i, 1+i)
+			return d, nil, fmt.Errorf("line %d of the log is not the run's item %d: the sheets are not those of the log", 2+i, 1+i)
 		}
 	}
 	rest := lines[1+len(r.Items):]
@@ -373,23 +453,26 @@ func (r *Run) Done(log []byte) (Done, error) {
 			Usage
 		}
 		if err := json.Unmarshal(line, &rec); err != nil {
-			return d, fmt.Errorf("line %d of the log is not a record: %w", n, err)
+			return d, nil, fmt.Errorf("line %d of the log is not a record: %w", n, err)
 		}
 		if rec.Kind == "end" {
 			var end End
-			if err := json.Unmarshal(line, &end); err != nil || end.Stopped == "" || i != len(rest)-1 {
-				return d, errors.New("the log has its end: the run did not stop short, and there is no rest to ask")
+			if err := json.Unmarshal(line, &end); err != nil || i != len(rest)-1 {
+				return d, nil, fmt.Errorf("the log has its end at line %d, amid its records", n)
 			}
+			ended = &end
 			d.Size -= int64(len(line) + 1)
+			// The models a refused call asked before the refusal are in the end's sum alone.
+			d.SpentUSD = max(d.SpentUSD, end.SpentUSD)
 			break
 		}
 		if i == len(r.Steps) {
-			return d, fmt.Errorf("the log holds more steps than the run has, %d", len(r.Steps))
+			return d, nil, fmt.Errorf("the log holds more steps than the run has, %d", len(r.Steps))
 		}
 		st := r.Steps[i]
 		if st.Call == nil {
 			if err := same(line, st.Note); err != nil {
-				return d, fmt.Errorf("line %d of the log is not the note of the run's step %d", n, 1+i)
+				return d, nil, fmt.Errorf("line %d of the log is not the note of the run's step %d", n, 1+i)
 			}
 		} else {
 			// The step's request is built again, as the run built it, for what its kind keeps of it;
@@ -397,7 +480,7 @@ func (r *Run) Done(log []byte) (Done, error) {
 			_, _ = st.Call.Request()
 			o := Outcome{NotAsked: rec.NotAsked, Answer: rec.Answer, Error: rec.Error, Usage: rec.Usage}
 			if err := same(line, st.Call.Record(o)); err != nil {
-				return d, fmt.Errorf("line %d of the log is not the record of the run's step %d", n, 1+i)
+				return d, nil, fmt.Errorf("line %d of the log is not the record of the run's step %d", n, 1+i)
 			}
 			if !o.NotAsked {
 				d.Calls++
@@ -406,7 +489,7 @@ func (r *Run) Done(log []byte) (Done, error) {
 		d.SpentUSD += rec.CostUSD
 		d.Steps++
 	}
-	return d, nil
+	return d, ended, nil
 }
 
 // same tells, by an error, whether a line of a log is the record v, byte for byte.
@@ -418,12 +501,27 @@ func same(line []byte, v any) error {
 	return err
 }
 
-func call(ctx context.Context, ask Asker, st Step, now func() time.Time) Outcome {
+// Refusal tells whether an error is a provider's refusal that every later call would meet: a limit,
+// a balance or billing, or the key.
+func Refusal(err error) bool {
+	var limit *provider.LimitError
+	return errors.As(err, &limit) || errors.Is(err, provider.ErrKeyRefused)
+}
+
+func call(ctx context.Context, ask Asker, st Step, now func() time.Time) (Outcome, error) {
+	if s, ok := st.Call.(Served); ok {
+		ctx, cancel := context.WithTimeout(ctx, servedTimeout)
+		defer cancel()
+		start := now()
+		o, err := s.Do(ctx, ask)
+		o.LatencyMs = now().Sub(start).Milliseconds()
+		return o, err
+	}
 	req, err := st.Call.Request()
 	if err != nil {
-		return Outcome{NotAsked: true, Error: err.Error()}
+		return Outcome{NotAsked: true, Error: err.Error()}, nil
 	}
-	req.MaxOutputTokens, req.Effort, req.NoThinking = MaxOutputTokens, st.Config.Effort, st.Config.NoThinking
+	req.MaxOutputTokens, req.Effort, req.NoThinking = st.maxOut(), st.Config.Effort, st.Config.NoThinking
 	ctx, cancel := context.WithTimeout(ctx, callTimeout)
 	defer cancel()
 	start := now()
@@ -437,6 +535,9 @@ func call(ctx context.Context, ask Asker, st Step, now func() time.Time) Outcome
 		o.CacheWriteTokens += w.Tokens
 	}
 	o.CostUSD = st.Config.CostOf(resp)
+	if Refusal(err) {
+		return o, err
+	}
 	if err != nil {
 		o.Error = err.Error()
 		if !provider.Billed(resp, err) {
@@ -445,10 +546,10 @@ func call(ctx context.Context, ask Asker, st Step, now func() time.Time) Outcome
 			o.CostUSD = st.Worst()
 			o.Error += "; the call is counted at the most it could cost"
 		}
-		return o
+		return o, nil
 	}
 	o.Answer = resp.JSON
-	return o
+	return o, nil
 }
 
 // writer writes the records of the log, a JSON object a line, and keeps the first error.

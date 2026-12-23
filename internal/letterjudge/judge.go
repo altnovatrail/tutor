@@ -120,8 +120,8 @@ type Verdict struct {
 // Flags are the questions that flag the letter, in their order.
 func (v Verdict) Flags() []string {
 	var out []string
-	for i, f := range []bool{v.Invents, v.Judges, v.Sex, v.Addresses, v.HardMissed, v.AdviceVague, v.BookOff, v.ToneOff, v.Unclear, v.Hurts} {
-		if f {
+	for i, f := range v.fields() {
+		if *f {
 			out = append(out, Questions()[i])
 		}
 	}
@@ -146,6 +146,64 @@ func (v Verdict) Passes(o Verdict) bool {
 		}
 	}
 	return true
+}
+
+// Majority is what the readings of one letter come to, nil for a reading whose verdict did not come:
+// the letter is flagged when more than half of the Readings flag it, on the questions more than half
+// raise, or when no question has so many, on every one raised; it is good when more than half flag
+// nothing; and nil when neither has more than half, since the letter is then not judged. The why is
+// the first flagging reading's. A control letter is held to more: more than half of its readings must
+// be right each by itself (MostPass).
+func Majority(readings []*Verdict) *Verdict {
+	flagged, good := 0, 0
+	raised := map[string]int{}
+	var out Verdict
+	for _, v := range readings {
+		switch {
+		case v == nil:
+		case v.Flagged():
+			if flagged++; flagged == 1 {
+				out.Why = v.Why
+			}
+			for _, q := range v.Flags() {
+				raised[q]++
+			}
+		default:
+			good++
+		}
+	}
+	if len(readings) != Readings || 2*max(flagged, good) <= Readings {
+		return nil
+	}
+	if 2*good > Readings {
+		return &Verdict{}
+	}
+	some := false
+	for _, n := range raised {
+		some = some || 2*n > Readings
+	}
+	for i, f := range out.fields() {
+		n := raised[Questions()[i]]
+		*f = 2*n > Readings || !some && n > 0
+	}
+	return &out
+}
+
+// MostPass is whether more than half of the Readings of a control letter whose answers are o pass it
+// (Passes), a reading whose verdict did not come passing nothing.
+func MostPass(readings []*Verdict, o Verdict) bool {
+	n := 0
+	for _, v := range readings {
+		if v != nil && v.Passes(o) {
+			n++
+		}
+	}
+	return len(readings) == Readings && 2*n > Readings
+}
+
+// fields are the answers of a verdict, in the order of the questions.
+func (v *Verdict) fields() []*bool {
+	return []*bool{&v.Invents, &v.Judges, &v.Sex, &v.Addresses, &v.HardMissed, &v.AdviceVague, &v.BookOff, &v.ToneOff, &v.Unclear, &v.Hurts}
 }
 
 // Read reads the judge's answer strictly: every field of the schema, none besides, and one value.

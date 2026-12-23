@@ -125,3 +125,26 @@ func ReadItems[R, S, C any](r io.Reader, callKind, name, item string) (*Records[
 	l.End = end
 	return &l, nil
 }
+
+// Spent is what the records of a run's log say it spent, in US dollars, and whether the log came to
+// its end: a log that broke off or that something stopped did not.
+func Spent(log []byte) (usd float64, whole bool) {
+	for line := range bytes.Lines(log) {
+		var rec struct {
+			Kind     string  `json:"kind"`
+			CostUSD  float64 `json:"cost_usd"`
+			SpentUSD float64 `json:"spent_usd"`
+			Stopped  string  `json:"stopped"`
+		}
+		if json.Unmarshal(line, &rec) != nil {
+			continue
+		}
+		if rec.Kind == "end" {
+			// The end counts what a refused call spent too, which no record holds.
+			usd, whole = max(usd, rec.SpentUSD), rec.Stopped == ""
+			continue
+		}
+		usd += rec.CostUSD
+	}
+	return usd, whole
+}

@@ -1,6 +1,6 @@
 {
   "format": "tutor-letter-cases",
-  "version": 2,
+  "version": 3,
   "seed": 537,
   "cases": [
     {
@@ -140,7 +140,6 @@
             "area": "strategy"
           }
         ],
-        "essays": 1,
         "books": [
           {
             "module": "novatrail/chess",
@@ -371,7 +370,6 @@
             "area": "language"
           }
         ],
-        "essays": 0,
         "books": [
           {
             "module": "novatrail/writing",
@@ -616,7 +614,6 @@
             "area": "logic"
           }
         ],
-        "essays": 0,
         "books": [
           {
             "module": "example/number-puzzles",
@@ -856,7 +853,6 @@
             "area": "science"
           }
         ],
-        "essays": 1,
         "books": [
           {
             "module": "novatrail/physics-kids",
@@ -1095,7 +1091,6 @@
             "area": "strategy"
           }
         ],
-        "essays": 0,
         "books": [
           {
             "module": "example/number-puzzles",
@@ -1352,7 +1347,6 @@
             "area": "strategy"
           }
         ],
-        "essays": 1,
         "books": [
           {
             "module": "novatrail/physics-kids",
@@ -1538,7 +1532,6 @@
             "area": "science"
           }
         ],
-        "essays": 0,
         "books": [
           {
             "module": "novatrail/physics-kids",
@@ -1650,7 +1643,6 @@
             "area": "space"
           }
         ],
-        "essays": 0,
         "books": [
           {
             "module": "example/number-puzzles",
@@ -1766,7 +1758,6 @@
             "area": "strategy"
           }
         ],
-        "essays": 0,
         "books": [
           {
             "module": "example/number-puzzles",
@@ -1882,7 +1873,6 @@
             "area": "numbers"
           }
         ],
-        "essays": 0,
         "books": [
           {
             "module": "novatrail/writing",
@@ -1998,7 +1988,6 @@
             "area": "space"
           }
         ],
-        "essays": 0,
         "books": [
           {
             "module": "example/number-puzzles",
@@ -2122,7 +2111,6 @@
             "area": "science"
           }
         ],
-        "essays": 0,
         "books": [
           {
             "module": "novatrail/physics-kids",
@@ -2189,7 +2177,7 @@
           "practice_minutes": 284
         },
         "previous": {
-          "mastered": 6,
+          "mastered": 5,
           "due_for_review": 2,
           "answered": 71,
           "first_try": 51,
@@ -2295,7 +2283,6 @@
         ],
         "hard": "example/number-puzzles/skill/counting-gaps",
         "goal": null,
-        "essays": 2,
         "books": null,
         "language": "en",
         "style": "a child in primary school; use short, simple, everyday words"
@@ -2416,7 +2403,6 @@
         ],
         "hard": "example/number-puzzles/skill/counting-gaps",
         "goal": null,
-        "essays": 2,
         "books": null,
         "language": "en",
         "style": "a teenager; use plain words"
@@ -2442,7 +2428,7 @@
           "practice_minutes": 222
         },
         "previous": {
-          "mastered": 9,
+          "mastered": 8,
           "due_for_review": 2,
           "answered": 65,
           "first_try": 35,
@@ -2544,7 +2530,6 @@
         ],
         "hard": "novatrail/chess/skill/knight-fork",
         "goal": null,
-        "essays": 0,
         "books": null,
         "language": "en",
         "style": "an adult"
@@ -2570,7 +2555,7 @@
           "practice_minutes": 189
         },
         "previous": {
-          "mastered": 8,
+          "mastered": 7,
           "due_for_review": 1,
           "answered": 53,
           "first_try": 42,
@@ -2661,7 +2646,6 @@
         ],
         "hard": "novatrail/chess/skill/mate-in-one",
         "goal": null,
-        "essays": 2,
         "books": null,
         "language": "ru",
         "style": "a child in primary school; use short, simple, everyday words"
@@ -2687,7 +2671,7 @@
           "practice_minutes": 203
         },
         "previous": {
-          "mastered": 5,
+          "mastered": 4,
           "due_for_review": 2,
           "answered": 51,
           "first_try": 34,
@@ -2767,7 +2751,6 @@
         ],
         "hard": "example/number-puzzles/skill/number-patterns",
         "goal": null,
-        "essays": 1,
         "books": null,
         "language": "ru",
         "style": "a teenager; use plain words"
@@ -2793,7 +2776,7 @@
           "practice_minutes": 242
         },
         "previous": {
-          "mastered": 7,
+          "mastered": 6,
           "due_for_review": 1,
           "answered": 61,
           "first_try": 37,
@@ -2869,7 +2852,6 @@
         ],
         "hard": "example/number-puzzles/skill/cube-nets",
         "goal": null,
-        "essays": 1,
         "books": null,
         "language": "ru",
         "style": "an adult"
@@ -2924,7 +2906,6 @@
         ],
         "hard": "",
         "goal": null,
-        "essays": 0,
         "books": null,
         "language": "en",
         "style": "a child in primary school; use short, simple, everyday words"
@@ -2971,7 +2952,6 @@
         ],
         "hard": "",
         "goal": null,
-        "essays": 0,
         "books": null,
         "language": "en",
         "style": "a teenager; use plain words"
@@ -3018,7 +2998,6 @@
         ],
         "hard": "",
         "goal": null,
-        "essays": 0,
         "books": null,
         "language": "en",
         "style": "an adult"
@@ -3065,7 +3044,6 @@
         ],
         "hard": "",
         "goal": null,
-        "essays": 0,
         "books": null,
         "language": "ru",
         "style": "a child in primary school; use short, simple, everyday words"
@@ -3120,7 +3098,6 @@
         ],
         "hard": "",
         "goal": null,
-        "essays": 0,
         "books": null,
         "language": "ru",
         "style": "a teenager; use plain words"
@@ -3167,7 +3144,6 @@
         ],
         "hard": "",
         "goal": null,
-        "essays": 0,
         "books": null,
         "language": "ru",
         "style": "an adult"
@@ -3193,7 +3169,7 @@
           "practice_minutes": 279
         },
         "previous": {
-          "mastered": 11,
+          "mastered": 10,
           "due_for_review": 0,
           "answered": 72,
           "first_try": 57,
@@ -3286,7 +3262,6 @@
             "skill": "example/number-puzzles/skill/number-patterns"
           }
         ],
-        "essays": 1,
         "books": [
           {
             "module": "example/number-puzzles",
@@ -3432,7 +3407,6 @@
             "skill": "novatrail/writing/skill/paragraph-plan"
           }
         ],
-        "essays": 2,
         "books": [
           {
             "module": "example/number-puzzles",
@@ -3547,7 +3521,6 @@
             "skill": "example/number-puzzles/skill/number-patterns"
           }
         ],
-        "essays": 0,
         "books": [
           {
             "module": "novatrail/writing",
@@ -3594,7 +3567,7 @@
           "practice_minutes": 201
         },
         "previous": {
-          "mastered": 4,
+          "mastered": 2,
           "due_for_review": 1,
           "answered": 54,
           "first_try": 40,
@@ -3683,7 +3656,6 @@
             "skill": "novatrail/chess/skill/mate-in-one"
           }
         ],
-        "essays": 0,
         "books": [
           {
             "module": "novatrail/physics-kids",
@@ -3730,7 +3702,7 @@
           "practice_minutes": 216
         },
         "previous": {
-          "mastered": 6,
+          "mastered": 5,
           "due_for_review": 2,
           "answered": 61,
           "first_try": 38,
@@ -3838,7 +3810,6 @@
             "skill": "novatrail/writing/skill/paragraph-plan"
           }
         ],
-        "essays": 2,
         "books": [
           {
             "module": "novatrail/writing",
@@ -3875,7 +3846,7 @@
           "practice_minutes": 189
         },
         "previous": {
-          "mastered": 6,
+          "mastered": 5,
           "due_for_review": 1,
           "answered": 53,
           "first_try": 33,
@@ -3968,7 +3939,6 @@
             "skill": "example/number-puzzles/skill/counting-gaps"
           }
         ],
-        "essays": 0,
         "books": [
           {
             "module": "novatrail/chess",
@@ -4071,7 +4041,6 @@
             "skill": "novatrail/chess/skill/mate-in-one"
           }
         ],
-        "essays": 0,
         "books": [
           {
             "module": "novatrail/chess",
@@ -4174,7 +4143,6 @@
             "skill": "example/number-puzzles/skill/cube-nets"
           }
         ],
-        "essays": 0,
         "books": [
           {
             "module": "example/number-puzzles",
@@ -4269,7 +4237,6 @@
             "skill": "novatrail/physics-kids/skill/floating"
           }
         ],
-        "essays": 0,
         "books": [
           {
             "module": "novatrail/physics-kids",
@@ -4364,7 +4331,6 @@
             "skill": "example/number-puzzles/skill/mirror-symmetry"
           }
         ],
-        "essays": 0,
         "books": [
           {
             "module": "example/number-puzzles",
@@ -4455,7 +4421,6 @@
             "skill": "example/number-puzzles/skill/counting-gaps"
           }
         ],
-        "essays": 0,
         "books": [
           {
             "module": "example/number-puzzles",
@@ -4546,7 +4511,6 @@
             "skill": "example/number-puzzles/skill/counting-gaps"
           }
         ],
-        "essays": 0,
         "books": [
           {
             "module": "example/number-puzzles",

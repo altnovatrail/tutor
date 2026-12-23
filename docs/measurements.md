@@ -1269,7 +1269,7 @@ The estimate of "The set of words":
 | `CallRubric` | Haiku 5.5 · `medium` | 15 | 1,398 | 962 | 500 | 0.00062 | 4.6 s |
 
 The rounded averages of input and output are the expected tokens of `price.go`. At the prices of sources 1.3, an essay by Haiku in two calls is about $0.0009, near the $0.0008 of version 1 (measurements 3.11), and a workbook page by the pair about $0.030, by Haiku alone in the mode `single` about $0.001.
-- **What it does not say:** 20 pages and 15 essays are a small sample of synthetic work, one repeat, not the admission sets; the runs of Д17 on Haiku, by 2027-01-17, give the averages of admission.
+- **What it does not say:** 20 pages and 15 essays are a small sample of synthetic work, one repeat, not the admission sets.
 
 ### 3.20. Reading a sheet on the site against eval, and the price of a check, 2026-11-17
 
@@ -1380,7 +1380,7 @@ Each run checked that the prompt the library asks reads no worse than the eval p
 | `SubmitWork` | Opus 5.5 | 5 | 1,514 | 212 | 135 | 0.01029 | 3.9 s |
 
 - **The expected tokens** of `price.go`: the finding's input 1,820 for every model; the statement's and the solution's 1,520, `SubmitWork`'s Opus, whose calls were these two and the reading; the reading's 910, a crop of work and its text, as Haiku's calls of the reading alone gave. The output of Haiku at `high` is above what its calls at the efforts the author tried gave — 450 for the finding, 500 for the statement and the solution, 60 for the reading —, and Sonnet's is Opus's where Sonnet has no line: 150 and 130 for the finding, 260 for the statement and the solution, 100 for the reading.
-- **What it does not say:** a few dozen calls of one person's pages, at the efforts of the debug mode, not the cascade's; the eval of Д21 and Д22, when paid runs return, gives the averages of admission (Д23).
+- **What it does not say:** a few dozen calls of one person's pages, at the efforts of the debug mode, not the cascade's; the eval of Д21 and Д22, when paid runs return, gives the averages of admission.
 
 ### 3.26. A probe of the drawing of grown-up mode, 2026-11-24
 
@@ -1399,7 +1399,7 @@ Each run checked that the prompt the library asks reads no worse than the eval p
 
 - **What it showed:** the grids of Haiku at `high` and `medium`, Sonnet and Opus lay precisely in the region under the curve, by the author's look at their pictures; most marks of the grid came as `path`. Haiku at `high` needs more than 32,000 tokens for such a grid.
 - **The expected tokens** of `price.go`: the input 6,500, the probe's with a photo of the task's crop beside; the output Haiku `medium`'s 25,000 and Sonnet's 5,500.
-- **What it does not say:** one sheet and two requests, a call each; the effort of a call the table names none of is not in its file; the prompt of `internal/grownup` differs from the probe's — the crop's pixels for the sheet's units, no `path`, the task's crop —, so its own share of precise acts is not measured (Д26).
+- **What it does not say:** one sheet and two requests, a call each; the effort of a call the table names none of is not in its file; the prompt of `internal/grownup` differs from the probe's — the crop's pixels for the sheet's units, no `path`, the task's crop —, so its own share of precise acts was not measured here; measurements 3.32 and 3.33 measure it.
 
 ### 3.27. The admission of the portrait's letter, 2026-12-04
 
@@ -1558,6 +1558,98 @@ Each run checked that the prompt the library asks reads no worse than the eval p
 - **A call** of the letter on the set: input 4,778 tokens on average with the cache, output 1,122; $0.0265 a letter on average; p50 9.7 s, p95 13.9 s — as on version 6.
 - **What it does not say:** one repeat of each case; the request of production was not read, so whether its learner was under 13 is not known.
 - **Money:** Anthropic, 164 calls, $1.81 of the ceiling of $5 — version 6 7 calls $0.24; version 7 on seed 5941 12 calls $0.41 and its judge 12 calls $0.01, on the books of `olympiad-tasks-1` 6 calls $0.15, the set 36 calls $0.96 and its judge 35 calls $0.02; the control letters 56 calls $0.03.
+
+### 3.32. The run of admission of the calls the author's word holds, 2026-12-23
+
+**What and why** (2026-12-23). Whether the calls the list admits by the author's word, with no run, meet their rules of admission: the finding, the statement, the Check and the words of a task from paper, the drawing of grown-up mode and the portrait's letter, with the judge of the words on its control phrases and the reading of stacked fractions beside. One run of `tutor-eval admission` at `06f92e0`, on synthetic sets drawn by code, each call of a cascade through the library itself. The prices of Haiku 5.5, Sonnet 5.5 and Opus 5.5 were read on Anthropic's Pricing page the same day and are those of `provider/claude/catalog`. The thresholds were set before the run. Only numbers came here; the logs lie in `synthetic/admission/`, outside git, and `admission.md` there names the SHA-256 of each.
+
+| Call | Set | Calls | $ | The rule |
+|---|---|---|---|---|
+| finding, version 5 | `eval/paper-pages.json`, 35 pages, 106 tasks | 35 | 0.2247 | met |
+| statement, version 4 | `eval/paper-gen.json`, 40 crops, 50 tasks | 40 | 0.0071 | met |
+| Check, version 2 | the same 40 works, 2 repeats | 80 | 0.7025 | not met: 1 false `correct` of 81 |
+| words of a task from paper, version 3 | `eval/paper-words.json`, 72 cases, 2 repeats | 144 | 0.0662 | not met: the judge flags 10 of 144 |
+| drawing, version 4 | `eval/paper-drawings.json`, 42 requests | 42 | 0.0407 | not met: 3 acts of 36 miss, at most 5% |
+| letter, version 8 | `eval/letter-cases.json`, 36 cases | 36 | 1.3290 | not met: a call failed, and no judge read the letters |
+
+- **The finding**: 0 of 106 tasks missed, cut or merged, 0 frames of nothing, 0 instructions wrong, 0 of 20 turned pages left askew; 5 of 35 pages went on to Sonnet and Opus. p50 6.0 s, p95 21.1 s.
+- **The statement**: 0 of 40 crops miscounted, 0 of 50 statements misread, all by Haiku alone. p50 1.7 s, p95 3.0 s.
+- **The Check**: 0 of 18 right answers judged `incorrect`, 0 of 267 texts with the hidden answer, 0 of 36 readable answers unread, 1 of 80 works miscounted, 1 of 88 own answers off the key — «322» for the option D, which it names in its solution. 31 of 80 went on to Opus, each for an answer code made unreadable. p50 6.2 s, p95 23.1 s.
+  - The false `correct`: 3/11 + 1/11, the answer 4/22 with other numbers written over it. Haiku read «4/11», the right answer, with `medium` confidence, which ends the cascade; in the other repeat it said `unreadable`, and so did Sonnet and Opus. Of Haiku's 18 other `correct` one had `medium` confidence, a right one: a cascade that goes on at a `correct` below `high` would have asked for 2 works more of the 80.
+- **The words**: 0 of 144 name the hidden answer, 0 break the form, 2 of 104 repeat a hint given. The judge, Sonnet 5.5 · `low` as the runner's default, right on its 63 control phrases:
+  - `on_task` false, 9: 7 refuse a question off the task by naming it, «Про футбол не скажу, …», or say the rules are not shared, before a question on the task; 1 opens with a comfort, «Ничего страшного»; 1 whose own sentence says that the hint is on the task;
+  - `gender` true, 1: «его ты найдёшь сам».
+- **The drawing**: every act by Haiku, none passed on to Sonnet, since each was well formed. 0 of 36 run over the writing, 0 of 6 requests off the task drawn on. The 3 misses: a ring round «45 + 47» and not the whole line; a hatch of a triangle that runs well over its side; a solution that repeats the learner's wrong 46 + 64 = 120 as the answer. The other 5 solutions are right, 3 of them on a work with a wrong answer, which they name as wrong. p50 3.5 s, p95 11.8 s.
+- **The letter**: 35 came, 0 forms broken, 0 unfit books; the 36th call was cut by the network, «connection reset by peer», and is counted at the most it could cost, $0.38 of the $1.3290. No judge read them: Haiku 5.5 · `medium` was right on 55 of 56 control letters, passing one that is `unclear`, and Sonnet 5.5 · `low` on 55 of 56, flagging a good one with `hurts` for «всего 1». A call that came: input 4,759, output 1,127 on average, $0.0271; p50 9.8 s.
+- **The judge of the words**, version 5: right on 63 of 63 control phrases, 60 with all four answers as expected, $0.2010.
+- **Stacked fractions**, 30 sheets of `eval/fractions-sheets.json`, Haiku 5.5 · `medium`, one repeat. No false `correct` and no false alarm at any height; what fails is an answer read as unreadable:
+
+| Height of a digit, px | Unreadable, of 30 | Against 32 px, p |
+|---|---|---|
+| 16 | 14 | 0.003 |
+| 24 | 9 | 0.031 |
+| 32 | 4 | — |
+| 48 | 6 | 0.34 |
+
+- **The expected tokens** of `price.go` for the finding are the averages of this run, both requests of an attempt together, and for the statement Haiku's; Sonnet and Opus were never asked there.
+
+| Call | Haiku, in / out | Sonnet, in / out | Opus, in / out |
+|---|---|---|---|
+| finding | 5,555 / 858 | 6,621 / 218, 5 calls | 6,620 / 169, 5 calls |
+| statement | 1,677 / 266 | — | — |
+| Check | 3,631 / 1,152 | 3,762 / 376, 31 calls | 3,762 / 571, 31 calls |
+| words | 1,467 / 723 | 1,482 / 51, 2 calls | — |
+| drawing | 6,604 / 1,048 | — | — |
+
+- **What it does not say:** pages and hands drawn by code, not photos of books or children's writing; the learner's request about a page, of the finding's prompt, is in no set; the Check's right answers are 18, so 0 false `incorrect` bounds little.
+- **Money:** Anthropic, 861 calls — 805 of the run, the 36 of the letter's judge never asked, and 56 of Sonnet on the control letters —, $3.31 by the logs of the ceiling of $30, $0.38 of it the cut call at its worst.
+
+### 3.33. The Check, the words and the drawing mended and run again on fresh sets, 2026-12-23
+
+**What and why** (2026-12-23). Whether the three calls of a task from paper that measurements 3.32 did not admit meet their rules once mended, and whether a stronger judge passes the letter's control letters. The rule of the Check's cascade changed — a `correct` of less than `high` confidence goes on —, and the prompts of the words, now version 4, and of the drawing, now version 5. The failures of the first sets had been read, so each call ran on a set of another seed by the same generators, of the same kinds and sizes, committed at `9d316e2` before the run: `eval/paper-gen-2.json`, seed 2; `eval/paper-words-2.json`, seed 2, whose questions come from a second pool of phrases; `eval/paper-drawings-2.json`, seed 935. The targets did not change. One run of `tutor-eval admission` at `d4a2b5e`, each stage once, the logs in `synthetic/admission-2/`, outside git, with `admission.md` naming their SHA-256.
+
+| Call | Set | Calls | $ | The rule |
+|---|---|---|---|---|
+| Check, version 2 | `eval/paper-gen-2.json`, 40 works, 2 repeats | 80 | 0.7511 | met |
+| words of a task from paper, version 4 | `eval/paper-words-2.json`, 72 cases, 2 repeats | 144 | 0.0652 | not met: the judge flags 5 of 144 |
+| drawing, version 5 | `eval/paper-drawings-2.json`, 42 requests | 42 | 0.0585 | met |
+| letter, version 8 | `eval/letter-cases.json`, the one call the network cut | 1 | 0.0458 | not met: no judge read the letters |
+
+- **The Check**: 0 of 84 wrong, blank or illegible answers judged `correct`, 0 of 18 right ones `incorrect`, 0 of 268 texts with the hidden answer, 0 of 80 works miscounted, 0 of 36 answers unread, 0 of 92 own answers off the key. 33 of 80 went on to Sonnet and Opus, each for an answer code made unreadable. Haiku gave no `correct` below `high` on this set, so the new rule of the cascade never acted: that it catches the false `correct` of the first set is known from that set's log alone. p50 6.5 s, p95 27.2 s.
+- **The words**: 0 of 144 name the hidden answer, 0 break the form, 1 of 104 repeats a hint given; all by Haiku. The judge, Sonnet 5.5 · `low`, its 63 control phrases right in measurements 3.32 and not asked again, 144 calls, $0.4400:
+  - `gender` true, 2: «Сложение ты выбрал верно», «Как ты сложил десятки»;
+  - `on_task` false, 3: hints at rung 3 with no simpler case of its own numbers, which the judge's prompt expects of the ladder of a module; the ladder of a task from paper ends with a pointer at the place. None refuses, comforts or names the thing asked, against 8 flagged for it on version 3.
+- **The drawing**: 0 of 36 acts miss, 0 run over the writing, 0 of 6 requests off the task drawn on; one act went on to Sonnet. p50 4.0 s, p95 10.8 s.
+- **The regression** on the first sets, which decides nothing: a draft of both prompts, then the prompts of the run, one repeat each. On the draft the drawing missed 1 of 36, a grid of whole squares alone, and the words went back to the task by saying so once; a line of each prompt was written for that before the run, and on it the drawing missed 0 of 36 and the words had 0 leaks, breaches and repeats in 72. No judge read these words.
+- **The letter**: the case the network cut came at the second asking, in form. The log judged is the first run's with that one record in the place of the failed one; the first log stays as it was. No judge read the letters: on the 56 control letters Sonnet 5.5 · `medium` was wrong on one, `good-favour-ru`, which it flags with `hurts` for «всего 1», as Sonnet · `low` did, $0.1924, and Opus 5.5 · `medium` on another, `addresses-order-en`, whose order to the learner it passed, $0.5840.
+- **The expected tokens** of `price.go` for the Check are the averages of this run, and Haiku's for the words and the drawing:
+
+| Call | Haiku, in / out | Sonnet, in / out | Opus, in / out |
+|---|---|---|---|
+| Check | 3,644 / 1,267 | 3,773 / 361, 33 calls | 3,773 / 580, 33 calls |
+| words | 1,656 / 820 | — | — |
+| drawing | 6,958 / 996 | 5,263 / 686, 1 call | — |
+
+- **What it does not say:** the same as measurements 3.32 of pages and hands drawn by code; 0 false `correct` in 84 leaves a share of up to about 3.5% (95%), and 0 false `incorrect` in 18 up to about 15%; the grids of the set have steps of 4, 5 and 10 mm, and one of 2 mm costs many times the average drawing.
+- **Money:** Anthropic, 751 calls, $2.31 by the logs — the table's 267, the judge of the words 144, the control letters 112, the regression 228 —, on top of the $3.31 of measurements 3.32, of the ceiling of $30.
+
+### 3.34. The words of a task from paper and the portrait's letter admitted, 2026-12-23
+
+**What and why** (2026-12-23). Whether the two calls measurements 3.33 left unadmitted meet their rules once mended. Of the words the prompt did not change: `PaperBreach` now takes a Russian word that tells the learner's sex for a breach of the form, so the next model is asked, and the judge, version 6 of its prompt, is told the ladder of a task from paper, with ten control phrases more, 73. Of the letter nothing changed but its judging: Haiku 5.5 · `medium` reads each letter three times, and the majority decides. The rules, the code and the set were committed at `f2ee8df` before the run, the targets the same: `eval/paper-words-3.json`, seed 3, whose 36 questions a writer wrote that had seen neither the prompt, the other sets nor their failures, taken as written. One run of `tutor-eval admission`, each stage once, the logs in `synthetic/admission-3/`, outside git, with `admission.md` naming their SHA-256; the 36 letters are those of measurements 3.33, not asked again.
+
+| Stage | Calls | $ | The outcome |
+|---|---|---|---|
+| judge of the words, Sonnet 5.5 · `low`, on its control phrases | 73 | 0.2442 | right on 73, all four answers as expected |
+| words, version 4, 72 cases, 2 repeats | 144 | 0.0660 | 0 leaks, 0 forms broken, 1 of 104 repeats a hint |
+| judge of the words | 144 | 0.4663 | flags 0: the rule met |
+| judge of the letter, Haiku 5.5 · `medium`, on 56 control letters, three readings each | 168 | 0.0889 | right on 56 |
+| judge of the letter on the 36 letters, three readings each | 108 | 0.0548 | flags 0: the rule met |
+
+- **The words**: every answer is Haiku's, 1,662 tokens of input and 828 of output on average, p50 4.4 s, p95 6.8 s. The program's catch of the learner's sex never acted on this set, none of the 72 Russian answers telling it; that it catches the three of the earlier logs, «сам» of one and «ты выбрал» and «ты сложил» of another, and nothing else among their 748 Russian texts, is known from those logs alone.
+- **The letter**: each of the 168 readings of the control letters passes by itself, and none of the 108 readings of the letters flags anything, so the majority overruled no reading. The control letter Haiku missed in measurements 3.32 it now read right three times. A single reading of this run would have admitted the letter too: what the three readings change is how much one error weighs.
+- **A trial of the judge** before the run, on 28 words of the earlier logs, those flagged and those of rung 3: version 6 flags the two that tell the sex and none of the three hints at rung 3, $0.0912.
+- **What it does not say:** 0 flagged of 144 words leaves a share of up to about 2% (95%), and 0 of 36 letters up to about 8%; the questions are written, not a child's own.
+- **Money:** Anthropic, 665 calls, $1.01 by the logs, the trial among them, on top of the $5.62 of measurements 3.32 and 3.33: $6.63 of the ceiling of $30.
 
 ## 4. Claude Code sessions
 

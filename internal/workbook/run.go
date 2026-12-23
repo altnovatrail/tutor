@@ -223,7 +223,7 @@ func New(part, file, dir string, seed uint64, pages []*evalsample.Page, readers 
 	}
 	r.Record = func(h runner.Head) any {
 		return RunRecord{Kind: "run", CallKind: CallKind, Time: h.Time, Part: part, File: file, Dir: dir, Seed: seed, Readers: records, Repeats: repeats, Reads: read.Names(),
-			MaxUSD: h.MaxUSD, Estimate: h.Estimate, Prompt: Fingerprint(), PromptVersion: Version, Runner: h.Runner, ModuleKit: h.ModuleKit, Refused: h.Refused}
+			MaxUSD: h.MaxUSD, Estimate: h.Estimate, Stub: h.Stub, Prompt: Fingerprint(), PromptVersion: Version, Runner: h.Runner, ModuleKit: h.ModuleKit, Refused: h.Refused}
 	}
 	add := func(rd Reader, rep int, p planned, c Condition, digit int) {
 		st := &step{Call: Call{Page: p.page.Number, Condition: c, Reader: rd.Name, Repeat: rep, Digit: digit}, page: p.page, cells: p.cells[digit]}
@@ -313,6 +313,7 @@ type (
 		Reads         []string        `json:"reads"`
 		MaxUSD        float64         `json:"max_usd"`
 		Estimate      runner.Estimate `json:"estimate"`
+		Stub          bool            `json:"stub,omitempty"`
 		Prompt        string          `json:"prompt"`
 		PromptVersion int             `json:"prompt_version"`
 		// Runner and ModuleKit are the versions of the build that ran, and Refused the samples it

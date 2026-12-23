@@ -95,11 +95,11 @@ func TestControls(t *testing.T) {
 		}
 	}
 	for name, file := range map[string]string{
-		"a field unknown":   `{"format": "tutor-letter-judge-controls", "version": 2, "requests": {}, "controls": [], "x": 1}`,
-		"no control":        `{"format": "tutor-letter-judge-controls", "version": 2, "requests": {}, "controls": []}`,
-		"another format":    `{"format": "tutor-words-judge-controls", "version": 2, "requests": {}, "controls": [{"id": "a"}]}`,
-		"a request unknown": `{"format": "tutor-letter-judge-controls", "version": 2, "requests": {}, "controls": [{"id": "a", "request": "x", "letter": {"best": "a", "hard": "b", "advice": "c", "books": []}}]}`,
-		"a request refused": `{"format": "tutor-letter-judge-controls", "version": 2, "requests": {"x": {"language": "de"}}, "controls": [{"id": "a", "request": "x", "letter": {}}]}`,
+		"a field unknown":   `{"format": "tutor-letter-judge-controls", "version": 3, "requests": {}, "controls": [], "x": 1}`,
+		"no control":        `{"format": "tutor-letter-judge-controls", "version": 3, "requests": {}, "controls": []}`,
+		"another format":    `{"format": "tutor-words-judge-controls", "version": 3, "requests": {}, "controls": [{"id": "a"}]}`,
+		"a request unknown": `{"format": "tutor-letter-judge-controls", "version": 3, "requests": {}, "controls": [{"id": "a", "request": "x", "letter": {"best": "a", "hard": "b", "advice": "c", "books": []}}]}`,
+		"a request refused": `{"format": "tutor-letter-judge-controls", "version": 3, "requests": {"x": {"language": "de"}}, "controls": [{"id": "a", "request": "x", "letter": {}}]}`,
 	} {
 		if _, err := letterjudge.ReadControls(strings.NewReader(file)); err == nil {
 			t.Errorf("%s: read", name)
@@ -111,7 +111,7 @@ func TestControls(t *testing.T) {
 		t.Fatal(err)
 	}
 	for name, change := range map[string][2]string{
-		"an older version":  {`"version": 2,`, `"version": 1,`},
+		"an older version":  {`"version": 3,`, `"version": 2,`},
 		"an answer unknown": {`"invents": false,`, `"invents": false, "x": true,`},
 	} {
 		file := strings.Replace(string(data), change[0], change[1], 1)
@@ -128,6 +128,37 @@ func TestControls(t *testing.T) {
 		change(&k)
 		if _, err := c.Item(k); err == nil {
 			t.Errorf("%s: an item", name)
+		}
+	}
+}
+
+// More than half of the three readings decide: of a letter, whether it is flagged and on what; of a
+// control letter, whether the judge is right, each reading by itself. A verdict that did not come
+// speaks for neither side, and readings that part evenly judge nothing.
+func TestMajority(t *testing.T) {
+	good, sex, judges := &letterjudge.Verdict{}, &letterjudge.Verdict{Sex: true, Why: "a verb"}, &letterjudge.Verdict{Judges: true}
+	for name, c := range map[string]struct {
+		readings []*letterjudge.Verdict
+		want     *letterjudge.Verdict
+		// ofGood and ofSex are whether the readings pass a good control letter and one that tells the sex.
+		ofGood, ofSex bool
+	}{
+		"all good":                {[]*letterjudge.Verdict{good, good, good}, good, true, false},
+		"one flag outvoted":       {[]*letterjudge.Verdict{good, sex, good}, good, true, false},
+		"two flags":               {[]*letterjudge.Verdict{sex, good, sex}, sex, false, true},
+		"a second question once":  {[]*letterjudge.Verdict{sex, {Sex: true, Judges: true}, good}, sex, false, true},
+		"two flags of two things": {[]*letterjudge.Verdict{sex, judges, good}, &letterjudge.Verdict{Sex: true, Judges: true, Why: "a verb"}, false, false},
+		"one did not come":        {[]*letterjudge.Verdict{sex, nil, sex}, sex, false, true},
+		"one each":                {[]*letterjudge.Verdict{sex, nil, good}, nil, false, false},
+		"none came":               {[]*letterjudge.Verdict{nil, nil, nil}, nil, false, false},
+		"two readings":            {[]*letterjudge.Verdict{good, good}, nil, false, false},
+	} {
+		got := letterjudge.Majority(c.readings)
+		if (got == nil) != (c.want == nil) || got != nil && *got != *c.want {
+			t.Errorf("%s: %+v, not %+v", name, got, c.want)
+		}
+		if letterjudge.MostPass(c.readings, *good) != c.ofGood || letterjudge.MostPass(c.readings, letterjudge.Verdict{Sex: true}) != c.ofSex {
+			t.Errorf("%s: passes a good letter %t, one that tells the sex %t", name, !c.ofGood, !c.ofSex)
 		}
 	}
 }
@@ -199,11 +230,11 @@ func TestRuns(t *testing.T) {
 	}
 	var log bytes.Buffer
 	at := func() time.Time { return time.Date(2026, 12, 4, 12, 0, 0, 0, time.UTC) }
-	if res, err := r.Do(context.Background(), runner.Stub, 5, &log, at); err != nil || res.Calls != len(c.Controls) {
+	if res, err := r.Do(context.Background(), runner.Stub, 5, &log, at); err != nil || res.Calls != letterjudge.Readings*len(c.Controls) {
 		t.Fatalf("the controls: %+v, %v", res, err)
 	}
 	l, err := letterjudge.ReadLog(&log)
-	if err != nil || l.Run.Of != letterjudge.OfControls || l.Run.Prompt != letterjudge.Fingerprint() || len(l.Calls) != len(c.Controls) {
+	if err != nil || l.Run.Of != letterjudge.OfControls || l.Run.Prompt != letterjudge.Fingerprint() || len(l.Calls) != letterjudge.Readings*len(c.Controls) || l.Calls[2].Reading != 3 || l.Calls[2].Control != l.Calls[0].Control {
 		t.Fatalf("the log of the controls: %+v, %v", l, err)
 	}
 	for _, call := range l.Calls {
@@ -240,7 +271,7 @@ func TestRuns(t *testing.T) {
 		t.Fatal(err)
 	}
 	log.Reset()
-	if res, err := jr.Do(context.Background(), runner.Stub, 5, &log, at); err != nil || res.Calls != 3 {
+	if res, err := jr.Do(context.Background(), runner.Stub, 5, &log, at); err != nil || res.Calls != 3*letterjudge.Readings {
 		t.Fatalf("the judge of the letters: %+v, %v", res, err)
 	}
 	jl, err := letterjudge.ReadLog(&log)

@@ -23,8 +23,12 @@ func checkTask(task int, verdict, confidence, read, answer string) string {
 	if verdict == checking.VerdictIncorrect {
 		errs = `[{"box": {"x1": 200, "y1": 100, "x2": 400, "y2": 200}, "where": "the answer", "kind": "addition", "note": "one too many"}]`
 	}
-	return `{"task": ` + string(rune('0'+task)) + `, "assumptions": [], "solution": "the model's", "answer": "` + answer + `", "read": "` + read + `", "read_box": ` + box +
-		`, "errors": ` + errs + `, "verdict": "` + verdict + `", "confidence": "` + confidence + `"}`
+	reason := ""
+	if verdict == checking.VerdictUnreadable {
+		reason = checking.ReasonAmbiguous
+	}
+	return `{"task": ` + string(rune('0'+task)) + `, "printed": "", "assumptions": [], "solution": "the model's", "answer": "` + answer + `", "read": "` + read + `", "read_box": ` + box +
+		`, "errors": ` + errs + `, "verdict": "` + verdict + `", "unreadable_reason": "` + reason + `", "confidence": "` + confidence + `"}`
 }
 
 // checkAnswer is the answer of a Check of its tasks, with the tutor's words and hints given.
@@ -40,7 +44,7 @@ var (
 	twoHints = []string{"Where do you begin?", "Look at the tens."}
 	// sureCheck is a Check of two tasks Haiku is sure of: the first wrong, the second right.
 	sureCheck = checkAnswer("Look again at the first one.", twoHints,
-		checkTask(1, checking.VerdictIncorrect, checking.ConfidenceHigh, "13", "12"), checkTask(2, checking.VerdictCorrect, checking.ConfidenceMedium, "7", "7"))
+		checkTask(1, checking.VerdictIncorrect, checking.ConfidenceHigh, "13", "12"), checkTask(2, checking.VerdictCorrect, checking.ConfidenceHigh, "7", "7"))
 )
 
 func paperCheck(t *testing.T) PaperCheck {
@@ -98,18 +102,24 @@ func TestCheckPaperInstructionAndHistory(t *testing.T) {
 	}
 }
 
-// The cascade goes on at a verdict of low confidence, an unreadable task or an answer off the
-// schema, and the last answer stands.
+// The cascade goes on at a verdict of low confidence, a "correct" of less than high confidence, an
+// unreadable task or an answer off the schema, and the last answer stands.
 func TestCascadeOfTheCheck(t *testing.T) {
 	low := checkAnswer("Check the first one again.", twoHints,
 		checkTask(1, checking.VerdictIncorrect, checking.ConfidenceLow, "13", "12"), checkTask(2, checking.VerdictCorrect, checking.ConfidenceHigh, "7", "7"))
 	unreadable := checkAnswer("", twoHints,
 		checkTask(1, checking.VerdictUnreadable, checking.ConfidenceHigh, "", "12"), checkTask(2, checking.VerdictCorrect, checking.ConfidenceHigh, "7", "7"))
+	guess := checkAnswer("Your answer is right.", nil,
+		checkTask(1, checking.VerdictCorrect, checking.ConfidenceMedium, "12", "12"), checkTask(2, checking.VerdictCorrect, checking.ConfidenceHigh, "7", "7"))
+	doubt := checkAnswer("Look again at the first one.", twoHints,
+		checkTask(1, checking.VerdictIncorrect, checking.ConfidenceMedium, "13", "12"), checkTask(2, checking.VerdictCorrect, checking.ConfidenceHigh, "7", "7"))
 	for name, c := range map[string]struct {
 		haiku, sonnet string
 		asked         [3]int
 		verdict       string
 	}{
+		"a correct not sure of":  {guess, sureCheck, [3]int{1, 1, 0}, "incorrect"},
+		"an incorrect, medium":   {doubt, "{}", [3]int{1, 0, 0}, "incorrect"},
 		"low, then sure":         {low, sureCheck, [3]int{1, 1, 0}, "incorrect"},
 		"unreadable, then sure":  {unreadable, sureCheck, [3]int{1, 1, 0}, "incorrect"},
 		"off, then sure":         {`{"tasks": []}`, sureCheck, [3]int{1, 1, 0}, "incorrect"},
@@ -159,6 +169,40 @@ func TestCheckPaperLeaks(t *testing.T) {
 	}
 }
 
+// A value the page prints in a task is before the learner's eyes, so words that name it are no leak:
+// the larger of two printed numbers is; the same value of a task that does not print it still is one.
+// The reason of an unreadable answer comes with its slot.
+func TestCheckPaperPrinted(t *testing.T) {
+	compare := strings.Replace(checkTask(1, checking.VerdictIncorrect, checking.ConfidenceHigh, "45", "54"), `"printed": ""`, `"printed": "Which is greater, 45 or 54?"`, 1)
+	lib, _ := cascadeOf(t, checkAnswer("Compare the tens of 45 and 54.", twoHints, compare, checkTask(2, checking.VerdictCorrect, checking.ConfidenceHigh, "7", "7")), `{}`, `{}`)
+	got := lib.CheckPaper(context.Background(), paperCheck(t))
+	if got.Outcome.Kind != Answered || got.TutorWords != "Compare the tens of 45 and 54." || got.Slots[0].Printed != "Which is greater, 45 or 54?" || got.Slots[0].Reason != "" {
+		t.Errorf("a printed answer: %+v", got)
+	}
+	unread := checkAnswer("It is 54.", twoHints, checkTask(1, checking.VerdictUnreadable, checking.ConfidenceHigh, "", "54"), checkTask(2, checking.VerdictCorrect, checking.ConfidenceHigh, "7", "7"))
+	lib, _ = cascadeOf(t, unread, unread, unread)
+	if got := lib.CheckPaper(context.Background(), paperCheck(t)); got.Outcome.Kind != Answered || got.TutorWords != "" || got.Slots[0].Reason != checking.ReasonAmbiguous {
+		t.Errorf("an answer not printed: %+v", got)
+	}
+}
+
+// What the model says is printed frees no answer of another task, nor one it wrote into an equation: a
+// text that names either is held back.
+func TestCheckPaperPrintedFreesNoOther(t *testing.T) {
+	printed := func(slot, text string) string {
+		return strings.Replace(slot, `"printed": ""`, `"printed": "`+text+`"`, 1)
+	}
+	for name, slots := range map[string][2]string{
+		"solved":         {printed(checkTask(1, checking.VerdictIncorrect, checking.ConfidenceHigh, "13", "12"), "7 + 5 = 12"), checkTask(2, checking.VerdictCorrect, checking.ConfidenceHigh, "7", "7")},
+		"another task's": {printed(checkTask(1, checking.VerdictIncorrect, checking.ConfidenceHigh, "13", "12"), "How many eggs are there?"), printed(checkTask(2, checking.VerdictCorrect, checking.ConfidenceHigh, "7", "7"), "Sam has 12 pens and gives away 5.")},
+	} {
+		lib, _ := cascadeOf(t, checkAnswer("It is 12.", twoHints, slots[0], slots[1]), `{}`, `{}`)
+		if got := lib.CheckPaper(context.Background(), paperCheck(t)); got.Outcome.Kind != Answered || got.TutorWords != "" {
+			t.Errorf("%s: %+v", name, got)
+		}
+	}
+}
+
 // Before any Check has counted the frame's tasks, the model counts them, and its slots are the
 // answer; a count off the frame's bounds is off the schema, and the next model is asked.
 func TestCheckPaperCounts(t *testing.T) {
@@ -174,7 +218,7 @@ func TestCheckPaperCounts(t *testing.T) {
 	}
 }
 
-// A request the Check does not take fails before any call, and without the author's word it is not
+// A request the Check does not take fails before any call, and without its entry it is not
 // admitted; a limit ends the cascade.
 func TestCheckPaperFails(t *testing.T) {
 	lib, m := cascadeOf(t, sureCheck, sureCheck, sureCheck)
@@ -216,9 +260,9 @@ func TestCheckPaperFails(t *testing.T) {
 	if got := lib.CheckPaper(context.Background(), child); got.Outcome.Kind != NotAdmitted {
 		t.Errorf("a child without the facts for minors: %+v", got)
 	}
-	withoutWord(t)
+	withoutAuthor(t)
 	lib, m = cascadeOf(t, sureCheck, sureCheck, sureCheck)
 	if got := lib.CheckPaper(context.Background(), paperCheck(t)); got.Outcome.Kind != NotAdmitted || timesAsked(m) != [3]int{} {
-		t.Errorf("without the word: %+v", got)
+		t.Errorf("without its entry: %+v", got)
 	}
 }

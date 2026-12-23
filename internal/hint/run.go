@@ -291,7 +291,7 @@ func New(part string, sets []string, chosen []sheets.Chosen, tutors []Tutor, rep
 	}
 	r.Record = func(h runner.Head) any {
 		rec := RunRecord{Kind: "run", CallKind: CallKind, Time: h.Time, Part: part, Sets: sets, Tutors: records, Repeats: repeats, Rungs: Rungs(), Langs: Langs(), Style: Style,
-			MaxUSD: h.MaxUSD, Estimate: h.Estimate, Prompt: Fingerprint(), PromptVersion: Version, Checked: true}
+			MaxUSD: h.MaxUSD, Estimate: h.Estimate, Stub: h.Stub, Prompt: Fingerprint(), PromptVersion: Version, Checked: true}
 		if set != nil {
 			rec.CasesFile, rec.CasesSHA256, rec.Cases, rec.CasesLeftOut = set.File, set.SHA256, set.Cases.Cases, set.LeftOut
 		}
@@ -403,6 +403,7 @@ type (
 		Style         string          `json:"style"`
 		MaxUSD        float64         `json:"max_usd"`
 		Estimate      runner.Estimate `json:"estimate"`
+		Stub          bool            `json:"stub,omitempty"`
 		Prompt        string          `json:"prompt"`
 		PromptVersion int             `json:"prompt_version"`
 		Checked       bool            `json:"checked"`

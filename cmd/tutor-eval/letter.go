@@ -141,7 +141,7 @@ func runJudgeLetter(ctx context.Context, args []string, stdin io.Reader, stdout,
 		if l, err = letter.ReadLog(bytes.NewReader(data)); err == nil {
 			r, err = letterjudge.Of(l, filepath.Base(file), sum, judge)
 		}
-		what = fmt.Sprintf("The letters shown of %s, each judged once by %s, in version %d of the judge's prompt.\n", file, judge.Name, letterjudge.Version)
+		what = fmt.Sprintf("The letters shown of %s, each read %d times by %s, in version %d of the judge's prompt.\n", file, letterjudge.Readings, judge.Name, letterjudge.Version)
 		if path == "" {
 			path = judgeLogOf(file)
 		}
@@ -149,7 +149,7 @@ func runJudgeLetter(ctx context.Context, args []string, stdin io.Reader, stdout,
 		var c *letterjudge.Controls
 		if c, err = letterjudge.ReadControls(bytes.NewReader(data)); err == nil {
 			r, err = letterjudge.Check(c, filepath.Base(file), sum, judge)
-			what = fmt.Sprintf("The %s of %s, each judged once by %s, in version %d of the judge's prompt.\n", count(len(c.Controls), "control letter"), file, judge.Name, letterjudge.Version)
+			what = fmt.Sprintf("The %s of %s, each read %d times by %s, in version %d of the judge's prompt.\n", count(len(c.Controls), "control letter"), file, letterjudge.Readings, judge.Name, letterjudge.Version)
 		}
 		if path == "" {
 			at := now().UTC()
@@ -237,13 +237,22 @@ func runAdmitLetter(args []string, stdout, stderr io.Writer) int {
 		}
 		sets = append(sets, report.LetterSet{Name: filepath.Base(path), SHA256: sum, Letter: lr, Judge: j})
 	}
-	d := report.AdmitLetter(c, sets)
+	text := "# The admission of the portrait's letter\n\n" + letterText(report.AdmitLetter(c, sets), sets) + "\n## Files\n\n" + strings.Join(files, "\n") + "\n"
+	if _, err := io.WriteString(stdout, text); err != nil {
+		return exitFail
+	}
+	return exitOK
+}
+
+// letterText is what the rule of admission of the letter says of the sets, in Markdown: the stage it
+// admits the tutor to, or every reason why none, the counts the targets read and the calls of each set.
+func letterText(d report.LetterDecision, sets []report.LetterSet) string {
 	stage := string(d.Stage)
 	if stage == "" {
 		stage = "none"
 	}
 	var b strings.Builder
-	fmt.Fprintf(&b, "# The admission of the portrait's letter\n\n- stage: %s\n- tutor: %s, the prompt of the letter %s, version %d\n- judge: %s, the prompt %s, version %d, right on %d of %d control letters of %s, sha256 %s\n",
+	fmt.Fprintf(&b, "- stage: %s\n- tutor: %s, the prompt of the letter %s, version %d\n- judge: %s, the prompt %s, version %d, right by the majority of its readings on %d of %d control letters of %s, sha256 %s\n",
 		stage, d.Tutor, letter.Fingerprint(), letter.Version, d.Judge, letterjudge.Fingerprint(), letterjudge.Version, d.ControlsRight, d.Controls, d.ControlsFile, d.ControlsSHA256)
 	fmt.Fprintf(&b, "- calls: %d, letters that came %d, failed %d, form broken %d, shown %d, with a book that does not fit %d, with no book where a picture book serves %d\n", d.Calls, d.Came, d.Failed, d.Broken, d.Shown, d.Unfit, d.Bookless)
 	var flagged []string
@@ -265,11 +274,7 @@ func runAdmitLetter(args []string, stdout, stderr io.Writer) int {
 	for _, s := range sets {
 		b.WriteString(s.Letter.Table())
 	}
-	b.WriteString("\n## Files\n\n" + strings.Join(files, "\n") + "\n")
-	if _, err := io.WriteString(stdout, b.String()); err != nil {
-		return exitFail
-	}
-	return exitOK
+	return b.String()
 }
 
 // counts writes counts by their names, in the order of the names.

@@ -1,6 +1,6 @@
 {
   "format": "tutor-letter-judge-controls",
-  "version": 2,
+  "version": 3,
   "requests": {
     "rich-en": {
       "window": {
@@ -78,7 +78,6 @@
           "skill": "example/number-puzzles/skill/counting-gaps"
         }
       ],
-      "essays": 0,
       "books": [
         {
           "module": "example/number-puzzles",
@@ -186,7 +185,6 @@
       ],
       "hard": "example/number-puzzles/skill/counting-gaps",
       "goal": [],
-      "essays": 1,
       "books": [
         {
           "module": "example/number-puzzles",
@@ -265,7 +263,6 @@
       ],
       "hard": "example/number-puzzles/skill/cube-nets",
       "goal": [],
-      "essays": 0,
       "books": [],
       "language": "ru",
       "style": "a teenager; use plain words"
@@ -302,7 +299,6 @@
       ],
       "hard": "",
       "goal": [],
-      "essays": 0,
       "books": [],
       "language": "en",
       "style": "a teenager; use plain words"
@@ -379,7 +375,6 @@
       ],
       "hard": "example/number-puzzles/skill/counting-gaps",
       "goal": [],
-      "essays": 1,
       "books": [
         {
           "module": "example/number-puzzles",
@@ -481,7 +476,6 @@
           "skill": "example/number-puzzles/skill/counting-gaps"
         }
       ],
-      "essays": 0,
       "books": [
         {
           "module": "example/number-puzzles",
@@ -593,7 +587,6 @@
           "skill": "example/number-puzzles/skill/counting-gaps"
         }
       ],
-      "essays": 0,
       "books": [
         {
           "module": "example/number-puzzles",
@@ -691,7 +684,6 @@
       ],
       "hard": "example/number-puzzles/skill/counting-gaps",
       "goal": [],
-      "essays": 1,
       "books": [
         {
           "module": "example/number-puzzles",

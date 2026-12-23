@@ -145,7 +145,7 @@ func TestFindTasksFails(t *testing.T) {
 
 // Without the entry of the finding nothing is asked.
 func TestFindTasksNotAdmitted(t *testing.T) {
-	withoutWord(t)
+	withoutAuthor(t)
 	lib, opus := tutorOf(t, `{"tasks": []}`)
 	if got := lib.FindTasks(context.Background(), TaskFinding{Route: platform, Photo: photoJPEG(t, 40, 30)}); got.Outcome.Kind != NotAdmitted {
 		t.Errorf("found %+v", got)

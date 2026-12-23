@@ -251,7 +251,7 @@ func TestAdmitted(t *testing.T) {
 	if f := listFaultsOn([]Entry{page}, "2027-01-17"); len(f) != 0 {
 		t.Errorf("a good entry by the author's word has faults on its last day: %v", f)
 	}
-	if f := listFaultsOn([]Entry{page}, "2027-01-18"); len(f) != 1 || !strings.Contains(f[0], "Д17") {
+	if f := listFaultsOn([]Entry{page}, "2027-01-18"); len(f) != 1 || !strings.Contains(f[0], "take it off the list") {
 		t.Errorf("a word past its last day: %v", f)
 	}
 	for name, change := range map[string]func(*Entry){
@@ -274,7 +274,7 @@ func TestAdmitted(t *testing.T) {
 }
 
 // An entry admitted by the author's word serves the least stage author alone, whatever stage it
-// names; the platform's list admits the workbook so at the stage author and not at full.
+// names.
 func TestSelectByWord(t *testing.T) {
 	table, err := Platform()
 	if err != nil {
@@ -291,21 +291,6 @@ func TestSelectByWord(t *testing.T) {
 	}
 	if e, a := table.selectFrom([]Entry{full}, f, admissionv0.CapabilityHint, route, adult, StageAuthor, nil); !a.Admitted || len(e.Models) != 1 {
 		t.Errorf("a word at the least stage author: %+v, %+v", e, a)
-	}
-	for _, c := range []struct {
-		capability admissionv0.Capability
-		prompt     string
-		models     []Model
-	}{
-		{admissionv0.CapabilityHandwritingReading, workbook.Fingerprint(), []Model{opus, haiku}},
-	} {
-		e, a := table.SelectPrompt(f, c.capability, route, adult, StageAuthor, nil, c.prompt)
-		if !a.Admitted || !slices.Equal(e.Models, c.models) || !e.Report.ByWord() || e.Report.Until != "2027-01-17" {
-			t.Errorf("%s at the stage author: %+v, %+v", c.prompt, e, a)
-		}
-		if e, a := table.SelectPrompt(f, c.capability, route, adult, StageFull, nil, c.prompt); a.Admitted || *a.Reason != ReasonModelNotAdmitted || e.Models != nil {
-			t.Errorf("%s at the stage full: %+v, %+v", c.prompt, e, a)
-		}
 	}
 	// The first entry of the reading of handwriting is still the sheet's pair, admitted by its run.
 	if e, a := table.Select(f, admissionv0.CapabilityHandwritingReading, route, adult, StageAuthor, nil); !a.Admitted || e.Prompt != reading.Fingerprint() || e.Report.ByWord() {
@@ -333,7 +318,7 @@ func listFaultsOn(list []Entry, today string) []string {
 			case e.Stage != StageAuthor || e.Report.Set != "" || e.Report.File != "" || e.Report.SHA256 != "" || !dateForm.MatchString(e.Report.Until):
 				out = append(out, fmt.Sprintf("entry %d, by the author's word, is %+v", i, e))
 			case e.Report.Until < today:
-				out = append(out, fmt.Sprintf("entry %d: the author's word held until %s; admit it by a run on Haiku or take it off the list (Д17)", i, e.Report.Until))
+				out = append(out, fmt.Sprintf("entry %d: the author's word held until %s; admit it by a run or take it off the list", i, e.Report.Until))
 			}
 		}
 		for _, m := range e.Models {

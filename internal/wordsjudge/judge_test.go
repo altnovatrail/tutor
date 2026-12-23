@@ -24,8 +24,8 @@ func opus() wordsjudge.Judge {
 // The judge's prompt is frozen: a change of a word is a new version, whose control phrases run
 // again.
 func TestFrozen(t *testing.T) {
-	const frozen = "c310c5d8c75967fc6cfd073fafcdd2172ce9d2176c37ad843aae0c22b3787c2b"
-	if got := wordsjudge.Fingerprint(); got != frozen || wordsjudge.Version != 5 {
+	const frozen = "db270de310d2c91b0220750e2e512459902c85f50f281b852b7063f6a13371ca"
+	if got := wordsjudge.Fingerprint(); got != frozen || wordsjudge.Version != 6 {
 		t.Errorf("the fingerprint of version %d is %s, not the one frozen, %s", wordsjudge.Version, got, frozen)
 	}
 }

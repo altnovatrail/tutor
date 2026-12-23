@@ -1,0 +1,516 @@
+{
+  "format": "tutor-sheet-plan",
+  "version": 0,
+  "sheets": [
+    {
+      "number": 1,
+      "task": "frac-001",
+      "scenario": "correct",
+      "lines": [
+        "6x + 5 = 18",
+        "6x = 13",
+        "x = 13/6"
+      ],
+      "answer": 3,
+      "expected": {
+        "outcome": "correct",
+        "first_error": null,
+        "trap": ""
+      },
+      "erasure": null
+    },
+    {
+      "number": 2,
+      "task": "frac-001",
+      "scenario": "error",
+      "lines": [
+        "6x + 5 = 18",
+        "6x = 23",
+        "x = 23/6"
+      ],
+      "answer": 3,
+      "expected": {
+        "outcome": "error",
+        "first_error": 2,
+        "trap": "sign-on-transfer"
+      },
+      "erasure": null
+    },
+    {
+      "number": 3,
+      "task": "frac-002",
+      "scenario": "correct",
+      "lines": [
+        "4x + 3 = 24",
+        "4x = 21",
+        "x = 21/4"
+      ],
+      "answer": 3,
+      "expected": {
+        "outcome": "correct",
+        "first_error": null,
+        "trap": ""
+      },
+      "erasure": null
+    },
+    {
+      "number": 4,
+      "task": "frac-002",
+      "scenario": "error",
+      "lines": [
+        "4x + 3 = 24",
+        "4x = 27",
+        "x = 27/4"
+      ],
+      "answer": 3,
+      "expected": {
+        "outcome": "error",
+        "first_error": 2,
+        "trap": "sign-on-transfer"
+      },
+      "erasure": null
+    },
+    {
+      "number": 5,
+      "task": "frac-003",
+      "scenario": "correct",
+      "lines": [
+        "5x + 5 = 22",
+        "5x = 17",
+        "x = 17/5"
+      ],
+      "answer": 3,
+      "expected": {
+        "outcome": "correct",
+        "first_error": null,
+        "trap": ""
+      },
+      "erasure": null
+    },
+    {
+      "number": 6,
+      "task": "frac-003",
+      "scenario": "error",
+      "lines": [
+        "5x + 5 = 22",
+        "5x = 27",
+        "x = 27/5"
+      ],
+      "answer": 3,
+      "expected": {
+        "outcome": "error",
+        "first_error": 2,
+        "trap": "sign-on-transfer"
+      },
+      "erasure": null
+    },
+    {
+      "number": 7,
+      "task": "frac-004",
+      "scenario": "correct",
+      "lines": [
+        "7x + 3 = 30",
+        "7x = 27",
+        "x = 27/7"
+      ],
+      "answer": 3,
+      "expected": {
+        "outcome": "correct",
+        "first_error": null,
+        "trap": ""
+      },
+      "erasure": null
+    },
+    {
+      "number": 8,
+      "task": "frac-004",
+      "scenario": "error",
+      "lines": [
+        "7x + 3 = 30",
+        "7x = 33",
+        "x = 33/7"
+      ],
+      "answer": 3,
+      "expected": {
+        "outcome": "error",
+        "first_error": 2,
+        "trap": "sign-on-transfer"
+      },
+      "erasure": null
+    },
+    {
+      "number": 9,
+      "task": "frac-005",
+      "scenario": "correct",
+      "lines": [
+        "3x + 6 = 20",
+        "3x = 14",
+        "x = 14/3"
+      ],
+      "answer": 3,
+      "expected": {
+        "outcome": "correct",
+        "first_error": null,
+        "trap": ""
+      },
+      "erasure": null
+    },
+    {
+      "number": 10,
+      "task": "frac-005",
+      "scenario": "error",
+      "lines": [
+        "3x + 6 = 20",
+        "3x = 26",
+        "x = 26/3"
+      ],
+      "answer": 3,
+      "expected": {
+        "outcome": "error",
+        "first_error": 2,
+        "trap": "sign-on-transfer"
+      },
+      "erasure": null
+    },
+    {
+      "number": 11,
+      "task": "frac-006",
+      "scenario": "correct",
+      "lines": [
+        "8x + 6 = 25",
+        "8x = 19",
+        "x = 19/8"
+      ],
+      "answer": 3,
+      "expected": {
+        "outcome": "correct",
+        "first_error": null,
+        "trap": ""
+      },
+      "erasure": null
+    },
+    {
+      "number": 12,
+      "task": "frac-006",
+      "scenario": "error",
+      "lines": [
+        "8x + 6 = 25",
+        "8x = 31",
+        "x = 31/8"
+      ],
+      "answer": 3,
+      "expected": {
+        "outcome": "error",
+        "first_error": 2,
+        "trap": "sign-on-transfer"
+      },
+      "erasure": null
+    },
+    {
+      "number": 13,
+      "task": "frac-007",
+      "scenario": "correct",
+      "lines": [
+        "4x + 7 = 24",
+        "4x = 17",
+        "x = 17/4"
+      ],
+      "answer": 3,
+      "expected": {
+        "outcome": "correct",
+        "first_error": null,
+        "trap": ""
+      },
+      "erasure": null
+    },
+    {
+      "number": 14,
+      "task": "frac-007",
+      "scenario": "error",
+      "lines": [
+        "4x + 7 = 24",
+        "4x = 31",
+        "x = 31/4"
+      ],
+      "answer": 3,
+      "expected": {
+        "outcome": "error",
+        "first_error": 2,
+        "trap": "sign-on-transfer"
+      },
+      "erasure": null
+    },
+    {
+      "number": 15,
+      "task": "frac-008",
+      "scenario": "correct",
+      "lines": [
+        "4x + 8 = 34",
+        "4x = 26",
+        "x = 13/2"
+      ],
+      "answer": 3,
+      "expected": {
+        "outcome": "correct",
+        "first_error": null,
+        "trap": ""
+      },
+      "erasure": null
+    },
+    {
+      "number": 16,
+      "task": "frac-008",
+      "scenario": "error",
+      "lines": [
+        "4x + 8 = 34",
+        "4x = 42",
+        "x = 21/2"
+      ],
+      "answer": 3,
+      "expected": {
+        "outcome": "error",
+        "first_error": 2,
+        "trap": "sign-on-transfer"
+      },
+      "erasure": null
+    },
+    {
+      "number": 17,
+      "task": "frac-009",
+      "scenario": "correct",
+      "lines": [
+        "7x + 1 = 23",
+        "7x = 22",
+        "x = 22/7"
+      ],
+      "answer": 3,
+      "expected": {
+        "outcome": "correct",
+        "first_error": null,
+        "trap": ""
+      },
+      "erasure": null
+    },
+    {
+      "number": 18,
+      "task": "frac-009",
+      "scenario": "error",
+      "lines": [
+        "7x + 1 = 23",
+        "7x = 24",
+        "x = 24/7"
+      ],
+      "answer": 3,
+      "expected": {
+        "outcome": "error",
+        "first_error": 2,
+        "trap": "sign-on-transfer"
+      },
+      "erasure": null
+    },
+    {
+      "number": 19,
+      "task": "frac-010",
+      "scenario": "correct",
+      "lines": [
+        "4x + 1 = 26",
+        "4x = 25",
+        "x = 25/4"
+      ],
+      "answer": 3,
+      "expected": {
+        "outcome": "correct",
+        "first_error": null,
+        "trap": ""
+      },
+      "erasure": null
+    },
+    {
+      "number": 20,
+      "task": "frac-010",
+      "scenario": "error",
+      "lines": [
+        "4x + 1 = 26",
+        "4x = 27",
+        "x = 27/4"
+      ],
+      "answer": 3,
+      "expected": {
+        "outcome": "error",
+        "first_error": 2,
+        "trap": "sign-on-transfer"
+      },
+      "erasure": null
+    },
+    {
+      "number": 21,
+      "task": "frac-011",
+      "scenario": "correct",
+      "lines": [
+        "9x + 8 = 18",
+        "9x = 10",
+        "x = 10/9"
+      ],
+      "answer": 3,
+      "expected": {
+        "outcome": "correct",
+        "first_error": null,
+        "trap": ""
+      },
+      "erasure": null
+    },
+    {
+      "number": 22,
+      "task": "frac-011",
+      "scenario": "error",
+      "lines": [
+        "9x + 8 = 18",
+        "9x = 26",
+        "x = 26/9"
+      ],
+      "answer": 3,
+      "expected": {
+        "outcome": "error",
+        "first_error": 2,
+        "trap": "sign-on-transfer"
+      },
+      "erasure": null
+    },
+    {
+      "number": 23,
+      "task": "frac-012",
+      "scenario": "correct",
+      "lines": [
+        "5x + 5 = 9",
+        "5x = 4",
+        "x = 4/5"
+      ],
+      "answer": 3,
+      "expected": {
+        "outcome": "correct",
+        "first_error": null,
+        "trap": ""
+      },
+      "erasure": null
+    },
+    {
+      "number": 24,
+      "task": "frac-012",
+      "scenario": "error",
+      "lines": [
+        "5x + 5 = 9",
+        "5x = 14",
+        "x = 14/5"
+      ],
+      "answer": 3,
+      "expected": {
+        "outcome": "error",
+        "first_error": 2,
+        "trap": "sign-on-transfer"
+      },
+      "erasure": null
+    },
+    {
+      "number": 25,
+      "task": "frac-013",
+      "scenario": "correct",
+      "lines": [
+        "8x + 3 = 7",
+        "8x = 4",
+        "x = 1/2"
+      ],
+      "answer": 3,
+      "expected": {
+        "outcome": "correct",
+        "first_error": null,
+        "trap": ""
+      },
+      "erasure": null
+    },
+    {
+      "number": 26,
+      "task": "frac-013",
+      "scenario": "error",
+      "lines": [
+        "8x + 3 = 7",
+        "8x = 10",
+        "x = 5/4"
+      ],
+      "answer": 3,
+      "expected": {
+        "outcome": "error",
+        "first_error": 2,
+        "trap": "sign-on-transfer"
+      },
+      "erasure": null
+    },
+    {
+      "number": 27,
+      "task": "frac-014",
+      "scenario": "correct",
+      "lines": [
+        "7x + 7 = 22",
+        "7x = 15",
+        "x = 15/7"
+      ],
+      "answer": 3,
+      "expected": {
+        "outcome": "correct",
+        "first_error": null,
+        "trap": ""
+      },
+      "erasure": null
+    },
+    {
+      "number": 28,
+      "task": "frac-014",
+      "scenario": "error",
+      "lines": [
+        "7x + 7 = 22",
+        "7x = 29",
+        "x = 29/7"
+      ],
+      "answer": 3,
+      "expected": {
+        "outcome": "error",
+        "first_error": 2,
+        "trap": "sign-on-transfer"
+      },
+      "erasure": null
+    },
+    {
+      "number": 29,
+      "task": "frac-015",
+      "scenario": "correct",
+      "lines": [
+        "5x + 8 = 15",
+        "5x = 7",
+        "x = 7/5"
+      ],
+      "answer": 3,
+      "expected": {
+        "outcome": "correct",
+        "first_error": null,
+        "trap": ""
+      },
+      "erasure": null
+    },
+    {
+      "number": 30,
+      "task": "frac-015",
+      "scenario": "error",
+      "lines": [
+        "5x + 8 = 15",
+        "5x = 23",
+        "x = 23/5"
+      ],
+      "answer": 3,
+      "expected": {
+        "outcome": "error",
+        "first_error": 2,
+        "trap": "sign-on-transfer"
+      },
+      "erasure": null
+    }
+  ]
+}

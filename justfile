@@ -87,6 +87,23 @@ measure *args:
     export TUTOR_ANTHROPIC_API_KEY
     exec go run ./cmd/tutor-eval run {{ args }}
 
+# This recipe asks for the Anthropic key for eval if it is not set yet, as measure does; with -stub it
+# needs none. It runs every set that admits an entry of the library's list, stage by stage, each into
+# a log of its own in synthetic/admission, out of git, and says at the end what the rules of admission
+# say of each entry. It prints what each stage is expected to cost and starts after your yes; the
+# whole run, with what its logs spent already, stays within $30, and stopped, it goes on by the same
+# command. Its arguments go to tutor-eval admission, such as -stub or a lower -max-usd.
+# Run every set that admits an entry of the library's list, after its estimate and your yes.
+admission *args:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [ -z "${TUTOR_ANTHROPIC_API_KEY:-}" ]; then
+        read -rsp 'Anthropic key for eval, or Enter with -stub: ' TUTOR_ANTHROPIC_API_KEY
+        echo >&2
+    fi
+    export TUTOR_ANTHROPIC_API_KEY
+    exec go run ./cmd/tutor-eval admission {{ args }}
+
 # This recipe is measure on the 40 sheets that code draws for free writing, in synthetic/free-v1, out
 # of git, and it asks for the key as measure does; the run logs in synthetic/runs. Its arguments go
 # to tutor-eval run: -part dev, -part test or -part all, and the rest.

@@ -52,7 +52,7 @@ func TestGen(t *testing.T) {
 		args []string
 		says string
 	}{
-		{nil, "give sheets, near, workbook, paper, words, words-cases, correct or letter"},
+		{nil, "give sheets, near, fractions, workbook, paper, paper-words, paper-drawings, pages, words, words-cases, correct or letter"},
 		{[]string{"tasks"}, `"tasks" is nothing gen makes`},
 		{[]string{"near", "-bank", bank}, "give -bank and -plan"},
 		{[]string{"near", "-tasks", "0", "-bank", "a", "-plan", "b"}, "0 tasks"},
@@ -106,6 +106,33 @@ func TestDrawShift(t *testing.T) {
 		if code := runDraw([]string{"-dir", filepath.Join(dir, "x"), "-bank", bank, "-plan", plan, "-shift", shift}, &out, &errs, at); code != exitUsage || !strings.Contains(errs.String(), "give a share from 0 to 1") {
 			t.Errorf("draw -shift %s = %d, %q", shift, code, errs.String())
 		}
+	}
+}
+
+// draw -stack writes the fractions of the sheets stacked, under a plan's name of their own, and is not
+// given with -shift.
+func TestDrawStack(t *testing.T) {
+	dir := t.TempDir()
+	bank, plan := filepath.Join(dir, "bank.json"), filepath.Join(dir, "plan.json")
+	var out, errs bytes.Buffer
+	if code := runGen([]string{"fractions", "-tasks", "1", "-bank", bank, "-plan", plan}, &out, &errs); code != exitOK || !strings.HasPrefix(out.String(), "1 task and 2 sheets of fractions") {
+		t.Fatalf("gen fractions = %d: %s%s", code, out.String(), errs.String())
+	}
+	drawn := filepath.Join(dir, "drawn")
+	if code := runDraw([]string{"-stack", "-dir", drawn, "-bank", bank, "-plan", plan}, &out, &errs, time.Now); code != exitOK {
+		t.Fatalf("draw -stack = %d: %s", code, errs.String())
+	}
+	files, _ := filepath.Glob(filepath.Join(drawn, "*.json"))
+	if len(files) != 2 {
+		t.Fatalf("draw -stack drew %v", files)
+	}
+	data, err := os.ReadFile(files[0])
+	if s, rerr := protocol.ReadSample(bytes.NewReader(data)); err != nil || rerr != nil || !strings.Contains(s.GetId(), "-stacked") {
+		t.Errorf("the sheet drawn stacked is %s: %v, %v", s.GetId(), err, rerr)
+	}
+	errs.Reset()
+	if code := runDraw([]string{"-stack", "-shift", "0.2", "-dir", filepath.Join(dir, "x"), "-bank", bank, "-plan", plan}, &out, &errs, time.Now); code != exitUsage || !strings.Contains(errs.String(), "give one") {
+		t.Errorf("draw -stack -shift = %d, %q", code, errs.String())
 	}
 }
 

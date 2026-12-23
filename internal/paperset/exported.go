@@ -72,12 +72,12 @@ func caseOf(number int, dc *v1.DebugCase) (Case, error) {
 		tasks = append(tasks, Task{Statement: t.GetStatement(), Formula: t.GetFormula(), Key: keyOf(t.GetKey()),
 			Work: t.GetRead(), Read: t.GetRead(), Outcome: outcome})
 	}
-	statement, width, height, err := provider.Photo(dc.GetWork().GetStatement(), nil)
-	if err != nil {
+	// The pictures go to the library as api gave them to it, checked here, before any call.
+	if _, _, _, err := provider.Photo(dc.GetWork().GetStatement(), nil); err != nil {
 		return Case{}, fmt.Errorf("the task's crop: %w", err)
 	}
 	crop := dc.GetWork().GetCrop()
-	cfg, format, err := image.DecodeConfig(bytes.NewReader(crop))
+	_, format, err := image.DecodeConfig(bytes.NewReader(crop))
 	if err != nil {
 		return Case{}, fmt.Errorf("the crop of the work is no PNG: %w", err)
 	}
@@ -85,16 +85,12 @@ func caseOf(number int, dc *v1.DebugCase) (Case, error) {
 		return Case{}, fmt.Errorf("the crop of the work is no PNG but %s", format)
 	}
 	c := Case{Number: number, Part: sample.PartDev, Tasks: tasks,
-		pictures: &Pictures{
-			Statement: picture{JPEG: statement.JPEG, Width: width, Height: height},
-			Work:      picture{PNG: crop, Width: cfg.Width, Height: cfg.Height},
-		}}
+		pictures: &Pictures{Statement: dc.GetWork().GetStatement(), Work: crop}}
 	if of := dc.GetWork().GetInstruction(); len(of) > 0 {
-		instruction, width, height, err := provider.Photo(of, nil)
-		if err != nil {
+		if _, _, _, err := provider.Photo(of, nil); err != nil {
 			return Case{}, fmt.Errorf("the instruction's crop: %w", err)
 		}
-		c.pictures.Instruction = &picture{JPEG: instruction.JPEG, Width: width, Height: height}
+		c.pictures.Instruction = of
 	}
 	one := tasks[0]
 	switch {

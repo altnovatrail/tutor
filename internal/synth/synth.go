@@ -207,6 +207,8 @@ type writer struct {
 	// flip is the place, among the characters of the next string written, of the digit it draws
 	// mirrored, in a box of the workbook, or nil.
 	flip *int
+	// stack is whether a fraction of a line, as 8/3, is written stacked, its numerator over the bar.
+	stack bool
 	// pointMs is the time between two points of a stroke.
 	pointMs int64
 }

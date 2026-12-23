@@ -6,7 +6,6 @@ import (
 	"image/png"
 	"os"
 	"path/filepath"
-	"slices"
 	"testing"
 
 	v1 "github.com/altnovatrail/spec/contracts/novatrail/api/v1"
@@ -14,6 +13,7 @@ import (
 	"google.golang.org/protobuf/encoding/protojson"
 
 	"github.com/altnovatrail/tutor/internal/paperset"
+	"github.com/altnovatrail/tutor/provider"
 )
 
 func pngOf(t *testing.T, w, h int) []byte {
@@ -33,8 +33,8 @@ func number(v string) *paperv1.Answer {
 // files' names: each case's kind follows from its truth — of more than one task, several; of a
 // Check, which has no key, exported —, its pictures are those the Check sent — the task's crop and
 // the instruction's as the library sends a photo, a JPEG, and the work as the PNG it is —, and the
-// stub, which is right by that truth, is right on each. The finding, judged by the lines code
-// draws, runs on none of them. A case with no outcome or with no task is refused.
+// stub, which is right by that truth, is right on each. A case with no outcome or with no task is
+// refused.
 func TestExportedCases(t *testing.T) {
 	dir := t.TempDir()
 	write := func(name string, c *v1.DebugCase) {
@@ -78,64 +78,39 @@ func TestExportedCases(t *testing.T) {
 	if again, _ := paperset.Digest(dir); err != nil || len(digest) != 64 || again != digest {
 		t.Errorf("the digest = %q, %v; again %q", digest, err, again)
 	}
-	f := &paperset.File{Name: dir, SHA256: digest, Set: s}
 	instructions := 0
-	for _, kind := range paperset.CallKinds {
-		r, err := paperset.New(kind, "dev", f, haiku(t), 1)
-		if kind == paperset.CallFinding {
-			if err == nil {
-				t.Errorf("the finding runs on exported cases: %d steps", len(r.Steps))
-			}
-			continue
+	for _, k := range paperset.CallKinds() {
+		cases, err := paperset.CasesOf(k.Name, s, "dev")
+		// The statement is asked of the cases that tell every task's.
+		if want := map[bool]int{true: 4, false: 5}[k.Name == paperset.CallStatement]; err != nil || len(cases) != want {
+			t.Fatalf("%s: %d cases, %v", k.Name, len(cases), err)
 		}
-		if err != nil {
-			t.Fatal(err)
-		}
-		for _, st := range r.Steps {
-			req, err := st.Call.Request()
-			want := []string{"image/jpeg"}
-			if kind == paperset.CallCheck {
-				want = append(want, "image/png")
-				if len(req.Images) == 3 {
-					want = append(want, "image/jpeg")
-					instructions++
+		for i := range cases {
+			right := cases[i].Ask.Right
+			cases[i].Ask.Right = func(req provider.Request) (string, error) {
+				want := []string{"image/jpeg"}
+				if k.Name == paperset.CallCheck {
+					want = append(want, "image/png")
+					if len(req.Images) == 3 {
+						want = append(want, "image/jpeg")
+						instructions++
+					}
 				}
-			}
-			if err != nil || len(req.Images) != len(want) {
-				t.Fatalf("%s: the request %+v, %v", kind, req, err)
-			}
-			for i, w := range want {
-				if media, _ := req.Images[i].MediaType(); media != w {
-					t.Errorf("%s: picture %d is %s, want %s", kind, i+1, media, w)
+				if len(req.Images) != len(want) {
+					t.Errorf("%s: %d pictures", k.Name, len(req.Images))
 				}
-			}
-
-			right, err := st.Call.Right()
-			if err != nil {
-				t.Fatal(err)
-			}
-			if rec := recordOf(st, right); !rec.Right || rec.Error != "" {
-				t.Errorf("%s: the stub's %s is %+v", kind, right, rec)
+				for i, w := range want {
+					if media, _ := req.Images[i].MediaType(); media != w {
+						t.Errorf("%s: picture %d is %s, want %s", k.Name, i+1, media, w)
+					}
+				}
+				return right(req)
 			}
 		}
+		ran(t, k, cases)
 	}
-
 	if instructions != 1 {
 		t.Errorf("%d Checks sent the instruction, not 1", instructions)
-	}
-
-	// Beside a case of several tasks that code draws, the finding asks that one alone.
-	drawn := setOf(t, 30).Set
-	for _, c := range drawn.Cases {
-		if c.Kind == paperset.KindSeveral {
-			c.Number, c.Part = len(s.Cases)+1, "dev"
-			mixed := &paperset.File{Name: dir, SHA256: digest, Set: &paperset.Set{Seed: drawn.Seed, Cases: append(slices.Clone(s.Cases), c)}}
-			r, err := paperset.New(paperset.CallFinding, "dev", mixed, haiku(t), 1)
-			if err != nil || len(r.Items) != 1 || r.Items[0].(paperset.CaseRecord).Case.Number != c.Number {
-				t.Fatalf("the finding beside exported cases: %v, %v", r, err)
-			}
-			break
-		}
 	}
 
 	for name, c := range map[string]*v1.DebugCase{

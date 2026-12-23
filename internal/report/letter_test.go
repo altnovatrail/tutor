@@ -128,6 +128,15 @@ func TestAdmitLetter(t *testing.T) {
 	if table := good.Letter.Table(); !strings.Contains(table, "| haiku-medium | all | all | 36 | 36 | 0 | 0 | 36 | 0 | 0 |") {
 		t.Errorf("the table: %s", table)
 	}
+	// A log the stub answered, as its record tells, admits nothing: of the controls, the letters and
+	// their judge.
+	for i, log := range []*bool{&controls.log.Run.Stub, &good.Letter.log.Run.Stub, &good.Judge.log.Run.Stub} {
+		*log = true
+		if d := AdmitLetter(controls, []LetterSet{good}); d.Stage != "" || len(d.Why) != 1 || !strings.Contains(d.Why[0], "the stub") {
+			t.Errorf("log %d of the stub: %+v", i, d.Why)
+		}
+		*log = false
+	}
 	// Requests in regional tags of the two languages count as those languages.
 	regional := letterLog(t, "haiku-medium", runner.Stub)
 	for i := range regional.Run.Cases {
@@ -269,10 +278,19 @@ func TestNewLetter(t *testing.T) {
 	if _, err := NewLetterJudge(&letterjudge.Log{}); err == nil {
 		t.Error("no calls: reported")
 	}
-	if _, err := NewLetterJudge(&letterjudge.Log{Run: letterjudge.RunRecord{Of: "x"}, Calls: []letterjudge.CallRecord{{}}}); err == nil {
+	if _, err := NewLetterJudge(&letterjudge.Log{Run: letterjudge.RunRecord{Of: "x"}, Calls: []letterjudge.CallRecord{{Reading: 1}}}); err == nil || !strings.Contains(err.Error(), "neither the letters") {
 		t.Error("a run of another kind: reported")
 	}
-	if _, err := NewLetterJudge(&letterjudge.Log{Run: letterjudge.RunRecord{Of: letterjudge.OfControls}, Calls: []letterjudge.CallRecord{{}}}); err == nil {
+	if _, err := NewLetterJudge(&letterjudge.Log{Run: letterjudge.RunRecord{Of: letterjudge.OfControls}, Calls: []letterjudge.CallRecord{{Reading: 1}}}); err == nil || !strings.Contains(err.Error(), "without its answers") {
 		t.Error("a control without its answers: reported")
+	}
+	// A log of single readings, and readings of two letters.
+	once := letterjudge.CallRecord{Case: "l01", Letter: "x"}
+	first, other := once, once
+	first.Reading, other.Reading, other.Case = 1, 2, "l02"
+	for _, calls := range [][]letterjudge.CallRecord{{once}, {first, other}} {
+		if _, err := NewLetterJudge(&letterjudge.Log{Run: letterjudge.RunRecord{Of: letterjudge.OfLog}, Calls: calls}); err == nil {
+			t.Errorf("%+v: reported", calls)
+		}
 	}
 }

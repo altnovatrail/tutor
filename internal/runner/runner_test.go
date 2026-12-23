@@ -651,3 +651,113 @@ func (n *next) Right() (string, error) {
 func (n *next) Record(o runner.Outcome) any {
 	return record{Kind: "call", N: 2, NotAsked: o.NotAsked, Answer: o.Answer, Error: o.Error, Usage: o.Usage}
 }
+
+// own is a call that asks through a library of its own: its price, what its asking gives, and how
+// often it was asked.
+type own struct {
+	echo
+	usd   float64
+	err   error
+	asked int
+}
+
+func (o *own) Price() (expected, worst float64) { return o.usd, 2 * o.usd }
+
+func (o *own) Do(context.Context, runner.Asker) (runner.Outcome, error) {
+	o.asked++
+	return runner.Outcome{Answer: "own", Usage: runner.Usage{CostUSD: o.usd}}, o.err
+}
+
+// A call of its own library is estimated at its own price and asked by itself; a provider's refusal
+// for a limit or of the key stops the run without a record of the call, and what the call spent
+// counts, so that the rest of the run asks it again.
+func TestServed(t *testing.T) {
+	refusing := &own{echo: echo{n: 2}, usd: 0.5, err: provider.ErrKeyRefused}
+	r := plan(runner.Step{Config: opus, Call: &own{echo: echo{n: 1}, usd: 0.25}}, runner.Step{Config: opus, Call: refusing}, runner.Step{Config: opus, Call: &own{echo: echo{n: 3}, usd: 0.25}})
+	if e := r.Estimate(); e.Calls != 3 || !near(e.USD, 1) || !near(e.WorstUSD, 2) {
+		t.Errorf("the estimate is %+v", e)
+	}
+	never := func(context.Context, runner.Step, provider.Request) (provider.Response, error) {
+		t.Error("the runner asked a call of its own library")
+		return provider.Response{}, nil
+	}
+	var log bytes.Buffer
+	res, err := r.Do(context.Background(), never, 10, &log, clock())
+	if err != nil || res.Calls != 1 || !near(res.SpentUSD, 0.75) || !strings.HasPrefix(res.Stopped, "the provider: ") {
+		t.Fatalf("the run ends %+v, %v", res, err)
+	}
+	if usd, whole := runner.Spent(log.Bytes()); !near(usd, 0.75) || whole {
+		t.Errorf("the log spent %v, whole %v", usd, whole)
+	}
+	if res, whole, err := r.Whole(log.Bytes()); err != nil || whole || !near(res.SpentUSD, 0.75) {
+		t.Errorf("a log stopped short is whole: %+v, %v, %v", res, whole, err)
+	}
+	d, err := r.Done(log.Bytes())
+	if err != nil || d.Steps != 1 || !near(d.SpentUSD, 0.75) {
+		t.Fatalf("the log holds %+v, %v", d, err)
+	}
+	log.Truncate(int(d.Size))
+	refusing.err = nil
+	if res, err = r.Rest(context.Background(), never, 10, d, &log, clock()); err != nil || res.Calls != 3 || res.Stopped != "" || refusing.asked != 2 {
+		t.Fatalf("the rest ends %+v, %v, asked %d times", res, err, refusing.asked)
+	}
+	if usd, whole := runner.Spent(log.Bytes()); !near(usd, 1.5) || !whole {
+		t.Errorf("the whole log spent %v, whole %v", usd, whole)
+	}
+	if got, whole, err := r.Whole(log.Bytes()); err != nil || !whole || got.Calls != 3 {
+		t.Errorf("the whole log is %+v, %v, %v", got, whole, err)
+	}
+	if _, whole, err := plan(r.Steps[:2]...).Whole(log.Bytes()); err == nil || whole {
+		t.Error("the log of another run is whole")
+	}
+	if _, whole, err := plan(append(slices.Clone(r.Steps), asked(opus, 4))...).Whole(log.Bytes()); err == nil || whole {
+		t.Error("a log of fewer steps is whole")
+	}
+	limited := &own{echo: echo{n: 1}, err: &provider.LimitError{}}
+	if res, _ := plan(runner.Step{Config: opus, Call: limited}).Do(context.Background(), never, 10, &bytes.Buffer{}, clock()); res.Stopped == "" {
+		t.Error("a limit does not stop the run")
+	}
+	// Any other failure is a record of its own, and the run goes on.
+	if runner.Refusal(errors.New("overloaded")) || runner.Refusal(nil) {
+		t.Error("a failure is a refusal")
+	}
+}
+
+// A step's own output limit bounds its worst case and its request.
+func TestMaxOut(t *testing.T) {
+	st := asked(opus, 1)
+	st.MaxOut = 1000
+	if w := st.Worst(); !near(w, (8000*5+1000*20)/1e6) {
+		t.Errorf("the worst case is %v", w)
+	}
+	var got int64
+	ask := func(_ context.Context, _ runner.Step, req provider.Request) (provider.Response, error) {
+		got = req.MaxOutputTokens
+		return provider.Response{JSON: "{}"}, nil
+	}
+	if _, err := plan(st).Do(context.Background(), ask, 1, &bytes.Buffer{}, clock()); err != nil || got != 1000 {
+		t.Errorf("the request's limit is %d, %v", got, err)
+	}
+}
+
+// A call that an interruption cut off is no answer: it is not logged, what it could cost counts, and
+// the rest of the run asks it again.
+func TestInterruptedCall(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	r := plan(asked(opus, 1), asked(opus, 2))
+	ask := func(c context.Context, st runner.Step, req provider.Request) (provider.Response, error) {
+		if len(req.Text) == 2 {
+			cancel()
+			return provider.Response{}, c.Err()
+		}
+		return runner.Stub(c, st, req)
+	}
+	var log bytes.Buffer
+	res, err := r.Do(ctx, ask, 10, &log, clock())
+	if err != nil || res.Calls != 1 || res.Stopped != "interrupted" || !near(res.SpentUSD, opus.Cost(1000, 50)+worst) {
+		t.Fatalf("the run ends %+v, %v", res, err)
+	}
+	if d, err := r.Done(log.Bytes()); err != nil || d.Steps != 1 {
+		t.Errorf("the log holds %+v, %v", d, err)
+	}
+}

@@ -31,7 +31,7 @@ import (
 
 // Version is the version of the prompt of the letter, whose request RequestOf alone builds. A version is frozen once measured: a change to a word a model reads is a new version,
 // measured anew. TestFrozen holds it.
-const Version = 7
+const Version = 8
 
 // The limits of the letter.
 const (
@@ -86,7 +86,6 @@ const (
 	masteredHead   = "Skills mastered in all since the learner began, a total at a moment and not a count of the skills mastered within any 28 days:\n"
 	masteredEnd    = "- at the end of the last 28 days: %d, of them due for review %d\n"
 	masteredStart  = "- at their start, 28 days ago: %d, of them due for review %d\n"
-	essaysFormat   = "Essays with feedback in the last 28 days: %d.\n"
 	areasHead      = "Areas:\n"
 	areaFormat     = "- %s: %s\n"
 	skillsHead     = "Skills:\n"
@@ -126,7 +125,7 @@ var instructions = strings.Replace(base, "{rejected}", rejectedWords(), 1)
 // block and the schema, whose names the model reads too. The log of a run keeps it, and an entry of
 // the list of admitted models (admission.Entry).
 func Fingerprint() string {
-	parts := []string{instructions, textFormat, dataFormat, windowFormat, previousFormat, noPrevious, countsFormat, masteredHead, masteredEnd, masteredStart, essaysFormat, areasHead, areaFormat,
+	parts := []string{instructions, textFormat, dataFormat, windowFormat, previousFormat, noPrevious, countsFormat, masteredHead, masteredEnd, masteredStart, areasHead, areaFormat,
 		skillsHead, skillFormat, masteredNow, trapFormat, hardFormat, goalHead, goalSkill, goalArea, booksHead, bookFormat, servesSkill, servesArea,
 		none, noArea, noGoal, noBooks, string(schemaProperties)}
 	for _, s := range []State{Mastered, Due, Learning} {
@@ -244,10 +243,8 @@ type Book struct {
 
 // Prompt is what a request of the letter holds: the indicators of the 28 days and, nil when the
 // learner began within them, of the 28 days before; the skills and the areas the letter may name;
-// the hardest skill, or none; the goal for the tutor; the essays with feedback; the books it may
-// offer; the language by its tag; and the presentation style, only what changes the words. No task
-// is an essay, and the library leaves Essays 0: its line stays in the prompt, since the letter is
-// admitted on this version, and a version without it is admitted only once measured.
+// the hardest skill, or none; the goal for the tutor; the books it may offer; the language by its tag;
+// and the presentation style, only what changes the words.
 type Prompt struct {
 	Window   Counts  `json:"window"`
 	Previous *Counts `json:"previous"`
@@ -255,7 +252,6 @@ type Prompt struct {
 	Areas    []Area  `json:"areas"`
 	Hard     string  `json:"hard"`
 	Goal     []Goal  `json:"goal"`
-	Essays   int     `json:"essays"`
 	Books    []Book  `json:"books"`
 	Language string  `json:"language"`
 	Style    string  `json:"style"`
@@ -275,7 +271,7 @@ func (p Prompt) check() error {
 	if lang(p.Language) == "" {
 		bad("%q is no language a letter is written in", p.Language)
 	}
-	if p.Window.negative() || p.Previous != nil && p.Previous.negative() || p.Essays < 0 {
+	if p.Window.negative() || p.Previous != nil && p.Previous.negative() {
 		bad("a count below zero")
 	}
 	if len(p.Skills) == 0 {
@@ -380,7 +376,6 @@ func data(p Prompt) string {
 	if p.Previous != nil {
 		fmt.Fprintf(&b, masteredStart, p.Previous.Mastered, p.Previous.DueForReview)
 	}
-	fmt.Fprintf(&b, essaysFormat, p.Essays)
 	if len(p.Areas) > 0 {
 		b.WriteString(areasHead)
 		for _, a := range p.Areas {

@@ -29,6 +29,16 @@ func TestLetterFile(t *testing.T) {
 	}
 }
 
+// The numbers of the cases agree with one another on every seed, not of the set's alone: a prompt is
+// edited on the cases of others.
+func TestLetterOfManySeeds(t *testing.T) {
+	for seed := range uint64(400) {
+		if _, err := gen.Letter(seed); err != nil {
+			t.Errorf("seed %d: %v", seed, err)
+		}
+	}
+}
+
 // The set covers every axis on every seed: the three styles alike, two in three cases of a child's
 // style; both languages alike; a rich log and a poor one alike; with a goal and without; with
 // candidates of books — twelve on a rich log, some unfit — and without, and all unfit, picture books

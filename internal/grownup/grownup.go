@@ -31,8 +31,8 @@ import (
 )
 
 // Version is the version of the prompt. A change to a word a model reads is a new version, and the
-// entry of the list that admitted the prompt admits it no longer. TestFrozenV4 holds it.
-const Version = 4
+// entry of the list that admitted the prompt admits it no longer. TestFrozenV5 holds it.
+const Version = 5
 
 // DefaultMaxOutputTokens is the most a call may write, thinking included, while no setting of the
 // account names another: a model that plans a grid or a whole solution of points thinks long, and
@@ -73,8 +73,14 @@ The sheet
 - Image 2 is the task as printed on the page.
 - The block <strokes> lists the strokes on the sheet as JSON, each with its "id" and its "points", [x, y] pairs along it, a polyline thinned from the pen's track. These points are exact: for anything that must meet a stroke — a line ending on a curve, a region bounded by it — compute from them, interpolating between neighbouring points, not from the look of the image.
 
+Before you draw
+- The learner's work may be wrong. Asked for a solution, an answer or a check, work the task out yourself from the statement, step by step, and do each calculation a second time before you write it: no number of the learner's work is right because it stands there. What you write is your own result, and where the learner's differs from it, "say" names the mistake.
+- A mark on a line of the work — a ring, a strike, an underline — takes in the whole line, what follows its = sign too. Find in <strokes> every stroke at that line's height, from its first sign to its last, and take the line's box from the least and the greatest x and y of all of them.
+- A hatch stays inside its region. Each of its lines runs between the two points where it meets the region's outline: compute both on the outline's sides, not on the box around the region.
+- Squares ruled inside a region fill it to its edge: lines a step apart across and down, each from the point where it enters the outline to the point where it leaves it, so that the squares the outline cuts are there too.
+
 The marks you send
-- "polyline": "points", [x, y] pairs, for any line or curve; give a curve enough points to look smooth, about one every 4 pixels. "ellipse": its centre "x", "y" and its radii "rx", "ry", for a ring round something. Each with "color", as #rrggbb, and "width", the width of its line in pixels: for writing, about the width of the learner's strokes in Image 1.
+- "polyline": "points", [x, y] pairs, for any line or curve; give a curve enough points to look smooth, about one every 4 pixels. "ellipse": its centre "x", "y" and its radii "rx", "ry", for a ring round something: the centre of its box, rx about 0.6 of the box's width and ry about 0.9 of its height, so that the box is inside, and less where the ring would touch a line beside it. Each with "color", as #rrggbb, and "width", the width of its line in pixels: for writing, about the width of the learner's strokes in Image 1.
 - "text": one line of handwriting: "x", "y" the left end of its baseline, "size" the height of a capital or a digit in pixels — the height of the learner's digits reads well —, "color" and "width". A character takes about 0.6 × size across. Write maths in plain Unicode, never LaTeX. The program writes it in a hand that has only these characters: the digits, the Latin and the Russian letters, the space, . , ; : ! ? ' " ( ) [ ] | + - − = × · ÷ / < > ≤ ≥ ≠ ≈ ± % ° ∞ √ ∫ π α Δ ∠ ^ _ * – —, the superscripts ⁰ ¹ ² ³ ⁴ ⁵ ⁶ ⁷ ⁸ ⁹ ⁺ ⁻ ⁿ and the subscripts ₀ ₁ ₂ ₃ ₄ ₅ ₆ ₇ ₈ ₉. Write anything else with these, such as a power with ^: a mark with any other character fails. Send one mark per line, the lines about 1.5 × their size apart.
 - "erase": the ids of strokes of <strokes> to take off the sheet.
 - Lay new writing in free space, never over strokes already there, unless the grown-up asks to mark them: to strike a line out, underline it, ring it or hatch a region, draw over or round it by its strokes' points.

@@ -36,10 +36,9 @@ func rich() letter.Prompt {
 			{ID: parity, Title: "Even and odd", Area: "logic", State: letter.Due, Answered: 3, FirstTry: 3},
 			{ID: mate, Title: "Mate in one", Area: "strategy", State: letter.Learning, Answered: 18, FirstTry: 14, Hinted: 3},
 		},
-		Areas:  []letter.Area{{Code: "numbers", Words: "Numbers"}, {Code: "logic", Words: "Logic"}, {Code: "strategy", Words: "Strategy"}},
-		Hard:   gaps,
-		Goal:   []letter.Goal{{Skill: gaps}, {Area: "logic"}},
-		Essays: 1,
+		Areas: []letter.Area{{Code: "numbers", Words: "Numbers"}, {Code: "logic", Words: "Logic"}, {Code: "strategy", Words: "Strategy"}},
+		Hard:  gaps,
+		Goal:  []letter.Goal{{Skill: gaps}, {Area: "logic"}},
 		Books: []letter.Book{
 			{Module: "example/number-puzzles", Title: "Fences and Posts", Author: "A. Writer", Helps: "Puzzles on counting what lies between things.", Skills: []string{gaps}},
 			{Module: "novatrail/chess", Title: "First Mates", Author: "B. Player", Helps: "Short positions to find a mate in one move.", Areas: []string{"strategy"}},
@@ -109,8 +108,7 @@ func TestRequestOf(t *testing.T) {
 		// The total of skills mastered stands apart from both periods, named as a total, so that
 		// no line of a period holds it.
 		"Skills mastered in all since the learner began, a total at a moment and not a count of the skills mastered within any 28 days:\n" +
-			"- at the end of the last 28 days: 14, of them due for review 3\n- at their start, 28 days ago: 11, of them due for review 2\nEssays",
-		"Essays with feedback in the last 28 days: 1.\n",
+			"- at the end of the last 28 days: 14, of them due for review 3\n- at their start, 28 days ago: 11, of them due for review 2\nAreas",
 		"- numbers: \"Numbers\"\n",
 		"- " + columns + ": \"Adding in a column\"; area numbers; mastered, mastered in the last 28 days; tasks answered 12, of them right at the first try 11 and with a hint 0\n",
 		"  - trap: \"counts the posts instead of the gaps between them\"; seen 4 times; advice: \"draw the posts and number the gaps\"\n",
@@ -142,7 +140,7 @@ func TestRequestOf(t *testing.T) {
 	for _, want := range []string{
 		"Language: Russian.\nWords: no more than 60 in each paragraph.\nLearner: an adult.",
 		"The 28 days before them: none, since the learner began within the last 28 days.\nSkills mastered in all since",
-		"- at the end of the last 28 days: 1, of them due for review 0\nEssays",
+		"- at the end of the last 28 days: 1, of them due for review 0\nSkills:",
 		"- " + columns + ": \"Сложение в столбик\"; area none;",
 		"  - trap: \"переносит десяток не в тот разряд\"; seen 2 times; advice: none\n",
 		"Hardest skill: none\nGoal for the tutor: none.\nBooks: none.\n</learner_data>",
@@ -189,7 +187,6 @@ func TestRequestOfRefuses(t *testing.T) {
 		"a count below zero":       func(p *letter.Prompt) { p.Window.Hinted = -1 },
 		"a previous below zero":    func(p *letter.Prompt) { p.Previous.PracticeDays = -1 },
 		"a skill's count":          func(p *letter.Prompt) { p.Skills[0].FirstTry = -1 },
-		"essays below zero":        func(p *letter.Prompt) { p.Essays = -1 },
 		"a trap of no words":       func(p *letter.Prompt) { p.Skills[1].Traps[0].Description = "" },
 		"a trap never seen":        func(p *letter.Prompt) { p.Skills[1].Traps[0].Seen = 0 },
 		"an area twice":            func(p *letter.Prompt) { p.Areas = append(p.Areas, letter.Area{Code: "logic", Words: "L"}) },
@@ -455,8 +452,37 @@ func TestGolden(t *testing.T) {
 // Version 7 of the prompt is frozen: any change to a word a model reads changes the fingerprint,
 // and this test fails until the letter is measured anew.
 func TestFrozen(t *testing.T) {
-	const frozen = "45b9d70304026edc0acb073be70b0b8713f6b2245c003d407f245466420af145"
-	if got := letter.Fingerprint(); got != frozen || letter.Version != 7 {
+	const frozen = "f156750e0212a4210e3a22f3541a2b98c944fa372aa21c115e4faa1f049f13be"
+	if got := letter.Fingerprint(); got != frozen || letter.Version != 8 {
 		t.Errorf("the fingerprint of version %d is %s, not the one frozen, %s", letter.Version, got, frozen)
+	}
+}
+
+// The numbers of a request of a set hold together: a skill mastered is not lost, so the total of
+// skills mastered rises by those mastered within the 28 days and holds those mastered before them.
+func TestConsistent(t *testing.T) {
+	for _, p := range []letter.Prompt{rich(), poor()} {
+		if err := letter.Consistent(p); err != nil {
+			t.Errorf("a request that holds: %v", err)
+		}
+	}
+	for name, c := range map[string]struct {
+		change func(p *letter.Prompt)
+		says   string
+	}{
+		"the total does not rise":            {func(p *letter.Prompt) { p.Previous.Mastered = 14 }, "goes from 14 to 14"},
+		"mastered before the start and not":  {func(p *letter.Prompt) { p.Previous.Mastered, p.Previous.DueForReview = 0, 0 }, "1 of the skills were mastered before"},
+		"mastered before the learner began":  {func(p *letter.Prompt) { p.Previous = nil }, "1 of the skills were mastered before"},
+		"mastered in the window, not at all": {func(p *letter.Prompt) { p.Skills[1].MasteredInWindow = true }, "not mastered"},
+		"more due than mastered":             {func(p *letter.Prompt) { p.Previous.DueForReview = 12 }, "due for review than mastered"},
+		"more tasks right than answered":     {func(p *letter.Prompt) { p.Window.Hinted = 13 }, "than answered"},
+		"a skill of more than it answered":   {func(p *letter.Prompt) { p.Skills[1].Hinted = 8 }, "than answered"},
+		"skills of more than the window":     {func(p *letter.Prompt) { p.Window.Hinted = 7 }, "sum to more"},
+	} {
+		p := rich()
+		c.change(&p)
+		if err := letter.Consistent(p); err == nil || !strings.Contains(err.Error(), c.says) {
+			t.Errorf("%s: %v", name, err)
+		}
 	}
 }

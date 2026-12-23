@@ -142,13 +142,15 @@ func (r *Letter) Table() string {
 	return b.String()
 }
 
-// LetterJudge is what a run of the judge of the letter comes to: of the control letters, those the
-// judge passed (letterjudge.Verdict.Passes) and those it did not, failed calls among them, with the
+// LetterJudge is what a run of the judge of the letter comes to, by the majority of the readings of
+// each letter (letterjudge.Majority): Letters is how many it read; of the control letters, those the
+// judge passed (letterjudge.MostPass) and those it did not, failed calls among them, with the
 // good letters among them and by question the letters that break it; of the
 // letters of a log, those judged, those whose verdict did not come, by question the letters it
 // flags, and by presentation style the letters judged and those it flags on any question.
 type LetterJudge struct {
 	log          *letterjudge.Log
+	Letters      int
 	Right, Exact int
 	Wrong        []string
 	Good         int
@@ -169,7 +171,18 @@ func NewLetterJudge(l *letterjudge.Log) (*LetterJudge, error) {
 		return nil, errors.New("report: the log of the judge has no calls")
 	}
 	r := &LetterJudge{log: l, Breaks: map[string]int{}, Flags: map[string]int{}, Styles: map[letter.Style]StyleCount{}}
-	for _, c := range l.Calls {
+	for start := 0; start < len(l.Calls); start += letterjudge.Readings {
+		readings := l.Calls[start:min(start+letterjudge.Readings, len(l.Calls))]
+		c := readings[0]
+		var verdicts []*letterjudge.Verdict
+		for i, o := range readings {
+			if o.Reading != i+1 || o.Control != c.Control || o.Case != c.Case || o.Tutor != c.Tutor || o.Repeat != c.Repeat || o.Letter != c.Letter {
+				return nil, fmt.Errorf("report: call %d of the judge is not the reading %d of its letter", start+i+1, i+1)
+			}
+			verdicts = append(verdicts, o.Verdict)
+		}
+		c.Verdict = letterjudge.Majority(verdicts)
+		r.Letters++
 		switch l.Run.Of {
 		case letterjudge.OfControls:
 			if c.Expect == nil {
@@ -181,9 +194,9 @@ func NewLetterJudge(l *letterjudge.Log) (*LetterJudge, error) {
 				r.Breaks[q]++
 			}
 			switch {
-			case c.Verdict == nil || !c.Verdict.Passes(c.Expect.Verdict()):
+			case !letterjudge.MostPass(verdicts, c.Expect.Verdict()):
 				r.Wrong = append(r.Wrong, c.Control)
-			case slices.Equal(c.Verdict.Flags(), c.Expect.Verdict().Flags()):
+			case c.Verdict != nil && slices.Equal(c.Verdict.Flags(), c.Expect.Verdict().Flags()):
 				r.Right++
 				r.Exact++
 			default:
@@ -239,8 +252,8 @@ func (d *LetterDecision) why(format string, a ...any) {
 }
 
 // AdmitLetter applies the rule of admission of the letter to the judge's run on its control letters
-// and to the sets: the stage author when the judge, in the prompt of this build, passed all its
-// control letters in a run that ran to its end, a good letter and a letter that breaks each
+// and to the sets: the stage author when the judge, in the prompt of this build, passed by the
+// majority of its readings all its control letters in a run that ran to its end, a good letter and a letter that breaks each
 // question among them, and judged every letter shown, in the same
 // configuration and prompt, each log by its name and SHA-256; every set is of the cases of the
 // letter, asked in the prompt of the letter the library asks, of one tutor, every case its run
@@ -254,6 +267,9 @@ func AdmitLetter(controls *LetterJudge, sets []LetterSet) LetterDecision {
 		Goal: map[string]int{}, Rich: map[string]int{}}
 	cr := controls.log.Run
 	d.Judge = cr.Judge.Name
+	if cr.Stub {
+		d.why("the stub judged the control letters: it measures no judge")
+	}
 	switch {
 	case cr.Of != letterjudge.OfControls:
 		d.why("the judge's first log is not of its control letters")
@@ -263,7 +279,7 @@ func AdmitLetter(controls *LetterJudge, sets []LetterSet) LetterDecision {
 		d.why("the judge's run on its control letters did not run to its end")
 	}
 	d.ControlsFile, d.ControlsSHA256 = cr.File, cr.SHA256
-	d.ControlsRight, d.Controls = controls.Right, len(controls.log.Calls)
+	d.ControlsRight, d.Controls = controls.Right, controls.Letters
 	if len(controls.Wrong) > 0 {
 		d.why("the judge is wrong on %d control letters: %s", len(controls.Wrong), strings.Join(controls.Wrong, ", "))
 	}
@@ -302,6 +318,9 @@ func AdmitLetter(controls *LetterJudge, sets []LetterSet) LetterDecision {
 	}
 	for _, s := range sets {
 		l := s.Letter.log
+		if l.Run.Stub {
+			d.why("the stub answered %s: it measures no model", s.Name)
+		}
 		if l.Run.Prompt != letter.Fingerprint() || l.Run.PromptVersion != letter.Version {
 			d.why("%s is of the prompt %s, version %d, not of the letter the library asks", s.Name, short(l.Run.Prompt), l.Run.PromptVersion)
 		}
@@ -333,6 +352,9 @@ func AdmitLetter(controls *LetterJudge, sets []LetterSet) LetterDecision {
 			continue
 		}
 		jr := s.Judge.log.Run
+		if jr.Stub {
+			d.why("the stub judged %s: it measures nothing", s.Name)
+		}
 		if jr.Of != letterjudge.OfLog || jr.File != s.Name || jr.SHA256 != s.SHA256 || jr.Judge != cr.Judge || jr.Prompt != cr.Prompt {
 			d.why("the judge's log of %s is not of it, or of another judge than the control letters'", s.Name)
 		}

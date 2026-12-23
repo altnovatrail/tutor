@@ -126,6 +126,36 @@ func NearSheets(tasks int, seed uint64, prefix string) (*sample.Bank, *sample.Pl
 	return checked(bank, plan)
 }
 
+// FractionSheets is a bank of generated equations whose answers are fractions, each with the answer of
+// its mistake as its false key, a fraction too, and a plan of two sheets a task, the correct one and
+// the one with the mistake: the sheets of how a reading reads a fraction written stacked, which draw
+// writes so with -stack.
+func FractionSheets(tasks int, seed uint64, prefix string) (*sample.Bank, *sample.Plan, error) {
+	if err := fits(tasks, 2); err != nil {
+		return nil, nil, err
+	}
+	r := rand.New(rand.NewPCG(seed, 0x5eed5))
+	bank, plan := newBank(), newPlan()
+	for len(bank.Tasks) < tasks {
+		a, b, m := between(r, 3, 9), between(r, 1, 9), between(r, 2, 29)
+		key, wrong := fraction(m, a), fraction(m+2*b, a)
+		if !strings.Contains(key, "/") || !strings.Contains(wrong, "/") {
+			continue
+		}
+		id := fmt.Sprintf("%s-%03d", prefix, len(bank.Tasks)+1)
+		head, right := fmt.Sprintf("%dx + %d = %d", a, b, m+b), fmt.Sprintf("%dx = %d", a, m)
+		solution := []string{head, right, "x = " + key}
+		signed := []string{head, fmt.Sprintf("%dx = %d", a, m+2*b), "x = " + wrong}
+		bank.Tasks = append(bank.Tasks, sample.Task{ID: id, Kind: sample.KindLinearEquation, Statement: fmt.Sprintf("Реши уравнение %s.", head), Key: "x = " + key, Solution: solution,
+			Traps: trapsOf("sign-on-transfer"), Leaks: []string{right}, FalseKeys: []sample.FalseKey{{Key: "x = " + wrong, Solution: signed}}})
+		for _, sh := range []sample.PlanSheet{correctSheet(solution, len(solution)), errorSheet(sample.ScenarioError, mistake{lines: signed, first: 2, trap: "sign-on-transfer"}, nil)} {
+			sh.Number, sh.Task = len(plan.Sheets)+1, id
+			plan.Sheets = append(plan.Sheets, sh)
+		}
+	}
+	return checked(bank, plan)
+}
+
 // ErrTasks is the error of a number of tasks the generator does not make: none, or more than a plan
 // holds, sample.MaxSheets, since the name of a sheet's file holds its number in two digits. More
 // sheets go into several plans, each with its own seed and prefix.

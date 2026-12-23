@@ -100,24 +100,23 @@ type kind struct {
 
 // kinds are the kinds of call of the library. The expected tokens of the sheet, the words and the
 // words after a correct answer are those of the runs that admitted them, on the prompts they have
-// now. The workbook was admitted by the author's word, without a run: its tokens are
-// the averages of the runs that tried its prompt now. The
-// calls of a task from paper, admitted by the author's word too, had no run: theirs
-// are an estimate from the calls of the author's own pages, for each model of their cascade, so
-// that api reserves all three attempts; the finding's add those of the orientation before
-// it, an estimate of their own without a call — the photo and short instructions in, a few words
-// and the model's thinking out —; the Check's, an estimate without a call too, are those of the
-// statement, the solution and the reading of the work that it takes the place of, its words beside,
-// and the words put another way those of the words without their picture. The drawing's, an
-// estimate too, are those of the calls of a probe on a synthetic sheet, a 2 mm grid under a curve
-// among them, with the task's crop beside. The letter's are the averages of the run that admitted
-// Opus 5.5 at high, the cache counted in as input, so the expected price lies above the mean a
-// letter costs, most of its input being read from the cache. A model without them
-// has no expected price, and api takes the value of its own config then. The words serve the analysis of the steps with the work,
+// now. The workbook is on no entry of the list: its tokens are the averages of the runs that tried
+// its prompt now. The calls of a task from paper have them for each model of their cascade, so that
+// api reserves all three attempts. The finding's are the averages of the run that admitted it, the
+// orientation before it counted in, and so are those of Haiku for the statement; Sonnet and Opus,
+// whom that run never needed, keep an estimate from the calls of the author's own pages. The
+// Check's are the averages of the run that admitted it, and so are those of Haiku for the drawing;
+// its Sonnet, asked once there, keeps the estimate of a probe on a synthetic sheet, a 2 mm grid
+// under a curve among them, which takes Haiku too far more than the average. Those of Haiku for the
+// words of a task from paper are the averages of their last run, and Sonnet and Opus, never needed
+// there, keep an estimate. The letter's are the averages of the run that admitted Opus 5.5 at high,
+// the cache counted in as input, so the expected price lies above the mean a letter costs, most of
+// its input being read from the cache. A model without them has no expected price, and api takes
+// the value of its own config then. The words serve the analysis of the steps with the work,
 // CallWords, and the hint without it, CallHint, by one prompt; the hint was measured with the work,
-// so the hint without it has no expected tokens. The words after a correct answer are one
-// kind with the work and without it, and their worst is with it. The input of each is the whole
-// input, measured before the words cached their instructions: a log with the cache splits it into
+// so the hint without it has no expected tokens. The words after a correct answer are one kind with
+// the work and without it, and their worst is with it. The input of each is the whole input,
+// measured before the words cached their instructions: a log with the cache splits it into
 // input_tokens, cache_write_tokens and cache_read_tokens, which a new measurement sums. Their price
 // takes it all at the input's price, between a call that reads the instructions from the cache and
 // one that writes them.
@@ -175,7 +174,7 @@ var kinds = map[Call]kind{
 		models:     3,
 		cascade:    true,
 		ahead:      finding.OrientMaxOutputTokens,
-		expected:   map[string]tokens{"claude-haiku-5-5": {in: 1820 + 1500, out: 450 + 200}, "claude-sonnet-5-5": {in: 1820 + 1500, out: 150 + 80}, "claude-opus-5-5": {in: 1820 + 1500, out: 130 + 60}},
+		expected:   map[string]tokens{"claude-haiku-5-5": {in: 5555, out: 858}, "claude-sonnet-5-5": {in: 6621, out: 218}, "claude-opus-5-5": {in: 6620, out: 169}},
 	},
 	CallStatement: {
 		capability: admissionv0.CapabilityStatementReading,
@@ -184,7 +183,7 @@ var kinds = map[Call]kind{
 		maxOut:     statement.MaxOutputTokens,
 		models:     3,
 		cascade:    true,
-		expected:   map[string]tokens{"claude-haiku-5-5": {in: 1520, out: 500}, "claude-sonnet-5-5": {in: 1520, out: 260}, "claude-opus-5-5": {in: 1520, out: 260}},
+		expected:   map[string]tokens{"claude-haiku-5-5": {in: 1677, out: 266}, "claude-sonnet-5-5": {in: 1520, out: 260}, "claude-opus-5-5": {in: 1520, out: 260}},
 	},
 	// The Check takes the photo of the task's crop and of its instruction, each at most what a
 	// photo takes, and the work, a crop of handwriting never shrunk.
@@ -195,7 +194,7 @@ var kinds = map[Call]kind{
 		maxOut:     checking.MaxOutputTokens,
 		models:     3,
 		cascade:    true,
-		expected:   map[string]tokens{"claude-haiku-5-5": {in: 3500, out: 2500}, "claude-sonnet-5-5": {in: 3500, out: 1200}, "claude-opus-5-5": {in: 3500, out: 900}},
+		expected:   map[string]tokens{"claude-haiku-5-5": {in: 3644, out: 1267}, "claude-sonnet-5-5": {in: 3773, out: 361}, "claude-opus-5-5": {in: 3773, out: 580}},
 	},
 	CallPaperHint: {
 		capability: admissionv0.CapabilityHint,
@@ -204,7 +203,7 @@ var kinds = map[Call]kind{
 		maxOut:     paperwords.MaxOutputTokens,
 		models:     3,
 		cascade:    true,
-		expected:   map[string]tokens{"claude-haiku-5-5": {in: 1200, out: 1200}, "claude-sonnet-5-5": {in: 1200, out: 600}, "claude-opus-5-5": {in: 1200, out: 400}},
+		expected:   map[string]tokens{"claude-haiku-5-5": {in: 1662, out: 828}, "claude-sonnet-5-5": {in: 1200, out: 600}, "claude-opus-5-5": {in: 1200, out: 400}},
 	},
 	// The drawing takes the work, a crop never shrunk, the task's crop as a photo, and a text of the
 	// strokes up to its own bound.
@@ -215,7 +214,7 @@ var kinds = map[Call]kind{
 		maxOut:     grownup.DefaultMaxOutputTokens,
 		models:     2,
 		cascade:    true,
-		expected:   map[string]tokens{"claude-haiku-5-5": {in: 6500, out: 25000}, "claude-sonnet-5-5": {in: 6500, out: 5500}},
+		expected:   map[string]tokens{"claude-haiku-5-5": {in: 6958, out: 996}, "claude-sonnet-5-5": {in: 6500, out: 5500}},
 	},
 	// The letter takes no picture: its most input is the bound of the text.
 	CallLetter: {
@@ -224,7 +223,7 @@ var kinds = map[Call]kind{
 		maxIn:      maxTextBytes,
 		maxOut:     wordsMaxOutput,
 		models:     1,
-		expected:   map[string]tokens{"claude-opus-5-5": {in: 4788, out: 1080}},
+		expected:   map[string]tokens{"claude-opus-5-5": {in: 4759, out: 1128}},
 	},
 }
 
@@ -232,6 +231,13 @@ var kinds = map[Call]kind{
 // model may be of, which api names in its record of the debug mode.
 func Calls() []Call {
 	return slices.Sorted(maps.Keys(kinds))
+}
+
+// ExpectedTokens are the input and output tokens a call of a kind is expected to take of a model, by
+// its exact ID, the cache counted in as input: what Price expects of it; false for a model with none.
+func ExpectedTokens(c Call, model string) (in, out int64, known bool) {
+	t, known := kinds[c].expected[model]
+	return t.in, t.out, known
 }
 
 // asked are the models of an entry a call of the kind asks: the first models of them when the kind

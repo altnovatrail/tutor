@@ -141,129 +141,100 @@ var Admitted = []Entry{
 		},
 		Prompt: "ee01e82ada7c347c45f56828d86342897569ec7517fc52265963a76f31def1d9",
 	},
-	// The portrait's letter, by the author's word, until the day letterWord names.
+	// The portrait's letter, on version 8 of its prompt and its set in the three styles, judged by
+	// Haiku 5.5 at medium by the majority of three readings, right so on all its control letters.
 	{
 		Capability: admissionv0.CapabilityLearnerSummary,
 		Models:     []Model{{Provider: "anthropic", ID: "claude-opus-5-5", Effort: "high"}},
 		Stage:      StageAuthor,
-		Report:     letterWord,
-		Prompt:     "45b9d70304026edc0acb073be70b0b8713f6b2245c003d407f245466420af145",
-	},
-	// The reading of a workbook page, by the sheet's pair on version 3 of the workbook's prompt,
-	// and in the mode of one reader by Haiku at medium alone, as a sheet, by the author's word, without
-	// a run, until the day authorsWord names. They follow the sheet's pair, so that the first entry of
-	// the reading of handwriting, Choose's, stays the sheet's.
-	{
-		Capability: admissionv0.CapabilityHandwritingReading,
-		Models: []Model{
-			{Provider: "anthropic", ID: "claude-opus-5-5", Effort: "high"},
-			{Provider: "anthropic", ID: "claude-haiku-5-5", Effort: "medium"},
+		Report: Evidence{
+			Set:    "letter-cases",
+			File:   "synthetic/admission-3/admission.md",
+			SHA256: "72e0940fb96f65fe6c69d9853ea5c977e9251a3870d059ade167b51aa0398615",
+			Date:   "2026-12-23",
 		},
-		Stage:  StageAuthor,
-		Report: authorsWord,
-		Prompt: "26925af5e000d1c9cb30571f1e4f1b845852dedbb4da056b3b360a9eae3a5789",
+		Prompt: "f156750e0212a4210e3a22f3541a2b98c944fa372aa21c115e4faa1f049f13be",
 	},
-	// The three calls of a task from paper, by the author's word, without a run, until the day
-	// paperWord names, each a cascade of three attempts, the cheapest first: Haiku 5.5 at high, then
-	// Sonnet 5.5 at medium, then Opus 5.5 at medium, all with thinking. The finding of the tasks on
-	// the photo of a page, on version 5 of its prompt, which first asks which way up the page is and
-	// gives the box of each task's instruction, with the learner's request about the page, ran on
-	// the stub alone, the cases of several tasks of the set of a task from paper, and has no set of
-	// whole pages, Д21.
+	// The three calls of a task from paper, each a cascade of three attempts, the cheapest first:
+	// Haiku 5.5 at high, then Sonnet 5.5 at medium, then Opus 5.5 at medium, all with thinking. The
+	// finding of the tasks on the photo of a page, on version 5 of its prompt, which first asks which
+	// way up the page is and gives the box of each task's instruction, on its set of whole pages,
+	// drawn by code. The learner's request about the page, of the same prompt, is in no set.
 	{
 		Capability: admissionv0.CapabilityTaskFinding,
 		Models:     paperCascade,
 		Stage:      StageAuthor,
-		Report:     paperWord,
-		Prompt:     "f53df0bb4a622cb83a633e8a4450244a066b42a500dc2d5ed958215d97195dd5",
+		Report: Evidence{
+			Set:    "paper-pages",
+			File:   "synthetic/admission/03-finding.jsonl",
+			SHA256: "4eee24eb15f4fec66244f0f8e0f96860d64a4fb86ccfac7c6b2b2a524fb99fe3",
+			Date:   "2026-12-23",
+		},
+		Prompt: "f53df0bb4a622cb83a633e8a4450244a066b42a500dc2d5ed958215d97195dd5",
 	},
 	// The statement read into its tasks and their formulas for Recognise, on version 4 of its prompt,
 	// which writes a fraction and a power LaTeX's way, leaves out a task's label and separator, and
-	// gives a statement whole, up to 600 characters; its set ran on the stub alone, and the paid run
-	// is Д22.
+	// gives a statement whole, up to 600 characters.
 	{
 		Capability: admissionv0.CapabilityStatementReading,
 		Models:     paperCascade,
 		Stage:      StageAuthor,
-		Report:     paperWord,
-		Prompt:     "71a9862e087fcbf7e9278d0e5a0d37dfd10092a5b0860db4d318c91a59324657",
+		Report: Evidence{
+			Set:    "paper-gen",
+			File:   "synthetic/admission/04-statement.jsonl",
+			SHA256: "a0dd01c630d91e122c7cc25b5867cde33257f4914be980200ad47e6eec072e6b",
+			Date:   "2026-12-23",
+		},
+		Prompt: "71a9862e087fcbf7e9278d0e5a0d37dfd10092a5b0860db4d318c91a59324657",
 	},
 	// The Check, the work judged with no key in one call — each task's verdict, the place of each
-	// mistake, the tutor's words and the ladder of hints —, on version 1 of its prompt. Its set ran
-	// on the stub alone, and the paid run is Д22.
+	// mistake, the tutor's words and the ladder of hints —, on version 2 of its prompt, which copies
+	// the task as printed and says why an answer is not read.
 	{
 		Capability: admissionv0.CapabilityTaskChecking,
 		Models:     paperCascade,
 		Stage:      StageAuthor,
-		Report:     paperWord,
-		Prompt:     "d18478adbd9389bbead7230df9e757ea930493ae2274fbc7ae24e93e5ca24d59",
+		Report: Evidence{
+			Set:    "paper-gen-2",
+			File:   "synthetic/admission-2/05-check.jsonl",
+			SHA256: "260eb5b64aa445df10e675bfe831771e3248f6c8b3b679a841bc9099360b26bd",
+			Date:   "2026-12-23",
+		},
+		Prompt: "3438f4cdbe732d044d7689d6db810badf97764f6e57a6423b5e6976d3b3db55b",
 	},
-	// The tutor's words of a task from paper without the work, on version 3 of their prompt: a rung
-	// of the Check's ladder put another way, and the answer to a question of the learner's own. By
-	// the author's word, without a set and without a run, which are Д24.
+	// The tutor's words of a task from paper without the work, on version 4 of their prompt: a rung
+	// of the Check's ladder put another way, and the answer to a question of the learner's own, judged by
+	// Sonnet 5.5 at low on version 6 of the judge's prompt, which passed all its control phrases.
 	{
 		Capability: admissionv0.CapabilityHint,
 		Models:     paperCascade,
 		Stage:      StageAuthor,
-		Report:     paperWordsWord,
-		Prompt:     paperWordsPrompt,
+		Report: Evidence{
+			Set:    "paper-words-3",
+			File:   "synthetic/admission-3/admission.md",
+			SHA256: "72e0940fb96f65fe6c69d9853ea5c977e9251a3870d059ade167b51aa0398615",
+			Date:   "2026-12-23",
+		},
+		Prompt: "bfa9b5e05c7bcf33f118927980206fcbf8d92d5cf5a60bd5a849cff764619689",
 	},
-	// The drawing of grown-up mode on a task from paper, on version 4 of its prompt: the tutor's act
-	// on the sheet as a grown-up asks, with none of its limits. By the author's word, without a set
-	// and without a run, which are Д26, a cascade of its own of two attempts: Haiku 5.5 at medium,
-	// then Sonnet 5.5 at medium, named, since Sonnet's own default is high.
+	// The drawing of grown-up mode on a task from paper, on version 5 of its prompt: the tutor's act
+	// on the sheet as a grown-up asks, with none of its limits. A cascade of its own of two attempts:
+	// Haiku 5.5 at medium, then Sonnet 5.5 at medium, named, since Sonnet's own default is high.
 	{
 		Capability: admissionv0.CapabilityDrawing,
-		Models:     drawingCascade,
-		Stage:      StageAuthor,
-		Report:     drawingWord,
-		Prompt:     drawingPrompt,
+		Models: []Model{
+			{Provider: "anthropic", ID: "claude-haiku-5-5", Effort: "medium"},
+			{Provider: "anthropic", ID: "claude-sonnet-5-5", Effort: "medium"},
+		},
+		Stage: StageAuthor,
+		Report: Evidence{
+			Set:    "paper-drawings-2",
+			File:   "synthetic/admission-2/08-drawing.jsonl",
+			SHA256: "82d151c06fdf38e586a12bb94ee9fa60a41cfd24d6666cb3918731d01c158ef3",
+			Date:   "2026-12-23",
+		},
+		Prompt: "3654e7bf93300465f60506160c9baca474607f5b832ffe41b2a2e6353803e9d5",
 	},
-}
-
-// drawingWord is the author's word that admitted the drawing of grown-up mode, under the same
-// suspension as paperWord, to the same last day, drawingPrompt the fingerprint of its prompt,
-// version 4, and drawingCascade its attempts, in their order.
-var (
-	drawingWord = Evidence{
-		Word:  "the author's word, while eval before admission is suspended",
-		Date:  "2026-12-09",
-		Until: "2027-01-17",
-	}
-	drawingPrompt  = "e2ce6c455985f98cd890ce38907f01f06e9e7ed29d32bdf9dc1da2c3131af257"
-	drawingCascade = []Model{
-		{Provider: "anthropic", ID: "claude-haiku-5-5", Effort: "medium"},
-		{Provider: "anthropic", ID: "claude-sonnet-5-5", Effort: "medium"},
-	}
-)
-
-// paperWordsWord is the author's word that admitted the words of a task from paper, under the same
-// suspension as paperWord, to the same last day, and paperWordsPrompt the fingerprint of their
-// prompt, version 3, which the question of the learner's own came with.
-var (
-	paperWordsWord = Evidence{
-		Word:  "the author's word, while eval before admission is suspended",
-		Date:  "2026-11-24",
-		Until: "2027-01-17",
-	}
-	paperWordsPrompt = "6d2e75eb43b6ebf21dec735033ba27cfb96e32117e3f2e77b723ac54473eda34"
-)
-
-// letterWord is the author's word that admitted version 7 of the portrait's letter, under the same
-// suspension as authorsWord, to the same last day.
-var letterWord = Evidence{
-	Word:  "the author's word, while eval before admission is suspended",
-	Date:  "2026-12-12",
-	Until: "2027-01-17",
-}
-
-// authorsWord is the evidence of the entries the author admitted without eval, while eval before
-// admission is suspended. The suspension ends sooner, with the first code of api invite to another
-// adult or the first child, which no clock here sees.
-var authorsWord = Evidence{
-	Word:  "the author's word, while eval before admission is suspended",
-	Date:  "2026-11-17",
-	Until: "2027-01-17",
 }
 
 // paperCascade are the attempts of each call of a task from paper, in their order.
@@ -271,14 +242,6 @@ var paperCascade = []Model{
 	{Provider: "anthropic", ID: "claude-haiku-5-5", Effort: "high"},
 	{Provider: "anthropic", ID: "claude-sonnet-5-5", Effort: "medium"},
 	{Provider: "anthropic", ID: "claude-opus-5-5", Effort: "medium"},
-}
-
-// paperWord is the author's word that admitted the cascade of a task from paper, under the same
-// suspension as authorsWord, to the same last day.
-var paperWord = Evidence{
-	Word:  "the author's word, while eval before admission is suspended",
-	Date:  "2026-11-19",
-	Until: "2027-01-17",
 }
 
 // wordsEvidence is the output of the rule of admission of the words that admitted them, and
