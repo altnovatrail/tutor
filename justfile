@@ -308,7 +308,8 @@ pin-module-kit tag folder="":
         echo "pin-module-kit: ${golden} names module-kit ${tag}, unchecked: go.mod requires ${required}, and go.work replaces it"
         exit 0
     fi
-    if ! go test -count=1 -run '^TestReadingLogOfTheStub$' ./internal/report; then
+    # GOFLAGS may skip that very test, as xrepo gate's does.
+    if ! GOFLAGS='' go test -count=1 -run '^TestReadingLogOfTheStub$' ./internal/report; then
         echo "pin-module-kit: module-kit ${tag} changes more of the golden files than its version: write them by go test ./internal/report -update, and read what changed" >&2
         exit 1
     fi
