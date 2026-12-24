@@ -357,6 +357,16 @@ The sources of the photo of a page that the Claude adapter fits to the model. Re
   - "The most reliable approach is to resize your image yourself before uploading, so the image you have is exactly the image Claude processes and the coordinates Claude returns need no conversion."; "Don't pad it yourself.";
   - of `"oversized_image": "error"`: "A request whose marked image … would be resized is rejected with a 400 `invalid_request_error` naming the image's dimensions and the largest dimensions that fit."
 
+### 1.20. Anthropic: the models of 5.6, 2026-12-24
+
+The sources of the move to Sonnet 5.6, Opus 5.6 and Fable 5.2 and of the prices in `provider/claude/catalog`. Read 2026-12-24, by the `.md` versions of the pages; the pages show no date of their own. The quotes are verbatim:
+- [Models overview](https://platform.claude.com/docs/en/models/overview), the table "Latest models", its cells separated here by " | ":
+  - "Claude API ID | `claude-fable-5-2` | `claude-opus-5-6` | `claude-sonnet-5-6` | `claude-haiku-5-5`": Haiku has no newer version;
+  - thinking: "Adaptive (always on)" for the first three and "Adaptive" for Haiku 5.5; the default effort: `high` for Fable 5.2, `medium` for the others;
+  - retirement: Fable 5.2 "Not sooner than November 9, 2027", Opus 5.6 and Sonnet 5.6 "Not sooner than December 21, 2027", Haiku 5.5 "Not sooner than October 7, 2027".
+- [Pricing](https://platform.claude.com/docs/en/about-claude/pricing), per 1M tokens — input, a write to the cache for 5 minutes and for an hour, a cache hit, output: Opus 5.6 — $4, $5, $8, $0.20, $20; Sonnet 5.6 — $2, $2.50, $4, $0.10, $10, both as their versions 5.5; Fable 5.2 — $8, $10, $16, $0.20, $40; Haiku 5.5 as before.
+- [API and data retention](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention): "Covered Models require 30-day data retention unless your organization qualifies to use them with zero data retention.", and the list of them: "Claude Fable 5.2, Claude Fable 5.1, and Claude Fable 5", "Claude Mythos 5.2, Claude Mythos 5.1, and Claude Mythos 5", "Claude Opus 5.6". Sonnet 5.6 and Haiku 5.5 are not in it. "A Claude API organization with standard data retention already meets the 30-day requirement."; otherwise a request of such a model returns 400 `invalid_request_error`, "In order to access this model, your organization or workspace must have data retention enabled."
+
 ## 2. Reading handwriting elsewhere
 
 ### 2.1. The market: how others read a handwritten solution, 2026-10-25

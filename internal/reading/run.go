@@ -28,15 +28,14 @@ type Reader = runner.Reader
 
 // Readers are the readers, the configurations of the runner by their names. An observation of a
 // sheet comes to about 200 tokens, and Haiku with thinking writes about 300 more; Opus reads each
-// condition once, and neither the other heights nor the states. The four the extended measurement
-// adds are estimated so: Opus at medium as at high, Sonnet with thinking between Haiku and
-// Opus, without thinking as Haiku without it, and Haiku at medium above Haiku at low. A
-// configuration without its reader here is a mistake of the code, and Readers panics on it rather
-// than estimate its calls at nothing or repeat it unasked.
+// condition once, and neither the other heights nor the states. Those beyond the first three are
+// estimated so: Opus at medium as at high, Sonnet between Haiku and Opus, and Haiku at medium above
+// Haiku at low. A configuration without its reader here is a mistake of the code, and Readers
+// panics on it rather than estimate its calls at nothing or repeat it unasked.
 func Readers() []Reader {
 	return runner.ReadersOf("reading", map[string]int{
 		"opus-high": 200, "haiku-low": 500, "haiku-low-no-thinking": 200,
-		"opus-medium": 200, "sonnet-low": 400, "sonnet-low-no-thinking": 200, "haiku-medium": 700, "haiku-high": 1050, "sonnet-medium": 600,
+		"opus-medium": 200, "sonnet-low": 400, "haiku-medium": 700, "haiku-high": 1050, "sonnet-medium": 600,
 	}, "opus-high", "opus-medium")
 }
 

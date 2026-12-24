@@ -14,7 +14,7 @@ import (
 	"github.com/altnovatrail/tutor/provider"
 )
 
-// withLetter puts in place of the list's entry of the letter, for a test, one of Opus 5.5 at high
+// withLetter puts in place of the list's entry of the letter, for a test, one of Opus 5.6 at high
 // with the prompt named, or none when the prompt is empty.
 func withLetter(t *testing.T, prompt string) {
 	t.Helper()
@@ -25,7 +25,7 @@ func withLetter(t *testing.T, prompt string) {
 	})
 	if prompt != "" {
 		list = append(list, admission.Entry{Capability: admissionv0.CapabilityLearnerSummary, Stage: admission.StageAuthor, Prompt: prompt,
-			Models: []admission.Model{{Provider: "anthropic", ID: "claude-opus-5-5", Effort: "high"}}})
+			Models: []admission.Model{{Provider: "anthropic", ID: "claude-opus-5-6", Effort: "high"}}})
 	}
 	admission.Admitted = list
 }
@@ -169,12 +169,12 @@ func TestWriteLetterRefuses(t *testing.T) {
 // The letter is one model's: ChooseCall takes its entry, and Price is one call of it, expected by the
 // estimate of its tokens and at worst the bound of the text with no picture and the words' output.
 func TestWriteLetterCall(t *testing.T) {
-	opus := &fake{resp: provider.Response{JSON: written, Model: "claude-opus-5-5"}, prices: opusPrices}
-	lib := library(t, adultFacts, &fakes{models: map[string]*fake{"claude-opus-5-5": opus}})
+	opus := &fake{resp: provider.Response{JSON: written, Model: "claude-opus-5-6"}, prices: opusPrices}
+	lib := library(t, adultFacts, &fakes{models: map[string]*fake{"claude-opus-5-6": opus}})
 	if e, a, err := lib.ChooseCall(CallLetter, platform); err != nil || !a.Admitted || e.Prompt != letter.Fingerprint() || len(e.Models) != 1 {
 		t.Errorf("ChooseCall(CallLetter) = %+v, %+v, %v", e, a, err)
 	}
-	if p, a, err := lib.Price(CallLetter, platform); err != nil || !a.Admitted || !p.Expected || !near(p.ExpectedUSD, (4759*4+1128*20)/1e6) || !p.Worst || !near(p.WorstUSD, (24000*5+16000*20)/1e6) {
+	if p, a, err := lib.Price(CallLetter, platform); err != nil || !a.Admitted || !p.Expected || !near(p.ExpectedUSD, (4901*4+820*20)/1e6) || !p.Worst || !near(p.WorstUSD, (24000*5+16000*20)/1e6) {
 		t.Errorf("Price(CallLetter) = %+v, %+v, %v", p, a, err)
 	}
 }

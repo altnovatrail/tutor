@@ -28,7 +28,7 @@ func admissionReport(sets ...slots) *evalv1.Report {
 		Protocol:   protocol.Protocol,
 		Runner:     "v0.1.13",
 		Capability: evalv1.Capability_CAPABILITY_HANDWRITING_READING,
-		Readers:    []*evalv1.Model{{Provider: "anthropic", Model: "claude-opus-5-5 high"}, {Provider: "anthropic", Model: "claude-haiku-5-5 medium"}},
+		Readers:    []*evalv1.Model{{Provider: "anthropic", Model: "claude-opus-5-6 high"}, {Provider: "anthropic", Model: "claude-haiku-5-5 medium"}},
 		Verdicts:   &evalv1.VerdictSource{Code: evalv1.VerdictCode_VERDICT_CODE_MODULE_KIT, Version: "v0.2.3"},
 		EvalSet:    &evalv1.Report_CapabilitySet{CapabilitySet: &evalv1.CapabilityEvalSet{Name: "author-all"}},
 		Repeats:    3,
@@ -82,7 +82,7 @@ func TestAdmitStages(t *testing.T) {
 	if want := 1 - math.Pow(0.05, 1.0/60); d.Alarm.Of != 60 || math.Abs(d.Alarm.Upper-want) > 1e-6 || d.Correct.Of != 40 {
 		t.Errorf("the shares are %+v and %+v, want 0 of 60 bound %.4f and 0 of 40", d.Alarm, d.Correct, want)
 	}
-	if d.Set != "author-all" || d.Repeats != 3 || strings.Join(d.Readers, " + ") != "anthropic claude-opus-5-5 high + anthropic claude-haiku-5-5 medium" {
+	if d.Set != "author-all" || d.Repeats != 3 || strings.Join(d.Readers, " + ") != "anthropic claude-opus-5-6 high + anthropic claude-haiku-5-5 medium" {
 		t.Errorf("the decision names %q, %d repeats, %v", d.Set, d.Repeats, d.Readers)
 	}
 	if m := d.Measures.All; m.Readings != 300 || m.Unchecked[evalv1.UncheckedCause_UNCHECKED_CAUSE_FAILURE] != 40 || m.Needless.Events != 40 {

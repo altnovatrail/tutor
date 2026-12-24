@@ -47,7 +47,7 @@ func TestReadSheetSingle(t *testing.T) {
 	if len(opus.asked) != 0 || len(haiku.asked) != 1 || haiku.asked[0].Effort != "medium" {
 		t.Errorf("asked Opus %d times and Haiku %d", len(opus.asked), len(haiku.asked))
 	}
-	if _, ok := lib.clients[admission.Model{Provider: "anthropic", ID: "claude-opus-5-5", Effort: "high"}]; ok {
+	if _, ok := lib.clients[admission.Model{Provider: "anthropic", ID: "claude-opus-5-6", Effort: "high"}]; ok {
 		t.Error("the mode of one reader made a client of Opus")
 	}
 	e, a, err := lib.ChooseCall(CallSheet, platform)
@@ -55,7 +55,7 @@ func TestReadSheetSingle(t *testing.T) {
 		t.Errorf("the choice of a sheet: %+v, %+v, %v", e, a, err)
 	}
 	// The words ask what they asked: Opus.
-	if e, a, err := lib.ChooseCall(CallWords, platform); err != nil || !a.Admitted || len(e.Models) != 1 || e.Models[0].ID != "claude-opus-5-5" {
+	if e, a, err := lib.ChooseCall(CallWords, platform); err != nil || !a.Admitted || len(e.Models) != 1 || e.Models[0].ID != "claude-opus-5-6" {
 		t.Errorf("the choice of the words: %+v, %+v, %v", e, a, err)
 	}
 }
@@ -70,7 +70,7 @@ func TestPriceSingle(t *testing.T) {
 		t.Fatalf("the price of a reading: %v, %+v", err, a)
 	}
 	maxIn := float64(24000 + 147*147)
-	expected, worst := (1354*0.1+502*0.5)/1e6, (maxIn*0.1+16000*0.5)/1e6
+	expected, worst := (1508*0.1+516*0.5)/1e6, (maxIn*0.1+16000*0.5)/1e6
 	if !p.Expected || !p.Worst || !near(p.ExpectedUSD, expected) || !near(p.WorstUSD, worst) {
 		t.Errorf("price = %+v; want expected %v and worst %v", p, expected, worst)
 	}

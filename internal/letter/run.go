@@ -27,7 +27,7 @@ const (
 )
 
 // outputs are the output tokens a call is expected to take by the model.
-var outputs = map[string]int64{"claude-haiku-5-5": 2000, "claude-sonnet-5-5": 1400, "claude-opus-5-5": 1200}
+var outputs = map[string]int64{"claude-haiku-5-5": 2000, "claude-sonnet-5-6": 1400, "claude-opus-5-6": 1200}
 
 // Call is one call of a run: the case by its ID, its style and language, the tutor by its name and
 // the repeat, from 1.

@@ -39,23 +39,22 @@ type Config struct {
 }
 
 // Configs are the configurations of the measurements, in their order: the three a run asks by
-// default first (E4Configs), then the four the extended measurement adds, Haiku at
-// medium, and the two of the cascade of a task from paper not among them yet.
+// default first (E4Configs), then the others, the attempts of the cascade of a task from paper among
+// them. Haiku alone is asked without thinking: that of Sonnet and Opus cannot be turned off.
 func Configs() []Config {
 	model := func(id string) catalog.Model {
 		i := slices.IndexFunc(catalog.Models, func(m catalog.Model) bool { return m.ID == id })
 		return catalog.Models[i]
 	}
 	return []Config{
-		{Name: "opus-high", Model: model("claude-opus-5-5"), Effort: "high"},
+		{Name: "opus-high", Model: model("claude-opus-5-6"), Effort: "high"},
 		{Name: "haiku-low", Model: model("claude-haiku-5-5"), Effort: "low"},
 		{Name: "haiku-low-no-thinking", Model: model("claude-haiku-5-5"), Effort: "low", NoThinking: true},
-		{Name: "opus-medium", Model: model("claude-opus-5-5"), Effort: "medium"},
-		{Name: "sonnet-low", Model: model("claude-sonnet-5-5"), Effort: "low"},
-		{Name: "sonnet-low-no-thinking", Model: model("claude-sonnet-5-5"), Effort: "low", NoThinking: true},
+		{Name: "opus-medium", Model: model("claude-opus-5-6"), Effort: "medium"},
+		{Name: "sonnet-low", Model: model("claude-sonnet-5-6"), Effort: "low"},
 		{Name: "haiku-medium", Model: model("claude-haiku-5-5"), Effort: "medium"},
 		{Name: "haiku-high", Model: model("claude-haiku-5-5"), Effort: "high"},
-		{Name: "sonnet-medium", Model: model("claude-sonnet-5-5"), Effort: "medium"},
+		{Name: "sonnet-medium", Model: model("claude-sonnet-5-6"), Effort: "medium"},
 	}
 }
 

@@ -140,7 +140,7 @@ func TestFindingOnTheStub(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if v := rep.Admit([]string{"claude-haiku-5-5 high", "claude-sonnet-5-5 medium", "claude-opus-5-5 medium"}); len(v.Reasons) != 0 {
+	if v := rep.Admit([]string{"claude-haiku-5-5 high", "claude-sonnet-5-6 medium", "claude-opus-5-6 medium"}); len(v.Reasons) != 0 {
 		t.Errorf("the verdict: %q", v.Reasons)
 	}
 }

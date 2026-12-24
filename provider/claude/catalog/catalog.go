@@ -25,7 +25,7 @@ type Model struct {
 }
 
 // PricesRead is the day the prices of Models were read on Anthropic's Pricing page.
-const PricesRead = "2026-11-11"
+const PricesRead = "2026-12-24"
 
 // The times the cache keeps a write for, each at its own price.
 const (
@@ -36,15 +36,14 @@ const (
 // Models are the current Claude models, cheapest first, with the IDs of Anthropic's Models overview
 // and the prices of its Pricing page, read on PricesRead. Haiku 5.5 alone prices a prompt over 100
 // 000 tokens higher, the cache counted in; the others take their whole context at one price. Haiku
-// 5.5 turns its thinking off with "disabled"; Sonnet 5.5 refuses that and turns it off with
-// "between_tools", which without tools leaves an answer of text alone; on Opus 5.5 and Fable 5.1
-// thinking cannot be turned off (Anthropic's guide Thinking).
+// 5.5 alone turns its thinking off, with "disabled"; on Sonnet 5.6, Opus 5.6 and Fable 5.2 thinking
+// cannot be turned off (Anthropic's guide Thinking).
 var Models = []Model{
 	{ID: "claude-haiku-5-5", Name: "Claude Haiku 5.5", Input: 0.10, Output: 0.50, CacheRead: 0.01, Write5m: 0.125, Write1h: 0.20, ThinkingOff: "disabled",
 		LongAbove: 100000, Long: &Model{Input: 0.50, Output: 2.50, CacheRead: 0.05, Write5m: 0.625, Write1h: 1}},
-	{ID: "claude-sonnet-5-5", Name: "Claude Sonnet 5.5", Input: 2, Output: 10, CacheRead: 0.10, Write5m: 2.50, Write1h: 4, ThinkingOff: "between_tools"},
-	{ID: "claude-opus-5-5", Name: "Claude Opus 5.5", Input: 4, Output: 20, CacheRead: 0.20, Write5m: 5, Write1h: 8},
-	{ID: "claude-fable-5-1", Name: "Claude Fable 5.1", Input: 10, Output: 50, CacheRead: 0.25, Write5m: 12.50, Write1h: 20},
+	{ID: "claude-sonnet-5-6", Name: "Claude Sonnet 5.6", Input: 2, Output: 10, CacheRead: 0.10, Write5m: 2.50, Write1h: 4},
+	{ID: "claude-opus-5-6", Name: "Claude Opus 5.6", Input: 4, Output: 20, CacheRead: 0.20, Write5m: 5, Write1h: 8},
+	{ID: "claude-fable-5-2", Name: "Claude Fable 5.2", Input: 8, Output: 40, CacheRead: 0.20, Write5m: 10, Write1h: 16},
 }
 
 // Efforts are the effort levels, least first. Each model in Models takes all five (Anthropic's

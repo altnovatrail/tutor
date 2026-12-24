@@ -62,7 +62,7 @@ var (
 	noThought = runner.Configs()[2]
 )
 
-// worst is the most a call of Opus 5.5 can cost: 8 000 tokens in at $5, the price of a write to
+// worst is the most a call of Opus 5.6 can cost: 8 000 tokens in at $5, the price of a write to
 // the cache for 5 minutes, above the input's $4, and 16 000 out at $20; haikuWorst, that of Haiku
 // 5.5, at $0.125 and $0.50.
 const (
@@ -126,9 +126,9 @@ func TestConfigs(t *testing.T) {
 			t.Errorf("%s cannot answer without thinking at %s", c.Name, c.Effort)
 		}
 	}
-	if got := strings.Join(names, ", "); got != "opus-high claude-opus-5-5 high, haiku-low claude-haiku-5-5 low, haiku-low-no-thinking claude-haiku-5-5 low, "+
-		"opus-medium claude-opus-5-5 medium, sonnet-low claude-sonnet-5-5 low, sonnet-low-no-thinking claude-sonnet-5-5 low, haiku-medium claude-haiku-5-5 medium, "+
-		"haiku-high claude-haiku-5-5 high, sonnet-medium claude-sonnet-5-5 medium" {
+	if got := strings.Join(names, ", "); got != "opus-high claude-opus-5-6 high, haiku-low claude-haiku-5-5 low, haiku-low-no-thinking claude-haiku-5-5 low, "+
+		"opus-medium claude-opus-5-6 medium, sonnet-low claude-sonnet-5-6 low, haiku-medium claude-haiku-5-5 medium, "+
+		"haiku-high claude-haiku-5-5 high, sonnet-medium claude-sonnet-5-6 medium" {
 		t.Errorf("the configurations are %s", got)
 	}
 	if w := asked(opus, 1).Worst(); !near(w, worst) || !near(opus.Cost(1000, 50), (1000*4+50*20)/1e6) {
@@ -197,7 +197,7 @@ func jsonNumber(v any) string {
 }
 
 // A call that writes to the cache or reads from it logs those tokens beside its input and costs
-// them at their prices: Opus 5.5's $5 a million for a write for 5 minutes, $8 for an hour and $0.20
+// them at their prices: Opus 5.6's $5 a million for a write for 5 minutes, $8 for an hour and $0.20
 // for a read.
 func TestCacheCost(t *testing.T) {
 	ask := func(ctx context.Context, st runner.Step, req provider.Request) (provider.Response, error) {
@@ -421,8 +421,8 @@ func TestReadRecords(t *testing.T) {
 // tells its model and prices.
 func TestReadersOf(t *testing.T) {
 	readers := runner.ReadersOf("test", map[string]int{"opus-high": 7, "haiku-low": 8, "haiku-low-no-thinking": 9,
-		"opus-medium": 1, "sonnet-low": 2, "sonnet-low-no-thinking": 3, "haiku-medium": 4, "haiku-high": 5, "sonnet-medium": 6}, "opus-high")
-	if len(readers) != 9 || readers[6].Output != 4 || readers[3].Once || !readers[0].Once || readers[1].Once || readers[0].Output != 7 || readers[2].Output != 9 {
+		"opus-medium": 1, "sonnet-low": 2, "haiku-medium": 3, "haiku-high": 4, "sonnet-medium": 5}, "opus-high")
+	if len(readers) != 8 || readers[5].Output != 3 || readers[3].Once || !readers[0].Once || readers[1].Once || readers[0].Output != 7 || readers[2].Output != 9 {
 		t.Errorf("ReadersOf = %+v", readers)
 	}
 	if rec := readers[1].Record(); rec.Name != "haiku-low" || rec.Model != readers[1].Model.ID || rec.InputUSD != readers[1].Model.Input || rec.Once {
@@ -490,7 +490,7 @@ func TestModels(t *testing.T) {
 	if _, err := ask(context.Background(), runner.Step{Config: haiku}, provider.Request{}); err == nil {
 		t.Error("a model the adapter does not call answered")
 	}
-	if want := []string{"claude-opus-5-5 k", "claude-haiku-5-5 k"}; !slices.Equal(dialed, want) {
+	if want := []string{"claude-opus-5-6 k", "claude-haiku-5-5 k"}; !slices.Equal(dialed, want) {
 		t.Errorf("dialed %v, want %v", dialed, want)
 	}
 }

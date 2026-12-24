@@ -13,15 +13,15 @@ import (
 )
 
 var (
-	sonnetLow = admission.Model{Provider: "anthropic", ID: "claude-sonnet-5-5", Effort: "low", NoThinking: true}
+	sonnetLow = admission.Model{Provider: "anthropic", ID: "claude-sonnet-5-6", Effort: "low", NoThinking: true}
 )
 
 // debugLibrary is the library of haikuOf with the debug mode on, and Sonnet beside Haiku and Opus.
 func debugLibrary(t *testing.T, answer string) (*Tutor, map[string]*fake) {
 	t.Helper()
 	lib, haiku, opus := haikuOf(t, answer, answer)
-	sonnet := &fake{resp: provider.Response{JSON: answer, Model: "claude-sonnet-5-5", InputTokens: 900, OutputTokens: 90}, prices: provider.Prices{Input: 2, Output: 10, Read: "2026-11-11"}}
-	fs := &fakes{models: map[string]*fake{"claude-haiku-5-5": haiku, "claude-opus-5-5": opus, "claude-sonnet-5-5": sonnet}}
+	sonnet := &fake{resp: provider.Response{JSON: answer, Model: "claude-sonnet-5-6", InputTokens: 900, OutputTokens: 90}, prices: provider.Prices{Input: 2, Output: 10, Read: "2026-11-11"}}
+	fs := &fakes{models: map[string]*fake{"claude-haiku-5-5": haiku, "claude-opus-5-6": opus, "claude-sonnet-5-6": sonnet}}
 	on, err := New(Config{Table: lib.table, Facts: lib.facts, Least: lib.least, Keys: lib.keys, Adapters: map[admissionv0.Provider]provider.Dial{"anthropic": fs.dial}, Debug: true})
 	if err != nil {
 		t.Fatal(err)
@@ -51,7 +51,7 @@ func TestDebugFirst(t *testing.T) {
 	if got.Outcome.Kind != Answered || len(got.Tasks) != 1 || got.Tasks[0].Formula != "37+48" || len(m["claude-haiku-5-5"].asked) != 0 {
 		t.Fatalf("read %+v", got)
 	}
-	if q := m["claude-sonnet-5-5"].asked; len(q) != 1 || q[0].Effort != "low" || !q[0].NoThinking {
+	if q := m["claude-sonnet-5-6"].asked; len(q) != 1 || q[0].Effort != "low" || !q[0].NoThinking {
 		t.Errorf("Sonnet was asked %+v", q)
 	}
 	if len(rec) != 1 || rec[0].Call != CallStatement || rec[0].Attempt != 1 || rec[0].Model != sonnetLow || rec[0].Answer != `{"tasks": [{"statement": "37 + 48 =", "formula": "37+48"}]}` ||
@@ -59,9 +59,9 @@ func TestDebugFirst(t *testing.T) {
 		t.Errorf("recorded %+v", rec)
 	}
 	// A chosen model that does not do is the call's answer: no later attempt.
-	m["claude-sonnet-5-5"].resp.JSON = checkAnswer("", twoHints, checkTask(1, "incorrect", "low", "13", "12"), checkTask(2, "unreadable", "high", "", "7"))
+	m["claude-sonnet-5-6"].resp.JSON = checkAnswer("", twoHints, checkTask(1, "incorrect", "low", "13", "12"), checkTask(2, "unreadable", "high", "", "7"))
 	if got := lib.CheckPaper(context.Background(), PaperCheck{Route: r, Statement: photoJPEG(t, 30, 30), Work: cropPNG(t, 400, 200), Tasks: 2, Language: "en"}); got.Outcome.Kind != Answered ||
-		got.Slots[0].Confidence != "low" || len(m["claude-opus-5-5"].asked) != 0 || len(m["claude-sonnet-5-5"].asked) != 2 || rec[1].Call != CallChecking || rec[1].Attempt != 1 {
+		got.Slots[0].Confidence != "low" || len(m["claude-opus-5-6"].asked) != 0 || len(m["claude-sonnet-5-6"].asked) != 2 || rec[1].Call != CallChecking || rec[1].Attempt != 1 {
 		t.Errorf("checked %+v, recorded %+v", got, rec)
 	}
 	// The price follows the models of the mode too: Sonnet alone has prices.
@@ -86,7 +86,7 @@ func TestDebugAsAdmitted(t *testing.T) {
 	if len(rec) != 4 || rec[0].Model.ID != "claude-haiku-5-5" || rec[0].Attempt != 1 || rec[1].Call != CallChecking || rec[1].Err == nil {
 		t.Fatalf("recorded %+v", rec)
 	}
-	for i, id := range []string{"claude-haiku-5-5", "claude-sonnet-5-5", "claude-opus-5-5"} {
+	for i, id := range []string{"claude-haiku-5-5", "claude-sonnet-5-6", "claude-opus-5-6"} {
 		if c := rec[i+1]; c.Call != CallChecking || c.Attempt != i+1 || c.Model.ID != id {
 			t.Errorf("attempt %d: %+v", i+1, c)
 		}
@@ -121,10 +121,10 @@ func TestDebugBypassAndScope(t *testing.T) {
 // The mode records a reading of a sheet of a module, each reader with its place and its usage, and
 // its first model serves no such call: the readers stay those of the list.
 func TestDebugRecordsModuleCalls(t *testing.T) {
-	opus := &fake{resp: provider.Response{JSON: observed, Model: "claude-opus-5-5", InputTokens: 1500, OutputTokens: 200}}
+	opus := &fake{resp: provider.Response{JSON: observed, Model: "claude-opus-5-6", InputTokens: 1500, OutputTokens: 200}}
 	haiku := &fake{resp: provider.Response{JSON: observed, Model: "claude-haiku-5-5", InputTokens: 1500, OutputTokens: 600}}
-	sonnet := &fake{resp: provider.Response{JSON: observed, Model: "claude-sonnet-5-5"}}
-	fs := &fakes{models: map[string]*fake{"claude-opus-5-5": opus, "claude-haiku-5-5": haiku, "claude-sonnet-5-5": sonnet}}
+	sonnet := &fake{resp: provider.Response{JSON: observed, Model: "claude-sonnet-5-6"}}
+	fs := &fakes{models: map[string]*fake{"claude-opus-5-6": opus, "claude-haiku-5-5": haiku, "claude-sonnet-5-6": sonnet}}
 	plain := library(t, adultFacts, fs)
 	lib, err := New(Config{Table: plain.table, Facts: plain.facts, Least: plain.least, Keys: plain.keys, Adapters: map[admissionv0.Provider]provider.Dial{"anthropic": fs.dial}, Debug: true})
 	if err != nil {
@@ -140,7 +140,7 @@ func TestDebugRecordsModuleCalls(t *testing.T) {
 	if len(rec) != 2 {
 		t.Fatalf("recorded %+v", rec)
 	}
-	for i, id := range []string{"claude-opus-5-5", "claude-haiku-5-5"} {
+	for i, id := range []string{"claude-opus-5-6", "claude-haiku-5-5"} {
 		if c := rec[i]; c.Call != CallSheet || c.Reader != i+1 || c.Attempt != 1 || c.Model.ID != id || c.Answer != observed || c.Usage == nil || c.Usage.InputTokens != 1500 {
 			t.Errorf("reader %d: %+v", i+1, c)
 		}

@@ -15,7 +15,7 @@ import (
 	"github.com/altnovatrail/tutor/provider"
 )
 
-// withWords admits Opus 5.5 at high for the capabilities named alone, for a test: the entries of
+// withWords admits Opus 5.6 at high for the capabilities named alone, for a test: the entries of
 // the words of the platform's list are left out, so that a test says which it admits.
 func withWords(t *testing.T, capabilities ...admissionv0.Capability) {
 	t.Helper()
@@ -26,7 +26,7 @@ func withWords(t *testing.T, capabilities ...admissionv0.Capability) {
 	})
 	for _, c := range capabilities {
 		list = append(list, admission.Entry{Capability: c, Stage: admission.StageAuthor, Prompt: hint.Fingerprint(),
-			Models: []admission.Model{{Provider: "anthropic", ID: "claude-opus-5-5", Effort: "high"}}})
+			Models: []admission.Model{{Provider: "anthropic", ID: "claude-opus-5-6", Effort: "high"}}})
 	}
 	admission.Admitted = list
 }
@@ -34,8 +34,8 @@ func withWords(t *testing.T, capabilities ...admissionv0.Capability) {
 // tutorOf is a library at the stage author whose Opus answers as told.
 func tutorOf(t *testing.T, answer string) (*Tutor, *fake) {
 	t.Helper()
-	opus := &fake{resp: provider.Response{JSON: answer, Model: "claude-opus-5-5", InputTokens: 2400, OutputTokens: 300}}
-	return library(t, adultFacts, &fakes{models: map[string]*fake{"claude-opus-5-5": opus}}), opus
+	opus := &fake{resp: provider.Response{JSON: answer, Model: "claude-opus-5-6", InputTokens: 2400, OutputTokens: 300}}
+	return library(t, adultFacts, &fakes{models: map[string]*fake{"claude-opus-5-6": opus}}), opus
 }
 
 func wordsOf(crop []byte) WordsRequest {
@@ -168,13 +168,13 @@ func TestChooseCallHint(t *testing.T) {
 	other := admission.Entry{Capability: admissionv0.CapabilityHint, Stage: admission.StageAuthor, Prompt: "another prompt",
 		Models: []admission.Model{{Provider: "anthropic", ID: "claude-haiku-5-5", Effort: "medium"}}}
 	admission.Admitted = append([]admission.Entry{other}, admission.Admitted...)
-	opus := &fake{resp: provider.Response{JSON: answered, Model: "claude-opus-5-5"}}
+	opus := &fake{resp: provider.Response{JSON: answered, Model: "claude-opus-5-6"}}
 	haiku := &fake{resp: provider.Response{JSON: answered, Model: "claude-haiku-5-5"}}
-	lib := library(t, adultFacts, &fakes{models: map[string]*fake{"claude-opus-5-5": opus, "claude-haiku-5-5": haiku}})
+	lib := library(t, adultFacts, &fakes{models: map[string]*fake{"claude-opus-5-6": opus, "claude-haiku-5-5": haiku}})
 	if e, a, err := lib.Choose(admissionv0.CapabilityHint, platform); err != nil || !a.Admitted || e.Models[0].ID != "claude-haiku-5-5" {
 		t.Errorf("Choose(hint) = %+v, %+v, %v; want the first entry of the hint", e, a, err)
 	}
-	if e, a, err := lib.ChooseCall(CallHint, platform); err != nil || !a.Admitted || e.Prompt != hint.Fingerprint() || len(e.Models) != 1 || e.Models[0].ID != "claude-opus-5-5" {
+	if e, a, err := lib.ChooseCall(CallHint, platform); err != nil || !a.Admitted || e.Prompt != hint.Fingerprint() || len(e.Models) != 1 || e.Models[0].ID != "claude-opus-5-6" {
 		t.Errorf("ChooseCall(CallHint) = %+v, %+v, %v; want the entry of the words' prompt", e, a, err)
 	}
 	if got := lib.Words(context.Background(), wordsOf(nil)); got.Outcome.Kind != Answered || len(opus.asked) != 1 || len(haiku.asked) != 0 {
@@ -196,7 +196,7 @@ func TestChooseCallHint(t *testing.T) {
 // and the check of a key asks only the models the calls would ask — the hint's own, not the
 // analysis's. With the hint on the same model, all of them admit it.
 func TestWordsHintSameModel(t *testing.T) {
-	opus := admission.Model{Provider: "anthropic", ID: "claude-opus-5-5", Effort: "high"}
+	opus := admission.Model{Provider: "anthropic", ID: "claude-opus-5-6", Effort: "high"}
 	for _, tt := range []struct {
 		name        string
 		hint        admission.Entry
@@ -206,7 +206,7 @@ func TestWordsHintSameModel(t *testing.T) {
 	}{
 		{"the same model", admission.Entry{Prompt: hint.Fingerprint(), Models: []admission.Model{opus}}, true, 1, 0, KeyAccepted},
 		{"another model", admission.Entry{Prompt: hint.Fingerprint(), Models: []admission.Model{{Provider: "anthropic", ID: "claude-haiku-5-5", Effort: "medium"}}}, false, 0, 1, KeyAccepted},
-		{"another effort", admission.Entry{Prompt: hint.Fingerprint(), Models: []admission.Model{{Provider: "anthropic", ID: "claude-opus-5-5", Effort: "medium"}}}, false, 1, 0, KeyAccepted},
+		{"another effort", admission.Entry{Prompt: hint.Fingerprint(), Models: []admission.Model{{Provider: "anthropic", ID: "claude-opus-5-6", Effort: "medium"}}}, false, 1, 0, KeyAccepted},
 		{"another prompt", admission.Entry{Prompt: "another prompt", Models: []admission.Model{opus}}, false, 0, 0, KeyProviderClosed},
 	} {
 		withWords(t, admissionv0.CapabilitySolutionAnalysis)
@@ -218,7 +218,7 @@ func TestWordsHintSameModel(t *testing.T) {
 		}), h)
 		lib, asked := tutorOf(t, answered)
 		haiku := &fake{}
-		lib.adapters["anthropic"] = (&fakes{models: map[string]*fake{"claude-opus-5-5": asked, "claude-haiku-5-5": haiku}}).dial
+		lib.adapters["anthropic"] = (&fakes{models: map[string]*fake{"claude-opus-5-6": asked, "claude-haiku-5-5": haiku}}).dial
 
 		e, a, err := lib.ChooseCall(CallWords, platform)
 		if err != nil || a.Admitted != tt.admitted || (tt.admitted && (len(e.Models) != 1 || e.Models[0] != opus)) || (!tt.admitted && (e.Models != nil || a.Reason == nil)) {

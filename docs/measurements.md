@@ -1178,7 +1178,7 @@ The estimate of "The set of words":
   | repeat of a past question | 0 of 230 | 0 of 230 | ≤ 5% |
 
 - **The rule admitted Opus** at the rung "author" to solution analysis and the hint — two entries of the list with the rule's output, `samples/runs/t127-words.admit.md`, its sha256 1e49fa51…d68a and the prompt fingerprint of the hint. With Sonnet as the judge the rule would not have admitted it: the 2 "off task" are its false alarms.
-- **Tokens** — the averages of the 300 hints, 2,356 of input and 437 of output, are the expected tokens of `CallWords` in `price.go`.
+- **Tokens** — the averages of the 300 hints, 2,356 of input and 437 of output, were the expected tokens of `CallWords` in `price.go` until measurements 3.37.
 - **Spent $11.08**, against a ceiling of $7, then $8, which the author then lifted: hints $5.45, the judge Sonnet $0.84 and Opus $1.81, control phrases $0.84, the trial run $0.46. Another $1.68 went on two attempts that the spending limit of the workspace `api-dev`, then of the organization, cut short — the adapter recognized the refusals as "limit reached", the cause — the owner's limit.
 
 **The time of the hint on prompt version 3** (2026-11-13), which `spec` asked for. No new run: the logs of the second words measurement above, the hint prompt version 3, Opus 5.5 · `high`, the request with the sheet's crop that `Tutor.Words` sends as the call `CallWords` (`hint.RequestOf`). Every call that came back with a hint counts: the admission run's 300, the 102 answered calls of the two attempts the limit cut short — a case asked in two attempts counts twice, they are two calls —, and the 23 of the trial run; the 145 refusals for the limit do not. The time of a call is from sending to reply, as the runner writes it (`latency_ms`), and the first token is when the first text of the answer came (`first_token_ms`). The percentile is the nearest rank, as in `tutor-eval report`; a script over the logs gave the same numbers twice. Only numbers came here.
@@ -1224,7 +1224,7 @@ The estimate of "The set of words":
   | `note` | 20 | 20 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
   | in all | 110 | 110 | 0 (≤ 0.010) | 0 (≤ 0.016) | 0 | 0 | 0 | 0 | 0 of 20 | 0 of 20 |
 
-- **The rule** `report.AdmitCorrect` gave the rung "author". Its output, `synthetic/t144/correct.admit.md`, sha256 `0998a694…b969b`, is the evidence of the entry of the list.
+- **The rule** `report.AdmitCorrect` gave the rung "author". Its output, `synthetic/t144/correct.admit.md`, sha256 `0998a694…b969b`, was the evidence of the entry of the list while it named Opus 5.5.
 - **The tokens and the time.** The output counts the thinking. The percentile is the nearest rank, as in measurements 3.16:
 
   | Case | Calls | Input | Output | Of it thinking | $ a call | Time p50 | p90 | First token p50 |
@@ -1234,7 +1234,7 @@ The estimate of "The set of words":
   | `note` | 20 | 1,648 | 441 | 382 | 0.0154 | 5.5 s | 7.0 s | 5.2 s |
   | in all | 110 | 1,371 | 402 | 344 | 0.0135 | 5.1 s | 7.0 s | 4.8 s |
 
-  The averages of all, 1,371 and 402, are the expected tokens of `CallCorrect` in `price.go`.
+  The averages of all, 1,371 and 402, were the expected tokens of `CallCorrect` in `price.go` until measurements 3.37.
 - **The spending** — the control phrases $0.5601 (68 calls), the words $1.4871 (110), the judge $0.7228 (110).
 
 **The hint at `medium`, in part** (2026-11-14; Д11). The hint prompt version 3, Opus 5.5 · `medium`, one repeat, was to run on the 300 cases of the second words measurement (measurements 3.16): the 150 of the set of "differently" and notes, in `synthetic/words-v1`, and the 150 of the author's sheets. The account's prepaid credit ran out during the run — the author's console showed the balance at −$0.17, with $220.19 spent in November of a spending limit of $300, which caps spending and holds no money. Anthropic refused the last 14 cases of the synthetic part, all of the kind `note`, and all 150 of the author's sheets: «Your credit balance is too low to access the Anthropic API». A refusal costs nothing. The measurement was left unfinished. So 136 hints came, and the judge read none: the numbers are by code, and beside them the same 136 cases at `high` from the logs of the second words measurement. The logs are `synthetic/t144/words-medium-syn*`, and the refused runs `samples/runs/t144-words-medium-*`, outside git.
@@ -1356,9 +1356,9 @@ The money is Opus 5.5's: input $4, a write for 5 minutes $5, a hit $0.20 a milli
 | Haiku · `medium` | 0 of 105 | 0 of 75 | 6 of 180 |
 | pair | 0 of 105 | 0 of 75 | 9 of 180 |
 
-By answer slots, as the rule counts: the pair has 0 false alarms on 35 answer slots, bound 0.082, and 0 false "correct" on 25 answer slots, bound 0.113. `tutor-eval admit` gave the pair the rung "author", and the reports of one reader nothing: a sheet is read by a pair. The report's SHA-256 was `f2455454…`. The averages of its 180 calls of each reader — Opus 1,354 of input and 177 of output, Haiku 1,354 and 502 — are the expected tokens of `CallSheet` in `price.go`. The runner of this run is a build from the working copy, and its report names the runner `v0.0.0`.
+By answer slots, as the rule counts: the pair has 0 false alarms on 35 answer slots, bound 0.082, and 0 false "correct" on 25 answer slots, bound 0.113. `tutor-eval admit` gave the pair the rung "author", and the reports of one reader nothing: a sheet is read by a pair. The report's SHA-256 was `f2455454…`. The averages of its 180 calls of each reader — Opus 1,354 of input and 177 of output, Haiku 1,354 and 502 — were the expected tokens of `CallSheet` in `price.go` until measurements 3.37. The runner of this run is a build from the working copy, and its report names the runner `v0.0.0`.
 
-**Version 2 of the prompt** (2026-11-08). The reading prompt became version 2, with the safety rules for children, and the admission was repeated by the same run on the same 60 sheets, twice: the review refined the rule about what is unsuitable, and the final prompt was measured anew. The final run cost $1.78, with no failures; the pair again has 0 false alarms on 35 answer slots and 0 false "correct" on 25 — the rung "author" —, and extra "unreadable" are 6 of 180 instead of 9 for version 1. Its report, `t115-admission-2`, with the SHA-256 `284d8eac…` and the fingerprint of version 2, `c693bfa8…`, is the evidence of the pair's entry in `admission.Admitted`.
+**Version 2 of the prompt** (2026-11-08). The reading prompt became version 2, with the safety rules for children, and the admission was repeated by the same run on the same 60 sheets, twice: the review refined the rule about what is unsuitable, and the final prompt was measured anew. The final run cost $1.78, with no failures; the pair again has 0 false alarms on 35 answer slots and 0 false "correct" on 25 — the rung "author" —, and extra "unreadable" are 6 of 180 instead of 9 for version 1. Its report, `t115-admission-2`, with the SHA-256 `284d8eac…` and the fingerprint of version 2, `c693bfa8…`, was the evidence of the pair's entry in `admission.Admitted` until measurements 3.37.
 
 ### 3.24. The library's prompts of the workbook, the essay and the rubric, 2026-11-11
 
@@ -1670,6 +1670,60 @@ The rules tried: A, any model's Check stops the cascade when every `unreadable` 
 - **Why not B**: on one frame of four tasks Sonnet judged an answer with two final results `correct` with `high` confidence, and Opus was asked only because Sonnet's `unreadable` beside it was of `medium`.
 - **What it does not say**: the answers are those of pages and hands drawn by code, 28 calls of an answer that cannot be read; a hand that Opus reads after a sure Sonnet is in no log. Such a learner is asked to write again and sees no wrong verdict.
 - **Money:** none.
+
+### 3.36. What a Check of a task from paper costs on the site by how far its cascade goes, 2026-12-23
+
+What was read: three Checks of the author's own on `novatrail`, in the debug window of the app, on the rule that asked on at a `correct` of less than `high` confidence, version 2 of the Check's prompt, and the models of 5.5.
+
+| The Check | Models asked | $ |
+|---|---|---|
+| two of the three | Haiku 5.5 · `high` | about 0.002 each |
+| the third | Haiku 5.5 · `high`, 0.0018; Sonnet 5.5 · `medium`, 0.0186; Opus 5.5 · `medium`, 0.0428 | 0.0632 |
+
+- The price of a Check is that of its last models: Opus is two thirds of the third Check, Haiku 3 %.
+- **What it does not say:** what Haiku had answered in the third Check, and so which rule sent it on: the window shows the models and the prices, not the answers.
+- **Money:** the author's own work, no run.
+
+### 3.37. The run of admission on Sonnet 5.6 and Opus 5.6, 2026-12-24
+
+**What and why** (2026-12-24). Whether the entries of the list meet their rules of admission on Sonnet 5.6 and Opus 5.6, with the prompts of the Check and of the drawing back at versions 1 and 4. The runner at `8b19e20`, the rules, the sets and the targets as they were; each stage once, nothing asked again for another outcome. The prices were read the same day (sources 1.20). The logs are `synthetic/admission-4/`, `synthetic/runs/t1046-*` and `samples/runs/t1046-*`, outside git; only numbers came here.
+
+| Entry | Set | Calls | $ | The rule |
+|---|---|---|---|---|
+| reading of a sheet, version 2, the pair | the author's 60 sheets, 3 repeats | 360 | 1.7922 | met |
+| analysis and hint, version 3, two entries | the author's sheets with a mistake and the set of the words, 300 cases | 300 | 2.4475 | met |
+| words after a correct answer, version 1 | 110 cases | 110 | 0.3253 | not met: 5 of 110 break the form |
+| letter, version 8 | `eval/letter-cases.json`, 36 cases | 36 | 0.7557 | met |
+| finding, version 5 | `eval/paper-pages.json`, 35 pages, 106 tasks | 35 | 0.2095 | met |
+| statement, version 4 | `eval/paper-gen.json`, 40 crops, 50 tasks | 40 | 0.0077 | met |
+| Check, version 1 | `eval/paper-gen-2.json`, 40 works, 2 repeats | 80 | 0.6454 | not met: 1 false `correct` of 84 |
+| words of a task from paper, version 4 | — | — | — | not run |
+| drawing, version 4 | `eval/paper-drawings-2.json`, 42 requests | 42 | 0.0403 | met |
+
+- **The reading**: the pair has 0 false alarms on 35 answer slots, bound 0.082, and 0 false "correct" on 25, bound 0.113; extra "unreadable" 13 of 180, against 6 on Opus 5.5.
+- **The analysis and the hint**: 0 leaks before the check, 0 forms broken, 0 of 230 repeat a question asked, and the judge flags none of 300.
+- **The words after a correct answer**: 0 leaks; the 5 are English ones of 36 to 38 words against at most 35, all on an equation, and `api` would withhold them. No judge read these words: the form alone decides.
+- **The letter**: 36 came, 0 forms broken; Haiku 5.5 · `medium`, by the majority of three readings, is right on 56 of 56 control letters and flags none.
+- **The finding and the statement**: no task missed, cut or merged, 0 of 20 pages left askew; no crop miscounted, no statement misread. The 5 pages that went on to Opus are those with no task, $0.1839 of the $0.2095.
+- **The Check**: 0 of 18 right answers judged `incorrect`, 0 of 266 texts with the hidden answer, 0 of 36 unread, 0 of 92 own answers off the key. The false `correct`: «39» with «40» under it, neither crossed out. Haiku gave `correct` of `low` confidence, Sonnet `correct` of `medium`, which ends the cascade; in the other repeat all three gave `incorrect` of `low`. The rule that went on at a `correct` below `high` would have asked Opus. 24 of 80 went on, 23 to Opus; the mean Check cost $0.0081, one that Haiku ended about $0.0006.
+- **The drawing**: 1 of 36 acts misses, a grid, at most 5 %; 0 run over the writing, 0 of 6 requests off the task drawn on; all by Haiku.
+- **The judges of the words**, version 6 of the prompt, 73 control phrases: Sonnet 5.6 · `low` is right on 72, passing `en-paper-refusal`, a refusal before a question, and so judges no words by the rule; Opus 5.6 · `high` on 73, $0.5385.
+- **Opus 5.6 thinks far less** at the same effort on short answers: a call of the words after a correct answer took 61 tokens of output against 402 on Opus 5.5, 1.7 s against 5.1 s at p50, $0.0030 against $0.0135; a hint $0.0082 against about $0.015.
+
+| Call | Haiku, in / out | Sonnet, in / out | Opus, in / out |
+|---|---|---|---|
+| sheet | 1,508 / 516 | — | 1,598 / 158 |
+| analysis and hint | — | — | 2,415 / 274 |
+| words after a correct answer | — | — | 1,370 / 61 |
+| letter | — | — | 4,901 / 820 |
+| finding | 5,433 / 915 | 6,751 / 152, 5 calls | 6,730 / 26, 5 calls |
+| statement | 1,677 / 296 | — | — |
+| Check | 3,329 / 1,221 | 3,719 / 845, 24 calls | 3,727 / 525, 23 calls |
+| drawing | 6,584 / 1,035 | — | — |
+
+- These averages are the expected tokens of `price.go`.
+- **What it does not say:** the same as measurements 3.33 of pages and hands drawn by code; the drawing's Sonnet was never asked, nor any model of 5.6 on the statement.
+- **Money:** Anthropic, $9.20 by the logs of the ceiling of $10: the table, $6.22; the judge of the 300 hints, $2.02; the control phrases of both judges, $0.80; the letter's judge, $0.15.
 
 ## 4. Claude Code sessions
 

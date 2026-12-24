@@ -81,9 +81,9 @@ func prices(m Model) provider.Prices {
 // Ask sends the pictures and the text and asks for JSON that follows the schema, or for a call of
 // one of its tools, at the request's effort, and streams the answer, so that it sees when the
 // answer's first text, or the first of a tool's input, comes. Every model
-// in Models thinks adaptively when the request names no thinking, and on Opus 5.5 and Fable 5.1
+// in Models thinks adaptively when the request names no thinking, and on all but Haiku 5.5
 // thinking cannot be turned off, so the effort is what sets how much a model reasons. Without one,
-// a model takes its own default: medium on Opus 5.5 and Haiku 5.5, high on Sonnet 5.5 and Fable 5.1
+// a model takes its own default: medium on Haiku 5.5, Sonnet 5.6 and Opus 5.6, high on Fable 5.2
 // (Anthropic's guides Models overview and Effort). A request without thinking names its effort,
 // since thinking turns off only at some levels. A picture is never shrunk: a picture larger than
 // the model takes fails the call, rather than leave the model's pixels off the picture's. A photo
@@ -152,6 +152,8 @@ func (c *Client) Ask(ctx context.Context, r provider.Request) (provider.Response
 		return resp, fmt.Errorf("%w: the model refused (%s)", provider.ErrNoAnswer, msg.StopDetails.Category)
 	case anthropic.StopReasonMaxTokens:
 		return resp, fmt.Errorf("%w: the answer ran out of tokens", provider.ErrNoAnswer)
+	case stopSchema:
+		return resp, fmt.Errorf("%w: the answer never matched the schema", provider.ErrNoAnswer)
 	}
 	if len(r.Tools) > 0 {
 		return toolAnswer(r, msg, resp)
@@ -168,6 +170,10 @@ func (c *Client) Ask(ctx context.Context, r provider.Request) (provider.Response
 	resp.JSON = text.String()
 	return resp, nil
 }
+
+// stopSchema is the stop reason of an answer that never matched the schema of its request, which
+// Anthropic's SDK has no constant for yet: the text is no answer to read.
+const stopSchema anthropic.StopReason = "schema_enforcement_failed"
 
 // toolAnswer is the answer of a request with tools: the input of the one tool the model called,
 // which must be one the request offered. An answer that called none, as one that wrote text
@@ -275,14 +281,8 @@ func (c *Client) params(r provider.Request) anthropic.MessageNewParams {
 		p.ToolChoice = anthropic.ToolChoiceUnionParam{OfAuto: &anthropic.ToolChoiceAutoParam{DisableParallelToolUse: anthropic.Bool(true)}}
 	}
 	if r.NoThinking {
-		switch c.model.ThinkingOff {
-		case "disabled":
-			off := anthropic.NewThinkingConfigDisabledParam()
-			p.Thinking.OfDisabled = &off
-		case "between_tools":
-			off := anthropic.NewThinkingConfigBetweenToolsParam()
-			p.Thinking.OfBetweenTools = &off
-		}
+		off := anthropic.NewThinkingConfigDisabledParam()
+		p.Thinking.OfDisabled = &off
 	}
 	return p
 }

@@ -23,9 +23,9 @@ var (
 // Sonnet, of the cascade of a task from paper, with its own.
 func pricedPair(t *testing.T) (*Tutor, *fake, *fake) {
 	t.Helper()
-	opus := &fake{resp: provider.Response{JSON: `{}`, Model: "claude-opus-5-5", InputTokens: 1000, OutputTokens: 100}, prices: opusPrices}
+	opus := &fake{resp: provider.Response{JSON: `{}`, Model: "claude-opus-5-6", InputTokens: 1000, OutputTokens: 100}, prices: opusPrices}
 	haiku := &fake{resp: provider.Response{JSON: `{}`, Model: "claude-haiku-5-5", InputTokens: 1000, OutputTokens: 400}, prices: haikuPrices}
-	return library(t, adultFacts, &fakes{models: map[string]*fake{"claude-opus-5-5": opus, "claude-haiku-5-5": haiku, "claude-sonnet-5-5": {prices: sonnetPrices}}}), opus, haiku
+	return library(t, adultFacts, &fakes{models: map[string]*fake{"claude-opus-5-6": opus, "claude-haiku-5-5": haiku, "claude-sonnet-5-6": {prices: sonnetPrices}}}), opus, haiku
 }
 
 func near(a, b float64) bool { return math.Abs(a-b) < 1e-12 }
@@ -39,7 +39,7 @@ func TestPrice(t *testing.T) {
 	if err != nil || !a.Admitted {
 		t.Fatalf("the price of a reading: %v, %+v", err, a)
 	}
-	expected := (1354*4+177*20)/1e6 + (1354*0.1+502*0.5)/1e6
+	expected := (1598*4+158*20)/1e6 + (1508*0.1+516*0.5)/1e6
 	maxIn := float64(24000 + 147*147)
 	worst := (maxIn*5+16000*20)/1e6 + (maxIn*0.1+16000*0.5)/1e6
 	if !p.Expected || !p.Worst || !near(p.ExpectedUSD, expected) || !near(p.WorstUSD, worst) {
@@ -47,17 +47,17 @@ func TestPrice(t *testing.T) {
 	}
 	// The words are Opus's alone: their price is one call of it, by the tokens of the run that
 	// admitted them.
-	if p, a, err := lib.Price(CallWords, platform); err != nil || !a.Admitted || !near(p.ExpectedUSD, (2356*4+437*20)/1e6) {
+	if p, a, err := lib.Price(CallWords, platform); err != nil || !a.Admitted || !near(p.ExpectedUSD, (2415*4+274*20)/1e6) {
 		t.Errorf("the price of the words: %+v, %+v, %v", p, a, err)
 	}
 	// The words after a correct answer are Opus's alone too, on the list's own entry: one call of
 	// it, by the tokens of the run that admitted them.
-	if p, a, err := lib.Price(CallCorrect, platform); err != nil || !a.Admitted || !p.Expected || !near(p.ExpectedUSD, (1371*4+402*20)/1e6) {
+	if p, a, err := lib.Price(CallCorrect, platform); err != nil || !a.Admitted || !p.Expected || !near(p.ExpectedUSD, (1370*4+61*20)/1e6) {
 		t.Errorf("the price of the words after a correct answer: %+v, %+v, %v", p, a, err)
 	}
 	// The portrait's letter is Opus's alone, on the list's own entry: one call of it, by the tokens of
 	// the run that admitted it.
-	if p, a, err := lib.Price(CallLetter, platform); err != nil || !a.Admitted || !p.Expected || !near(p.ExpectedUSD, (4759*4+1128*20)/1e6) {
+	if p, a, err := lib.Price(CallLetter, platform); err != nil || !a.Admitted || !p.Expected || !near(p.ExpectedUSD, (4901*4+820*20)/1e6) {
 		t.Errorf("the price of the portrait's letter: %+v, %+v, %v", p, a, err)
 	}
 	// The hint without the work is the same model with no picture, and has no expected tokens: the
@@ -85,7 +85,7 @@ func TestPriceUnknown(t *testing.T) {
 	saved := kinds[CallSheet]
 	defer func() { kinds[CallSheet] = saved }()
 	k := saved
-	k.expected = map[string]tokens{"claude-opus-5-5": {in: 1, out: 1}}
+	k.expected = map[string]tokens{"claude-opus-5-6": {in: 1, out: 1}}
 	kinds[CallSheet] = k
 	opus.prices.LongAbove = 100
 	p, _, err := lib.Price(CallSheet, platform)
@@ -99,7 +99,7 @@ func TestPriceUnknown(t *testing.T) {
 func TestPrices(t *testing.T) {
 	lib, _, _ := pricedPair(t)
 	table, err := lib.Prices()
-	if err != nil || len(table) != 3 || table[0].Model != "claude-opus-5-5" || table[1].Model != "claude-haiku-5-5" || table[2].Model != "claude-sonnet-5-5" ||
+	if err != nil || len(table) != 3 || table[0].Model != "claude-opus-5-6" || table[1].Model != "claude-haiku-5-5" || table[2].Model != "claude-sonnet-5-6" ||
 		table[0].Provider != "anthropic" || table[0].Prices.Input != 4 || table[1].Prices.Read != "2026-11-11" || table[2].Prices.Input != 2 {
 		t.Errorf("the table is %+v, %v", table, err)
 	}
@@ -152,7 +152,7 @@ func TestWordsPriceOneModel(t *testing.T) {
 	k.models = 1
 	kinds[CallSheet] = k
 	p, _, err := lib.Price(CallSheet, platform)
-	if err != nil || !near(p.ExpectedUSD, (1354*4+177*20)/1e6) {
+	if err != nil || !near(p.ExpectedUSD, (1598*4+158*20)/1e6) {
 		t.Errorf("the price of one model = %+v, %v", p, err)
 	}
 	if kinds[CallWords].models != 1 {

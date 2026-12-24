@@ -28,9 +28,9 @@ const (
 	openAIKeyVar    = "TUTOR_OPENAI_API_KEY"
 )
 
-// The page starts with Claude Opus 5.5 at high effort ticked.
+// The page starts with Claude Opus 5.6 at high effort ticked.
 const (
-	startModel  = "claude-opus-5-5"
+	startModel  = "claude-opus-5-6"
 	startEffort = "high"
 )
 

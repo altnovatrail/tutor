@@ -21,7 +21,7 @@ func TestRefusalOutcomes(t *testing.T) {
 	limit := &provider.LimitError{Limit: provider.LimitBalance, Err: errors.New("402")}
 	haiku.resp, haiku.err = provider.Response{}, limit
 	_, out := ask(context.Background(), a, calls, []provider.Request{{}, {}}, 0)
-	if out.Kind != LimitReached || out.Limit != LimitBalance || !out.AccessReturns.IsZero() || len(out.Usage) != 1 || out.Usage[0].Model != "claude-opus-5-5" || !errors.Is(out.Err, limit) {
+	if out.Kind != LimitReached || out.Limit != LimitBalance || !out.AccessReturns.IsZero() || len(out.Usage) != 1 || out.Usage[0].Model != "claude-opus-5-6" || !errors.Is(out.Err, limit) {
 		t.Errorf("a limit of one reader: %+v", out)
 	}
 	opus.resp, opus.err = provider.Response{}, provider.ErrKeyRefused

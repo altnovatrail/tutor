@@ -16,7 +16,7 @@ import (
 )
 
 // withCorrect puts in place of the list's entry of the words after a correct answer, for a test, one
-// of Opus 5.5 at high with the prompt named, or none when the prompt is empty.
+// of Opus 5.6 at high with the prompt named, or none when the prompt is empty.
 func withCorrect(t *testing.T, prompt string) {
 	t.Helper()
 	old := admission.Admitted
@@ -26,7 +26,7 @@ func withCorrect(t *testing.T, prompt string) {
 	})
 	if prompt != "" {
 		list = append(list, admission.Entry{Capability: admissionv0.CapabilityCorrectAnswerWords, Stage: admission.StageAuthor, Prompt: prompt,
-			Models: []admission.Model{{Provider: "anthropic", ID: "claude-opus-5-5", Effort: "high"}}})
+			Models: []admission.Model{{Provider: "anthropic", ID: "claude-opus-5-6", Effort: "high"}}})
 	}
 	admission.Admitted = list
 }
@@ -135,14 +135,14 @@ func TestCorrectAnswerWordsRefuses(t *testing.T) {
 // and the largest crop, and the check of a key asks the model.
 func TestCorrectAnswerWordsCall(t *testing.T) {
 	withCorrect(t, correct.Fingerprint())
-	opus := &fake{resp: provider.Response{JSON: praised, Model: "claude-opus-5-5"}, prices: opusPrices}
+	opus := &fake{resp: provider.Response{JSON: praised, Model: "claude-opus-5-6"}, prices: opusPrices}
 	haiku := &fake{}
-	lib := library(t, adultFacts, &fakes{models: map[string]*fake{"claude-opus-5-5": opus, "claude-haiku-5-5": haiku}})
+	lib := library(t, adultFacts, &fakes{models: map[string]*fake{"claude-opus-5-6": opus, "claude-haiku-5-5": haiku}})
 	if e, a, err := lib.ChooseCall(CallCorrect, platform); err != nil || !a.Admitted || e.Prompt != correct.Fingerprint() || len(e.Models) != 1 {
 		t.Errorf("ChooseCall(CallCorrect) = %+v, %+v, %v", e, a, err)
 	}
 	maxIn := float64(24000 + 147*147)
-	if p, a, err := lib.Price(CallCorrect, platform); err != nil || !a.Admitted || !p.Expected || !near(p.ExpectedUSD, (1371*4+402*20)/1e6) || !p.Worst || !near(p.WorstUSD, (maxIn*5+16000*20)/1e6) {
+	if p, a, err := lib.Price(CallCorrect, platform); err != nil || !a.Admitted || !p.Expected || !near(p.ExpectedUSD, (1370*4+61*20)/1e6) || !p.Worst || !near(p.WorstUSD, (maxIn*5+16000*20)/1e6) {
 		t.Errorf("Price(CallCorrect) = %+v, %+v, %v", p, a, err)
 	}
 	admission.Admitted = slices.DeleteFunc(slices.Clone(admission.Admitted), func(e admission.Entry) bool {

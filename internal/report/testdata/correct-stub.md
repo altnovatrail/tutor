@@ -1,6 +1,6 @@
 # The words after a correct answer: all the sheets
 
-The log correct-stub.jsonl, of the prompt ee01e82ada7c, version 1, on the cases of correct-cases.json, 10 of them, sha256 5c1d8e. Tutors: opus-high (claude-opus-5-5, high). Repeats: 1. Sheets: 4 (correct-v1 4). Calls: 10 made, 0 of them failed; $0.13 spent of the $10.00 cap.
+The log correct-stub.jsonl, of the prompt ee01e82ada7c, version 1, on the cases of correct-cases.json, 10 of them, sha256 5c1d8e. Tutors: opus-high (claude-opus-5-6, high). Repeats: 1. Sheets: 4 (correct-v1 4). Calls: 10 made, 0 of them failed; $0.13 spent of the $10.00 cap.
 
 ## Leaks, the form and the words withheld
 

@@ -61,10 +61,8 @@ type PaperChecked struct {
 // SlotChecked is the Check of one task of the frame, by its number from 1:
 //   - Verdict is "correct", "incorrect", "unreadable" or "no_answer", the model's, and Confidence
 //     "low", "medium" or "high";
-//   - Reason is why an unreadable answer is not read, "illegible", "ambiguous" or
-//     "several_final_answers", and "" for any other verdict;
-//   - Printed is the task as printed, as the model copied it: what the learner sees, so that a value
-//     it holds is no leak;
+//   - Reason, why an unreadable answer is not read, and Printed, the task as printed, are "": the
+//     prompt asks the model for neither, and api, which reads them, takes them empty;
 //   - Read is the learner's answer as the model read it, "" for none, and ReadBox its box in whole
 //     thousandths of the work, nil when nothing was read;
 //   - Assumptions are what the model took for given that the statement does not say;
@@ -90,14 +88,12 @@ type CheckError struct {
 }
 
 // CheckPaper asks the admitted models of the Check (CallChecking), one at a time, a later one only
-// when the one before failed, answered off the schema, gave a verdict of low confidence, a "correct"
-// of less than high confidence, or read a task as unreadable, but for a later model that judged
-// nothing right or wrong and is highly confident of each task it could not read; the last answer
-// stands. The task's crop and the instruction go as photos do (provider.Photo), fitted to each
-// model, and the work as the PNG it is, never shrunk, so that its boxes are those of the picture app
-// holds. Once the cascade is over, the tutor's words and each
+// when the one before failed, answered off the schema, gave a verdict of low confidence or read a
+// task as unreadable; the last answer stands. The task's crop and the instruction go as photos do
+// (provider.Photo), fitted to each model, and the work as the PNG it is, never shrunk, so that its
+// boxes are those of the picture app holds. Once the cascade is over, the tutor's words and each
 // rung are searched for the hidden answer of every task not yet correct, a number the learner wrote
-// in a slot or the page prints in a task being no leak (PaperBreach's search): words that name one are left out, and such a rung
+// in a slot being no leak (PaperBreach's search): words that name one are left out, and such a rung
 // is its fallback text. A count of tasks below 0 or above 20, a crop that is no picture and a work
 // that is no PNG fail before any call.
 func (t *Tutor) CheckPaper(ctx context.Context, c PaperCheck) PaperChecked {
@@ -130,11 +126,9 @@ func (t *Tutor) CheckPaper(ctx context.Context, c PaperCheck) PaperChecked {
 	if len(c.Instruction) > 0 {
 		instructions = provider.NewPhotos(c.Instruction)
 	}
-	attempt := 0
 	got, out := cascade(ctx, calls, func(cl call) (*checking.Check, Outcome) {
-		attempt = cl.attempt
 		return checkBy(ctx, a, cl, p, statements, instructions)
-	}, func(c *checking.Check) bool { return sure(c) || attempt > 1 && surelyUnread(c) })
+	}, sure)
 	if out.Kind != Answered {
 		return PaperChecked{Outcome: out}
 	}
@@ -178,35 +172,10 @@ func checkBy(ctx context.Context, a admission.Answer, cl call, p checking.Prompt
 }
 
 // sure tells whether a Check will do: no verdict of low confidence and no task unreadable, which a
-// stronger model may judge or read, and no "correct" but of high confidence: a model that half reads
-// a line written over takes the answer it expects for what is there, and says so by its confidence.
+// stronger model may judge or read.
 func sure(c *checking.Check) bool {
 	for _, s := range c.Slots {
-		if s.Confidence == checking.ConfidenceLow || s.Verdict == checking.VerdictUnreadable ||
-			s.Verdict == checking.VerdictCorrect && s.Confidence != checking.ConfidenceHigh {
-			return false
-		}
-	}
-	return true
-}
-
-// surelyUnread tells whether a Check judged nothing: each task holds no answer, or one the model
-// says with high confidence cannot be read. From a model after the first it will do, since the
-// dearest would only say the same: whatever stands is neither "correct" nor "incorrect", so stopping
-// here lets no wrong verdict through. The first model's word is not enough: a stronger one may read
-// what the learner would otherwise write again.
-func surelyUnread(c *checking.Check) bool {
-	for _, s := range c.Slots {
-		switch s.Verdict {
-		case checking.VerdictNoAnswer:
-			if s.Confidence == checking.ConfidenceLow {
-				return false
-			}
-		case checking.VerdictUnreadable:
-			if s.Confidence != checking.ConfidenceHigh {
-				return false
-			}
-		default:
+		if s.Confidence == checking.ConfidenceLow || s.Verdict == checking.VerdictUnreadable {
 			return false
 		}
 	}
@@ -215,23 +184,18 @@ func surelyUnread(c *checking.Check) bool {
 
 // checked is the Check as the library gives it, its tutor's words and rungs held to the leak check:
 // the hidden answer of each task not yet correct is searched for, and what every slot read is the
-// learner's, and what the page prints of the task is before their eyes, so neither is a leak. The
-// model that solved the task tells what is printed, so an equation or a sum, which it may have written
-// out solved, tells nothing.
+// learner's, so no leak.
 func checked(c *checking.Check, language string, out Outcome) PaperChecked {
 	got := PaperChecked{TutorWords: c.TutorWords, Outcome: out}
 	var tasks []PaperWordsTask
 	for _, s := range c.Slots {
-		slot := SlotChecked{Task: s.Task, Verdict: s.Verdict, Confidence: s.Confidence, Reason: s.Reason, Printed: s.Printed, Read: s.Read, ReadBox: s.ReadBox,
+		slot := SlotChecked{Task: s.Task, Verdict: s.Verdict, Confidence: s.Confidence, Read: s.Read, ReadBox: s.ReadBox,
 			Assumptions: s.Assumptions, Errors: []CheckError{}, Solution: s.Solution, Answer: s.Answer}
 		for _, e := range s.Errors {
 			slot.Errors = append(slot.Errors, CheckError{Box: e.Box, Where: e.Where, Kind: e.Kind, Note: e.Note})
 		}
 		got.Slots = append(got.Slots, slot)
 		task := PaperWordsTask{Read: s.Read}
-		if !strings.Contains(s.Printed, "=") {
-			task.Statement = s.Printed
-		}
 		if s.Verdict != checking.VerdictCorrect {
 			task.Answer = s.Answer
 		}

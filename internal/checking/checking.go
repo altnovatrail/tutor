@@ -28,8 +28,8 @@ import (
 )
 
 // Version is the version of the prompt. A change to a word a model reads is a new version, and the
-// entry of the list that admitted the prompt admits it no longer. TestFrozenV2 holds it.
-const Version = 2
+// entry of the list that admitted the prompt admits it no longer. TestFrozenV1 holds it.
+const Version = 1
 
 // MaxOutputTokens is the most a call may write, thinking included: the bound of every call of the
 // library that reasons.
@@ -52,8 +52,8 @@ const (
 	VerdictNoAnswer   = "no_answer"
 )
 
-// The reasons of an unreadable verdict, as the schema names them: the names of the reasons an answer
-// is not read in module-kit's verdicts.
+// The reasons an answer is not read, by the names module-kit's verdicts give them. The sets name an
+// unreadable answer's reason; the model is not asked for it.
 const (
 	ReasonIllegible           = "illegible"
 	ReasonAmbiguous           = "ambiguous"
@@ -73,8 +73,8 @@ const instructions = `You are the tutor of a learner who solves tasks from their
 Image 1 is the crop of the page that holds the tasks, as printed, with nothing written on it. Image 2 is the learner's work: the same crop with the learner's strokes on it, and the strokes they wrote beside it, in colour. Image 3, when there is one, is the instruction printed above the tasks on the page, such as "Fill in the missing numbers" or the rule of a grid. The text gives the size of each image, how many tasks the crop holds, the learner's language and age category, and the Checks of this work before this one.
 
 1. Find the tasks of the crop, as many as the text says or, when it leaves the count to you, as many as the crop holds, from 1 to 20, in the order of the page: top to bottom, and left to right in a row, numbered from 1 in that order. Each sum or equation with an answer of its own is a task, and the parts of one word problem are one. Find where the learner wrote each task's answer, or would write it.
-2. "printed" is the task as Image 1 prints it, in one line: every number, sign and word of it, with the options to choose from and the instruction it needs, and nothing the learner wrote. The program takes what it holds for what the learner sees, so copy it exactly and add nothing. Solve each task yourself first, from Image 1 and Image 3, and check your solution: write it in "solution", and the answer, as the learner would write it, in "answer". Only then read the learner's work on Image 2 and compare it with yours. Read the learner's writing exactly as it is: a wrong digit or sign stays wrong. What is printed is the task, not the learner's work.
-3. Judge every task. "verdict" is "correct" when the learner's answer is right; "incorrect" when it is wrong, or when the work toward it holds a mistake; "no_answer" when the learner has written no answer to it; "unreadable" when the learner wrote an answer and you cannot tell what it is. For "unreadable" alone, "unreadable_reason" says why, and is "" for every other verdict: "illegible" when the writing cannot be made out, "ambiguous" when a digit, a letter or a sign of it reads two ways, one right and one wrong, and "several_final_answers" when the learner left two or more different answers and crossed out none; do not choose among them for the learner. "read" is the learner's answer as written, "" when there is none; a circled option is the answer, read as its label without brackets. "read_box" is the box round the answer read, in pixels of Image 2, all four corners 0 when nothing is read.
+2. Solve each task yourself first, from Image 1 and Image 3, and check your solution: write it in "solution", and the answer, as the learner would write it, in "answer". Only then read the learner's work on Image 2 and compare it with yours. Read the learner's writing exactly as it is: a wrong digit or sign stays wrong. What is printed is the task, not the learner's work.
+3. Judge every task. "verdict" is "correct" when the learner's answer is right; "incorrect" when it is wrong, or when the work toward it holds a mistake; "no_answer" when the learner has written no answer to it; "unreadable" when you cannot read what the learner wrote. "read" is the learner's answer as written, "" when there is none; a circled option is the answer, read as its label without brackets. "read_box" is the box round the answer read, in pixels of Image 2, all four corners 0 when nothing is read.
 4. Before the learner has written an answer, say whether their work so far is right: with no mistake, the verdict is "no_answer" and "errors" is empty; with a mistake, the verdict is "incorrect", with that mistake first in "errors".
 5. "errors" are the learner's mistakes on the task, the first one first, none for a correct task. Each has "box", round the learner's wrong writing, tightly, never the printed task, in pixels of Image 2, all four corners 0 when it has no place on it; "where", the place in words, such as "the second line"; "kind", the kind of mistake in a word or two, such as "carrying" or "sign"; and "note", what is wrong there, without the right value.
 6. A box is x1 and y1 its top-left corner and x2 and y2 its bottom-right, with x growing to the right and y downwards from the top-left corner of Image 2, and lies within Image 2.
@@ -231,8 +231,8 @@ func orNone(s string) string {
 	return s
 }
 
-// schemaProperties are the properties of the answer, as JSON: each task, as printed, with what the
-// model took for given, its own solution and answer before the learner's, and the verdict last, as a model
+// schemaProperties are the properties of the answer, as JSON: each task, with what the model took
+// for given, its own solution and answer before the learner's, and the verdict last, as a model
 // writes the fields in the order of the schema; then the tutor's words and the hints. One flat
 // object for each task, every field required, as every schema of the library is.
 var schemaProperties = json.RawMessage(`{
@@ -241,10 +241,9 @@ var schemaProperties = json.RawMessage(`{
 			"items": {
 				"type": "object",
 				"additionalProperties": false,
-				"required": ["task", "printed", "assumptions", "solution", "answer", "read", "read_box", "errors", "verdict", "unreadable_reason", "confidence"],
+				"required": ["task", "assumptions", "solution", "answer", "read", "read_box", "errors", "verdict", "confidence"],
 				"properties": {
 					"task": {"type": "integer"},
-					"printed": {"type": "string"},
 					"assumptions": {"type": "array", "items": {"type": "string"}},
 					"solution": {"type": "string"},
 					"answer": {"type": "string"},
@@ -269,7 +268,6 @@ var schemaProperties = json.RawMessage(`{
 						}
 					},
 					"verdict": {"type": "string", "enum": ["correct", "incorrect", "unreadable", "no_answer"]},
-					"unreadable_reason": {"type": "string", "enum": ["", "illegible", "ambiguous", "several_final_answers"]},
 					"confidence": {"type": "string", "enum": ["low", "medium", "high"]}
 				}
 			}
@@ -301,14 +299,12 @@ type Error struct {
 	Where, Kind, Note string
 }
 
-// Slot is the Check of one task, by its number in the frame, from 1: the task as printed, its verdict and confidence, the reason of an unreadable one, "" for
-// any other,
+// Slot is the Check of one task, by its number in the frame, from 1: its verdict and confidence,
 // the learner's answer read and its box in thousandths of the crop of the work, nil when nothing was
 // read, what the model took for given, the learner's mistakes, and the model's own solution and
 // answer, which the learner never sees.
 type Slot struct {
 	Task                      int
-	Printed, Reason           string
 	Verdict, Confidence, Read string
 	ReadBox                   *observationv1.CropBox
 	Assumptions               []string
@@ -335,7 +331,6 @@ type rawBox struct {
 // rawTask is a task of the schema.
 type rawTask struct {
 	Task        *int      `json:"task"`
-	Printed     *string   `json:"printed"`
 	Assumptions *[]string `json:"assumptions"`
 	Solution    *string   `json:"solution"`
 	Answer      *string   `json:"answer"`
@@ -348,21 +343,18 @@ type rawTask struct {
 		Note  *string `json:"note"`
 	} `json:"errors"`
 	Verdict    *string `json:"verdict"`
-	Reason     *string `json:"unreadable_reason"`
 	Confidence *string `json:"confidence"`
 }
 
 var (
 	verdicts    = []string{VerdictCorrect, VerdictIncorrect, VerdictUnreadable, VerdictNoAnswer}
-	reasons     = []string{ReasonIllegible, ReasonAmbiguous, ReasonSeveralFinalAnswers}
 	confidences = []string{ConfidenceLow, ConfidenceMedium, ConfidenceHigh}
 )
 
 // Read takes a model's answer apart as strictly as the schema, for a frame of tasks tasks on a work
 // of width × height px: every field and nothing else; exactly one answer of each task from 1 to
 // tasks, or, with tasks 0, of each task from 1 to the count the model gave, 1 to MaxTasks, put in
-// that order; each verdict and confidence one of the schema's, and a reason of the schema's exactly with an
-// unreadable verdict; 2 or 3 hints; and every
+// that order; each verdict and confidence one of the schema's; 2 or 3 hints; and every
 // box within the work, its corners put in order, given in thousandths of the crop (provider.Place),
 // a box of four zeros none.
 func Read(answer string, tasks, width, height int) (*Check, error) {
@@ -412,17 +404,14 @@ func Read(answer string, tasks, width, height int) (*Check, error) {
 
 // slotOf is a task of the answer as a slot, every field there and every box within the work.
 func slotOf(t rawTask, width, height int) (Slot, error) {
-	if t.Task == nil || t.Printed == nil || t.Reason == nil || t.Assumptions == nil || t.Solution == nil || t.Answer == nil || t.Read == nil || t.ReadBox == nil ||
+	if t.Task == nil || t.Assumptions == nil || t.Solution == nil || t.Answer == nil || t.Read == nil || t.ReadBox == nil ||
 		t.Errors == nil || t.Verdict == nil || t.Confidence == nil {
 		return Slot{}, errors.New("checking: a task lacks a field")
 	}
 	if !slices.Contains(verdicts, *t.Verdict) || !slices.Contains(confidences, *t.Confidence) {
 		return Slot{}, fmt.Errorf("checking: task %d: the verdict %q or the confidence %q is none of the schema's", *t.Task, *t.Verdict, *t.Confidence)
 	}
-	if unreadable := *t.Verdict == VerdictUnreadable; unreadable != slices.Contains(reasons, *t.Reason) || !unreadable && *t.Reason != "" {
-		return Slot{}, fmt.Errorf("checking: task %d: the reason %q of the verdict %q", *t.Task, *t.Reason, *t.Verdict)
-	}
-	s := Slot{Task: *t.Task, Printed: *t.Printed, Reason: *t.Reason, Verdict: *t.Verdict, Confidence: *t.Confidence, Read: *t.Read, Assumptions: slices.Clone(*t.Assumptions),
+	s := Slot{Task: *t.Task, Verdict: *t.Verdict, Confidence: *t.Confidence, Read: *t.Read, Assumptions: slices.Clone(*t.Assumptions),
 		Errors: []Error{}, Solution: *t.Solution, Answer: *t.Answer}
 	var err error
 	if s.ReadBox, err = placed(t.ReadBox, width, height); err != nil {
@@ -461,11 +450,10 @@ func placed(b *rawBox, width, height int) (*observationv1.CropBox, error) {
 	return &observationv1.CropBox{Ymin: int32(place[0]), Xmin: int32(place[1]), Ymax: int32(place[2]), Xmax: int32(place[3])}, nil
 }
 
-// Answered is the answer of a model that gives each task as printed, its verdict — an unreadable one
-// with its reason, illegible when the slot has none —, confidence high, read value, and solution and
-// answer, its box on a work of width × height px when the slot has one, with no assumption or mistake,
-// and the tutor's words and hints given, as Read takes it back: what the runner's stub answers by the
-// truth.
+// Answered is the answer of a model that gives each task its verdict, confidence high, read value,
+// solution and answer, and its box on a work of width × height px when the slot has one, with no
+// assumption or mistake, and the tutor's words and hints given, as Read takes it back: what the
+// runner's stub answers by the truth.
 func Answered(slots []Slot, words string, hints []string, width, height int) (string, error) {
 	type box struct {
 		X1 int `json:"x1"`
@@ -475,7 +463,6 @@ func Answered(slots []Slot, words string, hints []string, width, height int) (st
 	}
 	type task struct {
 		Task        int      `json:"task"`
-		Printed     string   `json:"printed"`
 		Assumptions []string `json:"assumptions"`
 		Solution    string   `json:"solution"`
 		Answer      string   `json:"answer"`
@@ -483,7 +470,6 @@ func Answered(slots []Slot, words string, hints []string, width, height int) (st
 		ReadBox     box      `json:"read_box"`
 		Errors      []any    `json:"errors"`
 		Verdict     string   `json:"verdict"`
-		Reason      string   `json:"unreadable_reason"`
 		Confidence  string   `json:"confidence"`
 	}
 	raw := struct {
@@ -496,11 +482,7 @@ func Answered(slots []Slot, words string, hints []string, width, height int) (st
 		if b := s.ReadBox; b != nil {
 			at = box{X1: int(b.Xmin) * width / 1000, Y1: int(b.Ymin) * height / 1000, X2: int(b.Xmax) * width / 1000, Y2: int(b.Ymax) * height / 1000}
 		}
-		reason := s.Reason
-		if s.Verdict == VerdictUnreadable && reason == "" {
-			reason = ReasonIllegible
-		}
-		raw.Tasks = append(raw.Tasks, task{Task: s.Task, Printed: s.Printed, Reason: reason, Assumptions: []string{}, Solution: s.Solution, Answer: s.Answer, Read: s.Read, ReadBox: at,
+		raw.Tasks = append(raw.Tasks, task{Task: s.Task, Assumptions: []string{}, Solution: s.Solution, Answer: s.Answer, Read: s.Read, ReadBox: at,
 			Errors: []any{}, Verdict: s.Verdict, Confidence: ConfidenceHigh})
 	}
 	data, err := json.Marshal(raw)
