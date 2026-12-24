@@ -47,7 +47,7 @@ func TestReadSheetSingle(t *testing.T) {
 	if len(opus.asked) != 0 || len(haiku.asked) != 1 || haiku.asked[0].Effort != "medium" {
 		t.Errorf("asked Opus %d times and Haiku %d", len(opus.asked), len(haiku.asked))
 	}
-	if _, ok := lib.clients[admission.Model{Provider: "anthropic", ID: "claude-opus-5-5", Effort: "high"}]; ok {
+	if _, ok := lib.clients[admission.Model{Provider: "anthropic", ID: "claude-opus-5-6", Effort: "high"}]; ok {
 		t.Error("the mode of one reader made a client of Opus")
 	}
 	e, a, err := lib.ChooseCall(CallSheet, platform)
@@ -55,7 +55,7 @@ func TestReadSheetSingle(t *testing.T) {
 		t.Errorf("the choice of a sheet: %+v, %+v, %v", e, a, err)
 	}
 	// The words ask what they asked: Opus.
-	if e, a, err := lib.ChooseCall(CallWords, platform); err != nil || !a.Admitted || len(e.Models) != 1 || e.Models[0].ID != "claude-opus-5-5" {
+	if e, a, err := lib.ChooseCall(CallWords, platform); err != nil || !a.Admitted || len(e.Models) != 1 || e.Models[0].ID != "claude-opus-5-6" {
 		t.Errorf("the choice of the words: %+v, %+v, %v", e, a, err)
 	}
 }

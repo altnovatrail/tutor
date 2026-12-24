@@ -28,7 +28,7 @@ func TestChecked(t *testing.T) {
 // A call recorded unchecked with no failure gives no observation: alone and in a pair, its reading
 // is a failure, not the check's, and the pair's join tells why it gives none.
 func TestUncheckedRecordIsAFailure(t *testing.T) {
-	rds := []runner.ReaderRecord{{Name: "opus-high", Model: "claude-opus-5-5", Effort: "high", Once: true}, {Name: "haiku-low", Model: "claude-haiku-5-5", Effort: "low"}}
+	rds := []runner.ReaderRecord{{Name: "opus-high", Model: "claude-opus-5-6", Effort: "high", Once: true}, {Name: "haiku-low", Model: "claude-haiku-5-5", Effort: "low"}}
 	l := &reading.Log{Run: reading.RunRecord{Kind: "run", CallKind: reading.CallKind, Part: "all", Sets: []string{"lines"}, Readers: rds, Repeats: 1}, Sheets: []reading.SheetRecord{
 		{Kind: "sheet", Set: "lines", Sheet: 1, Key: "5", Sample: "k-1", Truth: []evalsample.Truth{{Item: 1, Slot: 1, Verdict: "correct"}}},
 	}}

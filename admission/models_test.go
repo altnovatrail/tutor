@@ -23,7 +23,7 @@ import (
 )
 
 var (
-	opus  = Model{Provider: "anthropic", ID: "claude-opus-5-5", Effort: "high"}
+	opus  = Model{Provider: "anthropic", ID: "claude-opus-5-6", Effort: "high"}
 	haiku = Model{Provider: "anthropic", ID: "claude-haiku-5-5", Effort: "medium"}
 	gpt   = Model{Provider: "openai", ID: "gpt-6-astra", Effort: "high"}
 	gem   = Model{Provider: "google", ID: "gemini", Effort: "high"}
@@ -38,7 +38,7 @@ var testList = []Entry{
 }
 
 func TestModelName(t *testing.T) {
-	if opus.Name() != "claude-opus-5-5 high" {
+	if opus.Name() != "claude-opus-5-6 high" {
 		t.Errorf("Opus is named %q", opus.Name())
 	}
 	off := Model{Provider: "anthropic", ID: "claude-haiku-5-5", Effort: "low", NoThinking: true}
@@ -123,7 +123,7 @@ func TestSelect(t *testing.T) {
 	// pair; a deployment for anyone else has no reader yet, as the pair passed the stage author
 	// alone.
 	e, a = table.Select(adultFacts, handwriting, admissionv0.AiRoutePlatformAi, adult, StageAuthor, nil)
-	if !a.Admitted || e.Stage != StageAuthor || len(e.Models) != 2 || e.Models[0].Name() != "claude-opus-5-5 high" || e.Models[1].Name() != "claude-haiku-5-5 medium" {
+	if !a.Admitted || e.Stage != StageAuthor || len(e.Models) != 2 || e.Models[0].Name() != "claude-opus-5-6 high" || e.Models[1].Name() != "claude-haiku-5-5 medium" {
 		t.Errorf("the first app chose %+v, %+v", e, a)
 	}
 	if e, a := table.Select(adultFacts, handwriting, admissionv0.AiRoutePlatformAi, adult, StageFull, nil); a.Admitted || *a.Reason != ReasonModelNotAdmitted || e.Models != nil {
@@ -134,22 +134,20 @@ func TestSelect(t *testing.T) {
 	}
 }
 
-// requiresRetention are the models of the adapters that need Anthropic to keep the work 30 days,
-// which the list of admitted models leaves out: "Claude Fable 5.1, Claude Mythos 5.1,
-// Claude Fable 5, and Claude Mythos 5: These models require 30-day data retention and are not
-// available under ZDR unless expressly authorized by Anthropic" (Anthropic's «API and data
-// retention»). Of them, the adapter of Claude calls Fable 5.1 alone.
-var requiresRetention = []string{"claude-fable-5-1"}
+// requiresRetention are the models of the adapters whose content Anthropic keeps for 30 days whatever
+// the settings of the account, its Covered Models. Minimal retention, which platform AI asks for a
+// learner under 18, cannot hold for them.
+var requiresRetention = []string{"claude-opus-5-6", "claude-fable-5-2"}
 
 var (
 	sha256Form = regexp.MustCompile(`^[0-9a-f]{64}$`)
 	dateForm   = regexp.MustCompile(`^[0-9]{4}-[0-9]{2}-[0-9]{2}$`)
 )
 
-// Every entry of the platform's list names a model an adapter calls, at an effort it takes, none
-// that needs 30-day retention, and the report that admitted it or, at the stage author, the author's
-// word with its last day; a reading of a sheet is a pair, Opus first, with the prompt
-// it has now, so that a new prompt fails here until it is measured.
+// Every entry of the platform's list names a model an adapter calls, at an effort it takes, one that
+// needs 30-day retention at the stage author alone, and the report that admitted it or, at the stage
+// author, the author's word with its last day; a reading of a sheet is a pair, Opus first, with the
+// prompt it has now, so that a new prompt fails here until it is measured.
 func TestAdmitted(t *testing.T) {
 	for _, f := range listFaults(Admitted) {
 		t.Error(f)
@@ -160,15 +158,13 @@ func TestAdmitted(t *testing.T) {
 		t.Errorf("a good entry has faults: %v", f)
 	}
 	bad := map[string]func(*Entry){
-		"no models":      func(e *Entry) { e.Models = nil },
-		"a stage":        func(e *Entry) { e.Stage = "trial" },
-		"no report":      func(e *Entry) { e.Report = Evidence{} },
-		"another prompt": func(e *Entry) { e.Prompt = "old" },
-		"one reader":     func(e *Entry) { e.Models = e.Models[:1] },
-		"retention": func(e *Entry) {
-			e.Models = []Model{{Provider: "anthropic", ID: "claude-fable-5-1", Effort: "high"}, haiku}
-		},
-		"unknown model": func(e *Entry) { e.Models = []Model{opus, {Provider: "anthropic", ID: "claude-haiku-9", Effort: "low"}} },
+		"no models":         func(e *Entry) { e.Models = nil },
+		"a stage":           func(e *Entry) { e.Stage = "trial" },
+		"no report":         func(e *Entry) { e.Report = Evidence{} },
+		"another prompt":    func(e *Entry) { e.Prompt = "old" },
+		"retention at full": func(e *Entry) { e.Stage = StageFull },
+		"one reader":        func(e *Entry) { e.Models = e.Models[:1] },
+		"unknown model":     func(e *Entry) { e.Models = []Model{opus, {Provider: "anthropic", ID: "claude-haiku-9", Effort: "low"}} },
 		"unknown effort": func(e *Entry) {
 			e.Models = []Model{opus, {Provider: "anthropic", ID: "claude-haiku-5-5", Effort: "turbo"}}
 		},
@@ -290,8 +286,8 @@ func TestSelectByWord(t *testing.T) {
 	if e, a := table.selectFrom([]Entry{full}, f, admissionv0.CapabilityHint, route, adult, StageAuthor, nil); !a.Admitted || len(e.Models) != 1 {
 		t.Errorf("a word at the least stage author: %+v, %+v", e, a)
 	}
-	// The first entry of the reading of handwriting is still the sheet's pair, admitted by its run.
-	if e, a := table.Select(f, admissionv0.CapabilityHandwritingReading, route, adult, StageAuthor, nil); !a.Admitted || e.Prompt != reading.Fingerprint() || e.Report.ByWord() {
+	// The first entry of the reading of handwriting is the sheet's pair, by the author's word.
+	if e, a := table.Select(f, admissionv0.CapabilityHandwritingReading, route, adult, StageAuthor, nil); !a.Admitted || e.Prompt != reading.Fingerprint() || !e.Report.ByWord() {
 		t.Errorf("the first reading: %+v, %+v", e, a)
 	}
 }
@@ -325,7 +321,7 @@ func listFaultsOn(list []Entry, today string) []string {
 				continue
 			}
 			known := slices.ContainsFunc(catalog.Models, func(c catalog.Model) bool { return c.ID == m.ID })
-			if !known || !slices.Contains(catalog.Efforts, m.Effort) || slices.Contains(requiresRetention, m.ID) {
+			if !known || !slices.Contains(catalog.Efforts, m.Effort) || e.Stage != StageAuthor && slices.Contains(requiresRetention, m.ID) {
 				out = append(out, fmt.Sprintf("entry %d: %s is no model the list may hold", i, m.Name()))
 			}
 		}
@@ -348,7 +344,7 @@ func listFaultsOn(list []Entry, today string) []string {
 		// task from paper is a cascade of one to three attempts.
 		cascade := len(e.Models) >= 1 && len(e.Models) <= 3
 		if e.Capability == admissionv0.CapabilityHandwritingReading {
-			strongFirst := len(e.Models) == 2 && e.Models[0].ID == "claude-opus-5-5"
+			strongFirst := len(e.Models) == 2 && e.Models[0].ID == "claude-opus-5-6"
 			if e.Prompt != reading.Fingerprint() || !strongFirst {
 				out = append(out, fmt.Sprintf("entry %d of reading: %d models, prompt %s, theirs now %s", i, len(e.Models), e.Prompt, reading.Fingerprint()))
 			}

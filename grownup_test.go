@@ -34,7 +34,7 @@ func drawingOf(t *testing.T, haiku, sonnet string) (*Tutor, map[string]*fake) {
 	t.Helper()
 	lib, m := cascadeOf(t, haiku, sonnet, `{}`)
 	m["claude-haiku-5-5"].resp.Tool = grownup.ToolName
-	m["claude-sonnet-5-5"].resp.Tool = grownup.ToolName
+	m["claude-sonnet-5-6"].resp.Tool = grownup.ToolName
 	return lib, m
 }
 
@@ -81,7 +81,7 @@ func TestGrownUpCascade(t *testing.T) {
 		if got.Outcome.Kind != Answered || got.Words != "Struck out and solved." || timesAsked(m) != [3]int{1, 1, 0} || len(got.Outcome.Usage) != 2 {
 			t.Errorf("%s: drawn %+v, asked %v", name, got, timesAsked(m))
 		}
-		if q := m["claude-sonnet-5-5"].asked; len(q) != 1 || q[0].Effort != "medium" {
+		if q := m["claude-sonnet-5-6"].asked; len(q) != 1 || q[0].Effort != "medium" {
 			t.Errorf("%s: Sonnet was asked %+v", name, q)
 		}
 	}
@@ -216,7 +216,7 @@ func TestGrownUpLimit(t *testing.T) {
 		t.Errorf("a limit: %+v", got)
 	}
 	m["claude-haiku-5-5"].err = errors.New("down")
-	m["claude-sonnet-5-5"].err = errors.New("down")
+	m["claude-sonnet-5-6"].err = errors.New("down")
 	if got := lib.GrownUp(context.Background(), grownUpRequest(t)); got.Outcome.Kind != Failed {
 		t.Errorf("both down: %+v", got)
 	}
@@ -229,7 +229,7 @@ func TestGrownUpDebug(t *testing.T) {
 	g := grownUpRequest(t)
 	g.Route.Debug = &Debug{First: &sonnetLow, Record: func(c DebugCall) { rec = append(rec, c) }}
 	got := lib.GrownUp(context.Background(), g)
-	if got.Outcome.Kind != Answered || len(m["claude-haiku-5-5"].asked) != 0 || len(m["claude-sonnet-5-5"].asked) != 1 {
+	if got.Outcome.Kind != Answered || len(m["claude-haiku-5-5"].asked) != 0 || len(m["claude-sonnet-5-6"].asked) != 1 {
 		t.Fatalf("drawn %+v", got)
 	}
 	if len(rec) != 1 || rec[0].Call != CallDrawing || rec[0].Model != sonnetLow || rec[0].Answer != unnamedAct {
@@ -242,7 +242,7 @@ func TestGrownUpDebug(t *testing.T) {
 func TestGrownUpPrice(t *testing.T) {
 	_, m := drawingOf(t, goodAct, goodAct)
 	m["claude-haiku-5-5"].prices = provider.Prices{Input: 0.1, Output: 0.5, Read: "2026-11-11"}
-	m["claude-sonnet-5-5"].prices = provider.Prices{Input: 2, Output: 10, Read: "2026-11-11"}
+	m["claude-sonnet-5-6"].prices = provider.Prices{Input: 2, Output: 10, Read: "2026-11-11"}
 	lib := library(t, adultFacts, &fakes{models: m})
 	p, a, err := lib.Price(CallDrawing, platform)
 	if err != nil || !a.Admitted || !p.Expected || !p.Worst {

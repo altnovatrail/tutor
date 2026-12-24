@@ -141,7 +141,7 @@ type Response struct {
 
 // Model is one model of one provider.
 type Model interface {
-	// Name is how a person sees the model named, such as "Claude Opus 5.5".
+	// Name is how a person sees the model named, such as "Claude Opus 5.6".
 	Name() string
 	// Prices are what its tokens cost.
 	Prices() Prices

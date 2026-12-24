@@ -45,7 +45,7 @@ func TestFindTasks(t *testing.T) {
 		{"x1": 500, "y1": 500, "x2": 600, "y2": 600, "instruction": {"x1": 0, "y1": 0, "x2": 0, "y2": 0}}
 	]}`, Model: "claude-haiku-5-5", InputTokens: 3000, OutputTokens: 200}}
 	opus := &fake{}
-	fs := &fakes{models: map[string]*fake{"claude-haiku-5-5": haiku, "claude-sonnet-5-5": {}, "claude-opus-5-5": opus}}
+	fs := &fakes{models: map[string]*fake{"claude-haiku-5-5": haiku, "claude-sonnet-5-6": {}, "claude-opus-5-6": opus}}
 	lib, err := New(Config{Table: library(t, adultFacts, fs).table, Facts: library(t, adultFacts, fs).facts, Least: admission.StageAuthor,
 		Keys: map[admissionv0.Provider]string{"anthropic": "platform-key"},
 		Adapters: map[admissionv0.Provider]provider.Dial{"anthropic": func(id, key string) (provider.Model, error) {
@@ -99,7 +99,7 @@ func TestFindTasksKeepsTheFirst(t *testing.T) {
 	}
 	lib, m := cascadeOf(t, `{"tasks": [`+strings.Join(boxes, ",")+`]}`, `{}`, `{}`)
 	got := lib.FindTasks(context.Background(), TaskFinding{Route: platform, Photo: photoJPEG(t, 40, 300)})
-	if got.Outcome.Kind != Answered || len(got.Frames) != finding.MaxTasks || len(m["claude-sonnet-5-5"].asked) != 0 {
+	if got.Outcome.Kind != Answered || len(got.Frames) != finding.MaxTasks || len(m["claude-sonnet-5-6"].asked) != 0 {
 		t.Fatalf("found %d frames, %+v", len(got.Frames), got.Outcome)
 	}
 	if first, last := got.Frames[0], got.Frames[finding.MaxTasks-1]; first.Ymin != 33 || last.Ymin != 666 {
@@ -112,7 +112,7 @@ func TestFindTasksKeepsTheFirst(t *testing.T) {
 func TestFindTasksNone(t *testing.T) {
 	none := `{"tasks": []}`
 	lib, m := cascadeOf(t, none, none, none)
-	if got := lib.FindTasks(context.Background(), TaskFinding{Route: platform, Photo: photoJPEG(t, 40, 30)}); got.Outcome.Kind != Answered || len(got.Frames) != 0 || len(m["claude-opus-5-5"].asked) != 2 {
+	if got := lib.FindTasks(context.Background(), TaskFinding{Route: platform, Photo: photoJPEG(t, 40, 30)}); got.Outcome.Kind != Answered || len(got.Frames) != 0 || len(m["claude-opus-5-6"].asked) != 2 {
 		t.Errorf("found %+v", got)
 	}
 }
@@ -185,8 +185,8 @@ func TestFindTasksByARequest(t *testing.T) {
 
 	repeats, r := cascadeOf(t, `{"tasks": [{"x1": 0, "y1": 200, "x2": 400, "y2": 300, `+noInstruction+`}]}`, `{}`, `{}`)
 	f.Request = "only the drawn one"
-	if got := repeats.FindTasks(context.Background(), f); got.Outcome.Kind != Answered || len(got.Frames) != 0 || len(r["claude-sonnet-5-5"].asked) != 0 {
-		t.Errorf("only a drawn frame repeated: %+v, Sonnet asked %d times", got, len(r["claude-sonnet-5-5"].asked))
+	if got := repeats.FindTasks(context.Background(), f); got.Outcome.Kind != Answered || len(got.Frames) != 0 || len(r["claude-sonnet-5-6"].asked) != 0 {
+		t.Errorf("only a drawn frame repeated: %+v, Sonnet asked %d times", got, len(r["claude-sonnet-5-6"].asked))
 	}
 }
 
@@ -195,7 +195,7 @@ func TestFindTasksByARequest(t *testing.T) {
 // photo, and the turn is the attempt's whose frames came.
 func TestFindTasksTurnsThePage(t *testing.T) {
 	lib, m := cascadeOf(t, noTasks, twoTasks, twoTasks)
-	haiku, sonnet := m["claude-haiku-5-5"], m["claude-sonnet-5-5"]
+	haiku, sonnet := m["claude-haiku-5-5"], m["claude-sonnet-5-6"]
 	haiku.orient, sonnet.orient = `{"top": "down", "tilt": 0}`, `{"top": "left", "tilt": 1}`
 	got := lib.FindTasks(context.Background(), TaskFinding{Route: platform, Photo: photoJPEG(t, 40, 30)})
 	if got.Outcome.Kind != Answered || got.Turn != 90 || len(got.Frames) != 2 || len(got.Outcome.Usage) != 4 || timesAsked(m) != [3]int{2, 2, 0} {
@@ -229,7 +229,7 @@ func TestFindTasksTurnsThePage(t *testing.T) {
 func TestFindTasksOrientation(t *testing.T) {
 	lib, m := cascadeOf(t, twoTasks, twoTasks, twoTasks)
 	m["claude-haiku-5-5"].orient = `{"top": "sideways", "tilt": 0}`
-	m["claude-sonnet-5-5"].orient = `{"top": "right", "tilt": -30}`
+	m["claude-sonnet-5-6"].orient = `{"top": "right", "tilt": -30}`
 	got := lib.FindTasks(context.Background(), TaskFinding{Route: platform, Photo: photoJPEG(t, 40, 30)})
 	if got.Outcome.Kind != Answered || got.Turn != -120 || len(got.Frames) != 2 || len(got.Outcome.Usage) != 3 || timesAsked(m) != [3]int{1, 2, 0} {
 		t.Errorf("off the schema first: %+v, asked %v", got, timesAsked(m))
@@ -252,7 +252,7 @@ func TestFindTasksOrientation(t *testing.T) {
 // and usage, at the attempt's place.
 func TestDebugRecordsTheOrientation(t *testing.T) {
 	lib, m := debugLibrary(t, twoTasks)
-	m["claude-sonnet-5-5"].orient = `{"top": "up", "tilt": 5}`
+	m["claude-sonnet-5-6"].orient = `{"top": "up", "tilt": 5}`
 	var rec []DebugCall
 	r := platform
 	r.Debug = &Debug{First: &sonnetLow, Record: func(c DebugCall) { rec = append(rec, c) }}

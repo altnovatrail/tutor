@@ -136,17 +136,17 @@ func TestNew(t *testing.T) {
 }
 
 func TestPrepareAndAsk(t *testing.T) {
-	opus := &fake{resp: provider.Response{JSON: `{}`, Model: "claude-opus-5-5", InputTokens: 900, OutputTokens: 120, ThinkingTokens: 80}}
+	opus := &fake{resp: provider.Response{JSON: `{}`, Model: "claude-opus-5-6", InputTokens: 900, OutputTokens: 120, ThinkingTokens: 80}}
 	haiku := &fake{resp: provider.Response{JSON: `{}`, Model: "claude-haiku-5-5", InputTokens: 900, OutputTokens: 60}}
-	fs := &fakes{models: map[string]*fake{"claude-opus-5-5": opus, "claude-haiku-5-5": haiku}}
+	fs := &fakes{models: map[string]*fake{"claude-opus-5-6": opus, "claude-haiku-5-5": haiku}}
 	lib := library(t, adultFacts, fs)
 
 	calls, _, refused := lib.prepare(CallSheet, platform)
-	if refused != nil || len(calls) != 2 || calls[0].model.ID != "claude-opus-5-5" || fs.keys[0] != "platform-key" {
+	if refused != nil || len(calls) != 2 || calls[0].model.ID != "claude-opus-5-6" || fs.keys[0] != "platform-key" {
 		t.Fatalf("prepared %v, refused %+v, keys %v", calls, refused, fs.keys)
 	}
 	_, out := ask(context.Background(), admission.Answer{}, calls, []provider.Request{{Text: "a"}, {Text: "b"}}, 0)
-	if out.Kind != Answered || out.Err != nil || len(out.Usage) != 2 || out.Usage[0].Model != "claude-opus-5-5" || out.Usage[0].ThinkingTokens != 80 || !out.Usage[1].Billed {
+	if out.Kind != Answered || out.Err != nil || len(out.Usage) != 2 || out.Usage[0].Model != "claude-opus-5-6" || out.Usage[0].ThinkingTokens != 80 || !out.Usage[1].Billed {
 		t.Errorf("the outcome is %+v", out)
 	}
 	// Each model is asked at the effort the list admitted it at, whatever the request said.
@@ -172,9 +172,9 @@ func TestPrepareAndAsk(t *testing.T) {
 // of a pair held the call, and when its first text came, where its adapter measures that: GPT's does
 // not, and the Haiku here stands for it. A billed answer without the JSON is timed too.
 func TestAskTimes(t *testing.T) {
-	opus := &fake{resp: provider.Response{JSON: `{}`, Model: "claude-opus-5-5", InputTokens: 900, OutputTokens: 120, FirstToken: 7 * time.Millisecond, Retries: 1}}
+	opus := &fake{resp: provider.Response{JSON: `{}`, Model: "claude-opus-5-6", InputTokens: 900, OutputTokens: 120, FirstToken: 7 * time.Millisecond, Retries: 1}}
 	haiku := &fake{resp: provider.Response{JSON: `{}`, Model: "claude-haiku-5-5", InputTokens: 900, OutputTokens: 60}, delay: 200 * time.Millisecond}
-	lib := library(t, adultFacts, &fakes{models: map[string]*fake{"claude-opus-5-5": opus, "claude-haiku-5-5": haiku}})
+	lib := library(t, adultFacts, &fakes{models: map[string]*fake{"claude-opus-5-6": opus, "claude-haiku-5-5": haiku}})
 	calls, a, refused := lib.prepare(CallSheet, platform)
 	if refused != nil {
 		t.Fatal(refused)
@@ -224,7 +224,7 @@ func TestNotAdmitted(t *testing.T) {
 }
 
 func TestOwnKey(t *testing.T) {
-	fs := &fakes{models: map[string]*fake{"claude-opus-5-5": {}, "claude-haiku-5-5": {}}}
+	fs := &fakes{models: map[string]*fake{"claude-opus-5-6": {}, "claude-haiku-5-5": {}}}
 	lib := library(t, "", fs)
 	own := Route{AI: admissionv0.AiRouteOwnKey, Category: admissionv0.AgeCategoryAdult, Own: NewOwnKey("anthropic", testKey)}
 	calls, _, out := lib.prepare(CallSheet, own)
@@ -416,7 +416,7 @@ func TestRaceStartsGoroutines(t *testing.T) {
 // The clients of the platform's keys are made once for each model; those of an own key, for each
 // request.
 func TestClients(t *testing.T) {
-	fs := &fakes{models: map[string]*fake{"claude-opus-5-5": {}, "claude-haiku-5-5": {}}}
+	fs := &fakes{models: map[string]*fake{"claude-opus-5-6": {}, "claude-haiku-5-5": {}}}
 	lib := library(t, adultFacts, fs)
 	for range 3 {
 		if _, _, out := lib.prepare(CallSheet, platform); out != nil {
@@ -440,8 +440,8 @@ func TestClients(t *testing.T) {
 // A model whose answer broke off is billed by what it counted; a panic of an adapter fails the call,
 // and a request missing for a model fails the outcome before any call.
 func TestAskEdges(t *testing.T) {
-	broken := &fake{resp: provider.Response{Model: "claude-opus-5-5", InputTokens: 900, OutputTokens: 40, Partial: true}, err: errors.New("stream broke")}
-	calls := []call{{model: admission.Model{Provider: "anthropic", ID: "claude-opus-5-5", Effort: "high"}, client: broken}, {model: admission.Model{Provider: "anthropic", ID: "claude-haiku-5-5", Effort: "medium"}, client: panicky{}}}
+	broken := &fake{resp: provider.Response{Model: "claude-opus-5-6", InputTokens: 900, OutputTokens: 40, Partial: true}, err: errors.New("stream broke")}
+	calls := []call{{model: admission.Model{Provider: "anthropic", ID: "claude-opus-5-6", Effort: "high"}, client: broken}, {model: admission.Model{Provider: "anthropic", ID: "claude-haiku-5-5", Effort: "medium"}, client: panicky{}}}
 	_, out := ask(context.Background(), admission.Answer{}, calls, []provider.Request{{}, {}}, 0)
 	if out.Kind != Failed || len(out.Usage) != 1 || out.Usage[0].Billed || out.Usage[0].InputTokens != 900 {
 		t.Errorf("a broken answer and a panic: %+v", out)

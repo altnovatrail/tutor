@@ -43,6 +43,6 @@ func Example() {
 	_, answer, _ = lib.Choose(admissionv0.CapabilityHandwritingReading, child)
 	fmt.Println(answer.Admitted, *answer.Reason, *answer.Fact)
 	// Output:
-	// true author claude-opus-5-5 high + claude-haiku-5-5 medium
+	// true author claude-opus-5-6 high + claude-haiku-5-5 medium
 	// false fact_missing data_processing_agreement
 }

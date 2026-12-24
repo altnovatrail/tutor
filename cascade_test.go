@@ -20,7 +20,7 @@ const (
 
 // timesAsked are how many times each model of the cascade was asked, Haiku, Sonnet and Opus.
 func timesAsked(m map[string]*fake) [3]int {
-	return [3]int{len(m["claude-haiku-5-5"].asked), len(m["claude-sonnet-5-5"].asked), len(m["claude-opus-5-5"].asked)}
+	return [3]int{len(m["claude-haiku-5-5"].asked), len(m["claude-sonnet-5-6"].asked), len(m["claude-opus-5-6"].asked)}
 }
 
 // The finding asks a later model when the one before found no task, each at the effort of its
@@ -32,14 +32,14 @@ func TestCascadeOfTheFinding(t *testing.T) {
 	if got.Outcome.Kind != Answered || len(got.Frames) != 2 || len(got.Outcome.Usage) != 6 || timesAsked(m) != [3]int{2, 2, 2} {
 		t.Fatalf("found %+v, asked %v", got, timesAsked(m))
 	}
-	for id, effort := range map[string]string{"claude-haiku-5-5": "high", "claude-sonnet-5-5": "medium", "claude-opus-5-5": "medium"} {
+	for id, effort := range map[string]string{"claude-haiku-5-5": "high", "claude-sonnet-5-6": "medium", "claude-opus-5-6": "medium"} {
 		for _, r := range m[id].asked {
 			if r.Effort != effort || r.NoThinking {
 				t.Errorf("%s was asked at %q, no thinking %v", id, r.Effort, r.NoThinking)
 			}
 		}
 	}
-	if u := got.Outcome.Usage; u[0].Model != "claude-haiku-5-5" || u[1].Model != "claude-haiku-5-5" || u[2].Model != "claude-sonnet-5-5" || u[5].Model != "claude-opus-5-5" {
+	if u := got.Outcome.Usage; u[0].Model != "claude-haiku-5-5" || u[1].Model != "claude-haiku-5-5" || u[2].Model != "claude-sonnet-5-6" || u[5].Model != "claude-opus-5-6" {
 		t.Errorf("the usage is %+v", u)
 	}
 	// Sonnet finds them, and Opus is not asked.
@@ -88,16 +88,16 @@ func TestCascadeOfTheStatement(t *testing.T) {
 // leaves the answer of an earlier one; and every model failing is the failure.
 func TestCascadeEnds(t *testing.T) {
 	lib, m := cascadeOf(t, noTasks, noTasks, twoTasks)
-	m["claude-sonnet-5-5"].err = &provider.LimitError{Limit: provider.LimitOwner}
+	m["claude-sonnet-5-6"].err = &provider.LimitError{Limit: provider.LimitOwner}
 	if got := lib.FindTasks(context.Background(), TaskFinding{Route: platform, Photo: photoJPEG(t, 20, 30)}); got.Outcome.Kind != LimitReached || timesAsked(m) != [3]int{2, 1, 0} {
 		t.Errorf("a limit: %+v, asked %v", got, timesAsked(m))
 	}
-	m["claude-sonnet-5-5"].err = provider.ErrKeyRefused
+	m["claude-sonnet-5-6"].err = provider.ErrKeyRefused
 	if got := lib.FindTasks(context.Background(), TaskFinding{Route: platform, Photo: photoJPEG(t, 20, 30)}); got.Outcome.Kind != KeyRefused {
 		t.Errorf("a refused key: %+v", got)
 	}
 	lib, m = cascadeOf(t, noTasks, twoTasks, twoTasks)
-	m["claude-sonnet-5-5"].err, m["claude-opus-5-5"].err = errors.New("down"), errors.New("down")
+	m["claude-sonnet-5-6"].err, m["claude-opus-5-6"].err = errors.New("down"), errors.New("down")
 	if got := lib.FindTasks(context.Background(), TaskFinding{Route: platform, Photo: photoJPEG(t, 20, 30)}); got.Outcome.Kind != Answered || len(got.Frames) != 0 || got.Outcome.Err != nil {
 		t.Errorf("later ones down: %+v", got)
 	}
@@ -128,8 +128,8 @@ func TestCascadePrice(t *testing.T) {
 	_, m := cascadeOf(t, noTasks, noTasks, noTasks)
 	prices := map[string]provider.Prices{
 		"claude-haiku-5-5":  {Input: 0.1, Output: 0.5, Read: "2026-11-11"},
-		"claude-sonnet-5-5": {Input: 2, Output: 10, Read: "2026-11-11"},
-		"claude-opus-5-5":   {Input: 4, Output: 20, Read: "2026-11-11"},
+		"claude-sonnet-5-6": {Input: 2, Output: 10, Read: "2026-11-11"},
+		"claude-opus-5-6":   {Input: 4, Output: 20, Read: "2026-11-11"},
 	}
 	for id, p := range prices {
 		m[id].prices = p

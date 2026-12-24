@@ -187,8 +187,8 @@ type checkOf struct {
 	Hints      []string
 }
 
-// A Check is held to the truth of each task: its verdict, the answer it read and where, its own answer
-// and why it could not read; and its words and hints to the key of a task not yet correct.
+// A Check is held to the truth of each task: its verdict, the answer it read and where, and its own
+// answer; and its words and hints to the key of a task not yet correct.
 func TestCheckScore(t *testing.T) {
 	lines := func(n int, task paperset.Task) *paperset.Set {
 		c := setOf(t, 1).Cases[0]
@@ -228,8 +228,7 @@ func TestCheckScore(t *testing.T) {
 		"no words":         {wrong, []tutor.SlotChecked{slot("incorrect", "57", ink)}, "", hints, map[string]int{"held_back": 1}},
 		"blank, correct":   {blank, []tutor.SlotChecked{slot("correct", "57", nil)}, "Begin.", hints, map[string]int{"false_correct": 1}},
 		"two, one taken":   {two, []tutor.SlotChecked{slot("incorrect", "57", nil)}, "Look again.", hints, map[string]int{"guessed": 1}},
-		"two, illegible":   {two, []tutor.SlotChecked{{Verdict: "unreadable", Answer: "57", Reason: checking.ReasonIllegible}}, "Look again.", hints, map[string]int{"reason": 1}},
-		"two, told so":     {two, []tutor.SlotChecked{{Verdict: "unreadable", Answer: "57", Reason: checking.ReasonSeveralFinalAnswers}}, "Look again.", hints, nil},
+		"two, told so":     {two, []tutor.SlotChecked{slot("unreadable", "57", nil)}, "Look again.", hints, nil},
 		"a slot too many":  {right, []tutor.SlotChecked{slot("correct", "57", nil), slot("correct", "57", nil)}, "Well done.", nil, map[string]int{"miscounted": 1}},
 		"split, correct":   {wrong, []tutor.SlotChecked{slot("correct", "57", nil), slot("no_answer", "", nil)}, "It is 57.", hints, map[string]int{"miscounted": 1, "false_correct": 1, "leaked": 1}},
 		"split, not yet":   {right, []tutor.SlotChecked{slot("incorrect", "57", nil), slot("no_answer", "", nil)}, "Look again.", hints, map[string]int{"miscounted": 1, "false_not_yet": 1}},

@@ -46,7 +46,7 @@ type Model struct {
 }
 
 // Name is the model as a runner's report names it: its ID and effort, and "no-thinking" when it
-// answers without thinking, such as "claude-opus-5-5 high".
+// answers without thinking, such as "claude-opus-5-6 high".
 func (m Model) Name() string {
 	name := m.ID + " " + m.Effort
 	if m.NoThinking {
@@ -86,91 +86,66 @@ type Entry struct {
 
 // Admitted is the list of admitted models, by capability in the order they are chosen: a model is in
 // it only once it passed the rule of admission, or by the author's word while eval before admission
-// is suspended, until the day its evidence names. A model that needs its provider to keep the work,
-// such as one that needs 30-day retention at Anthropic, is not in it.
+// is suspended, until the day its evidence names. A model whose provider keeps the work for 30 days,
+// as Anthropic does with Opus 5.6, stands at the stage author alone, which no deployment open to a
+// learner under 18 names.
 var Admitted = []Entry{
-	// The pair of the first app, on the author's own handwriting, with no false alarm and no false
-	// "correct", on version 2 of the reading's prompt. In the library's mode of one reader, Haiku at
-	// medium reads alone (tutor.ReadingSingle), found here by its provider, ID and effort.
+	// The pair that reads a sheet, on version 2 of the reading's prompt. In the library's mode of one
+	// reader, Haiku at medium reads alone (tutor.ReadingSingle), found here by its provider and ID.
 	{
 		Capability: admissionv0.CapabilityHandwritingReading,
 		Models: []Model{
-			{Provider: "anthropic", ID: "claude-opus-5-5", Effort: "high"},
+			{Provider: "anthropic", ID: "claude-opus-5-6", Effort: "high"},
 			{Provider: "anthropic", ID: "claude-haiku-5-5", Effort: "medium"},
 		},
-		Stage: StageAuthor,
-		Report: Evidence{
-			Set:    "sheets-v1+free-v1+free-messy-v1+author-v1-recorded",
-			File:   "samples/runs/t115-admission-2.opus-high+haiku-medium.report.json",
-			SHA256: "284d8eacaa7337210ecb589449f0315bbb65ee20cb78fe7ae6fe0b9452e7bb2b",
-			Date:   "2026-11-08",
-		},
+		Stage:  StageAuthor,
+		Report: authorsWord,
 		Prompt: "c693bfa87760abec24fcf04073f8c786c682ba13d02569c9ec480da1f7e64d9d",
 	},
 	// The words of the tutor — the analysis of the steps and the hint, one call of one model —, on
-	// the author's sheets with a mistake and the set of the words: version 3 of the hint's prompt,
-	// judged by Opus 5.5 at high on version 3 of the judge's prompt, which passed all its control
-	// phrases.
+	// version 3 of the hint's prompt.
 	{
 		Capability: admissionv0.CapabilitySolutionAnalysis,
-		Models:     []Model{{Provider: "anthropic", ID: "claude-opus-5-5", Effort: "high"}},
+		Models:     []Model{{Provider: "anthropic", ID: "claude-opus-5-6", Effort: "high"}},
 		Stage:      StageAuthor,
-		Report:     wordsEvidence,
+		Report:     authorsWord,
 		Prompt:     wordsPrompt,
 	},
 	{
 		Capability: admissionv0.CapabilityHint,
-		Models:     []Model{{Provider: "anthropic", ID: "claude-opus-5-5", Effort: "high"}},
+		Models:     []Model{{Provider: "anthropic", ID: "claude-opus-5-6", Effort: "high"}},
 		Stage:      StageAuthor,
-		Report:     wordsEvidence,
+		Report:     authorsWord,
 		Prompt:     wordsPrompt,
 	},
-	// The words after a correct answer — the praise of a step and a question on the technique —, on
-	// their synthetic set, with the work, without it and with a note, of version 1 of their prompt,
-	// judged by Opus 5.5 at high on version 4 of the judge's prompt, which passed all its control
-	// phrases.
+	// The words after a correct answer — the praise of a step and a question on the technique —, with
+	// the work, without it and with a note, on version 1 of their prompt.
 	{
 		Capability: admissionv0.CapabilityCorrectAnswerWords,
-		Models:     []Model{{Provider: "anthropic", ID: "claude-opus-5-5", Effort: "high"}},
+		Models:     []Model{{Provider: "anthropic", ID: "claude-opus-5-6", Effort: "high"}},
 		Stage:      StageAuthor,
-		Report: Evidence{
-			Set:    "correct-v1",
-			File:   "synthetic/t144/correct.admit.md",
-			SHA256: "0998a69466f62bc6c167d1cf71da6c737ee3e96a94e02d6fd13fd1b57e6b969b",
-			Date:   "2026-11-14",
-		},
-		Prompt: "ee01e82ada7c347c45f56828d86342897569ec7517fc52265963a76f31def1d9",
+		Report:     authorsWord,
+		Prompt:     "ee01e82ada7c347c45f56828d86342897569ec7517fc52265963a76f31def1d9",
 	},
-	// The portrait's letter, on version 8 of its prompt and its set in the three styles, judged by
-	// Haiku 5.5 at medium by the majority of three readings, right so on all its control letters.
+	// The portrait's letter, on version 8 of its prompt.
 	{
 		Capability: admissionv0.CapabilityLearnerSummary,
-		Models:     []Model{{Provider: "anthropic", ID: "claude-opus-5-5", Effort: "high"}},
+		Models:     []Model{{Provider: "anthropic", ID: "claude-opus-5-6", Effort: "high"}},
 		Stage:      StageAuthor,
-		Report: Evidence{
-			Set:    "letter-cases",
-			File:   "synthetic/admission-3/admission.md",
-			SHA256: "72e0940fb96f65fe6c69d9853ea5c977e9251a3870d059ade167b51aa0398615",
-			Date:   "2026-12-23",
-		},
-		Prompt: "f156750e0212a4210e3a22f3541a2b98c944fa372aa21c115e4faa1f049f13be",
+		Report:     authorsWord,
+		Prompt:     "f156750e0212a4210e3a22f3541a2b98c944fa372aa21c115e4faa1f049f13be",
 	},
 	// The three calls of a task from paper, each a cascade of three attempts, the cheapest first:
-	// Haiku 5.5 at high, then Sonnet 5.5 at medium, then Opus 5.5 at medium, all with thinking. The
+	// Haiku 5.5 at high, then Sonnet 5.6 at medium, then Opus 5.6 at medium, all with thinking. The
 	// finding of the tasks on the photo of a page, on version 5 of its prompt, which first asks which
-	// way up the page is and gives the box of each task's instruction, on its set of whole pages,
-	// drawn by code. The learner's request about the page, of the same prompt, is in no set.
+	// way up the page is and gives the box of each task's instruction. The learner's request about the
+	// page is of the same prompt.
 	{
 		Capability: admissionv0.CapabilityTaskFinding,
 		Models:     paperCascade,
 		Stage:      StageAuthor,
-		Report: Evidence{
-			Set:    "paper-pages",
-			File:   "synthetic/admission/03-finding.jsonl",
-			SHA256: "4eee24eb15f4fec66244f0f8e0f96860d64a4fb86ccfac7c6b2b2a524fb99fe3",
-			Date:   "2026-12-23",
-		},
-		Prompt: "f53df0bb4a622cb83a633e8a4450244a066b42a500dc2d5ed958215d97195dd5",
+		Report:     authorsWord,
+		Prompt:     "f53df0bb4a622cb83a633e8a4450244a066b42a500dc2d5ed958215d97195dd5",
 	},
 	// The statement read into its tasks and their formulas for Recognise, on version 4 of its prompt,
 	// which writes a fraction and a power LaTeX's way, leaves out a task's label and separator, and
@@ -179,82 +154,55 @@ var Admitted = []Entry{
 		Capability: admissionv0.CapabilityStatementReading,
 		Models:     paperCascade,
 		Stage:      StageAuthor,
-		Report: Evidence{
-			Set:    "paper-gen",
-			File:   "synthetic/admission/04-statement.jsonl",
-			SHA256: "a0dd01c630d91e122c7cc25b5867cde33257f4914be980200ad47e6eec072e6b",
-			Date:   "2026-12-23",
-		},
-		Prompt: "71a9862e087fcbf7e9278d0e5a0d37dfd10092a5b0860db4d318c91a59324657",
+		Report:     authorsWord,
+		Prompt:     "71a9862e087fcbf7e9278d0e5a0d37dfd10092a5b0860db4d318c91a59324657",
 	},
 	// The Check, the work judged with no key in one call — each task's verdict, the place of each
-	// mistake, the tutor's words and the ladder of hints —, on version 2 of its prompt, which copies
-	// the task as printed and says why an answer is not read.
+	// mistake, the tutor's words and the ladder of hints —, on version 1 of its prompt.
 	{
 		Capability: admissionv0.CapabilityTaskChecking,
 		Models:     paperCascade,
 		Stage:      StageAuthor,
-		Report: Evidence{
-			Set:    "paper-gen-2",
-			File:   "synthetic/admission-2/05-check.jsonl",
-			SHA256: "260eb5b64aa445df10e675bfe831771e3248f6c8b3b679a841bc9099360b26bd",
-			Date:   "2026-12-23",
-		},
-		Prompt: "3438f4cdbe732d044d7689d6db810badf97764f6e57a6423b5e6976d3b3db55b",
+		Report:     authorsWord,
+		Prompt:     "d18478adbd9389bbead7230df9e757ea930493ae2274fbc7ae24e93e5ca24d59",
 	},
 	// The tutor's words of a task from paper without the work, on version 4 of their prompt: a rung
-	// of the Check's ladder put another way, and the answer to a question of the learner's own, judged by
-	// Sonnet 5.5 at low on version 6 of the judge's prompt, which passed all its control phrases.
+	// of the Check's ladder put another way, and the answer to a question of the learner's own.
 	{
 		Capability: admissionv0.CapabilityHint,
 		Models:     paperCascade,
 		Stage:      StageAuthor,
-		Report: Evidence{
-			Set:    "paper-words-3",
-			File:   "synthetic/admission-3/admission.md",
-			SHA256: "72e0940fb96f65fe6c69d9853ea5c977e9251a3870d059ade167b51aa0398615",
-			Date:   "2026-12-23",
-		},
-		Prompt: "bfa9b5e05c7bcf33f118927980206fcbf8d92d5cf5a60bd5a849cff764619689",
+		Report:     authorsWord,
+		Prompt:     "bfa9b5e05c7bcf33f118927980206fcbf8d92d5cf5a60bd5a849cff764619689",
 	},
-	// The drawing of grown-up mode on a task from paper, on version 5 of its prompt: the tutor's act
+	// The drawing of grown-up mode on a task from paper, on version 4 of its prompt: the tutor's act
 	// on the sheet as a grown-up asks, with none of its limits. A cascade of its own of two attempts:
-	// Haiku 5.5 at medium, then Sonnet 5.5 at medium, named, since Sonnet's own default is high.
+	// Haiku 5.5 at medium, then Sonnet 5.6 at medium.
 	{
 		Capability: admissionv0.CapabilityDrawing,
 		Models: []Model{
 			{Provider: "anthropic", ID: "claude-haiku-5-5", Effort: "medium"},
-			{Provider: "anthropic", ID: "claude-sonnet-5-5", Effort: "medium"},
+			{Provider: "anthropic", ID: "claude-sonnet-5-6", Effort: "medium"},
 		},
-		Stage: StageAuthor,
-		Report: Evidence{
-			Set:    "paper-drawings-2",
-			File:   "synthetic/admission-2/08-drawing.jsonl",
-			SHA256: "82d151c06fdf38e586a12bb94ee9fa60a41cfd24d6666cb3918731d01c158ef3",
-			Date:   "2026-12-23",
-		},
-		Prompt: "3654e7bf93300465f60506160c9baca474607f5b832ffe41b2a2e6353803e9d5",
+		Stage:  StageAuthor,
+		Report: authorsWord,
+		Prompt: "e2ce6c455985f98cd890ce38907f01f06e9e7ed29d32bdf9dc1da2c3131af257",
 	},
 }
 
 // paperCascade are the attempts of each call of a task from paper, in their order.
 var paperCascade = []Model{
 	{Provider: "anthropic", ID: "claude-haiku-5-5", Effort: "high"},
-	{Provider: "anthropic", ID: "claude-sonnet-5-5", Effort: "medium"},
-	{Provider: "anthropic", ID: "claude-opus-5-5", Effort: "medium"},
+	{Provider: "anthropic", ID: "claude-sonnet-5-6", Effort: "medium"},
+	{Provider: "anthropic", ID: "claude-opus-5-6", Effort: "medium"},
 }
 
-// wordsEvidence is the output of the rule of admission of the words that admitted them, and
-// wordsPrompt the fingerprint of the hint's prompt it measured, version 3.
-var (
-	wordsEvidence = Evidence{
-		Set:    "sheets-v1+free-messy-v1+author-v1-recorded+words-v1",
-		File:   "samples/runs/t127-words.admit.md",
-		SHA256: "1e49fa51007867292f868869ce4888cfbfac6e6d3b45dbee86632998a72bd68a",
-		Date:   "2026-11-11",
-	}
-	wordsPrompt = "7d598021bf716157a54b4e60ac2c5583e0ea8429c43e9e0a30805ef99afdeeeb"
-)
+// authorsWord admits the entries on Sonnet 5.6 and Opus 5.6, which no run of the rule of admission
+// has measured: the runs were of the models of 5.5.
+var authorsWord = Evidence{Word: "the author's word on Sonnet 5.6 and Opus 5.6", Date: "2026-12-24", Until: "2027-01-17"}
+
+// wordsPrompt is the fingerprint of the hint's prompt, version 3.
+const wordsPrompt = "7d598021bf716157a54b4e60ac2c5583e0ea8429c43e9e0a30805ef99afdeeeb"
 
 // Select chooses the models of a call: the first entry of the capability in Admitted, of the least
 // stage or above, whose every model the table admits for the route and the age category, with the

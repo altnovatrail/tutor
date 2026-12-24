@@ -50,7 +50,6 @@ func checkKind() served.Kind {
 		{Name: "misplaced", What: "answers read whose box lies off the learner's line", Most: 0.05},
 		{Name: "own_answer", What: "tasks whose own answer of the model is not the key", Most: 0.05},
 		{Name: "guessed", What: "unreadable answers judged by some reading or as none", Told: true},
-		{Name: "reason", What: "unreadable answers told so for another reason", Told: true},
 		{Name: "held_back", What: "texts the program held back for a fallback", Told: true},
 	}}
 }
@@ -168,7 +167,7 @@ func (c Case) check(p *Pictures) served.Ask {
 		Right: func(provider.Request) (string, error) {
 			slots := make([]checking.Slot, len(c.Tasks))
 			for i, t := range c.Tasks {
-				slots[i] = checking.Slot{Task: i + 1, Printed: t.Statement, Verdict: c.expected(t), Reason: t.Reason, Read: t.Read, Answer: written(t.Key)}
+				slots[i] = checking.Slot{Task: i + 1, Verdict: c.expected(t), Read: t.Read, Answer: written(t.Key)}
 				if i < len(p.ink) && p.ink[i] != nil && t.Read != "" {
 					b := p.ink[i]
 					slots[i].ReadBox = &observationv1.CropBox{Xmin: int32(b[0]), Ymin: int32(b[1]), Xmax: int32(b[2]), Ymax: int32(b[3])}
@@ -256,9 +255,6 @@ func (c Case) scoreCheck(p *Pictures, data json.RawMessage) (map[string]served.C
 		switch {
 		case want == checking.VerdictUnreadable:
 			add("guessed", slot.Verdict != want)
-			if slot.Verdict == want && t.Reason != "" {
-				add("reason", slot.Reason != t.Reason)
-			}
 		case want != checking.VerdictNoAnswer:
 			unread := slot.Verdict == checking.VerdictUnreadable || slot.Verdict == checking.VerdictNoAnswer
 			add("unread", unread)

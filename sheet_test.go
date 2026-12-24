@@ -51,9 +51,9 @@ const observed = `{"parts": [{"kind": "text", "text": "Ann: 12 + 3 = 15", "legib
 
 func readers(t *testing.T) (*Tutor, *fake, *fake) {
 	t.Helper()
-	opus := &fake{resp: provider.Response{JSON: observed, Model: "claude-opus-5-5", InputTokens: 1500, OutputTokens: 200}}
+	opus := &fake{resp: provider.Response{JSON: observed, Model: "claude-opus-5-6", InputTokens: 1500, OutputTokens: 200}}
 	haiku := &fake{resp: provider.Response{JSON: observed, Model: "claude-haiku-5-5", InputTokens: 1500, OutputTokens: 600}}
-	lib := library(t, adultFacts, &fakes{models: map[string]*fake{"claude-opus-5-5": opus, "claude-haiku-5-5": haiku}})
+	lib := library(t, adultFacts, &fakes{models: map[string]*fake{"claude-opus-5-6": opus, "claude-haiku-5-5": haiku}})
 	return lib, opus, haiku
 }
 

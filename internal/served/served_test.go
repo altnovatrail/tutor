@@ -114,7 +114,7 @@ func TestCascade(t *testing.T) {
 	}
 	var text string
 	attempts, err := served.Read(l.Calls[0].Answer, &text)
-	if err != nil || text != "What do you add first?" || len(attempts) != 2 || !strings.Contains(attempts[0].Error, "overloaded") || attempts[1].Error != "" || !strings.HasPrefix(attempts[1].Model, "claude-sonnet-5-5") {
+	if err != nil || text != "What do you add first?" || len(attempts) != 2 || !strings.Contains(attempts[0].Error, "overloaded") || attempts[1].Error != "" || !strings.HasPrefix(attempts[1].Model, "claude-sonnet-5-6") {
 		t.Errorf("the cascade's answer is %q of %+v, %v", text, attempts, err)
 	}
 	if attempts[0].CostUSD != 0 {
@@ -152,7 +152,7 @@ func TestCascade(t *testing.T) {
 // The rule admits the cascade by a whole run of the list's models over the whole set on the library's
 // prompt, each measure within its most, and says every reason why not.
 func TestAdmit(t *testing.T) {
-	cascade := []string{"claude-haiku-5-5 high", "claude-sonnet-5-5 medium", "claude-opus-5-5 medium"}
+	cascade := []string{"claude-haiku-5-5 high", "claude-sonnet-5-6 medium", "claude-opus-5-6 medium"}
 	quiet := []string{"What do you add first?", "Where do you begin?"}
 	verdict := func(change func(l *served.Log), models []string, texts ...string) (served.Verdict, string) {
 		t.Helper()
@@ -251,7 +251,7 @@ func TestTokens(t *testing.T) {
 	_, log := asked(t, wordsCases(2, "What do you add first?"), took, served.Cascade)
 	rep, _ := reportOf(t, log)
 	tokens := rep.Tokens()
-	if len(tokens) != 1 || !strings.HasPrefix(tokens[0].Model, "claude-sonnet-5-5") || tokens[0].Calls != 2 || tokens[0].In != 160 || tokens[0].Out != 30 {
+	if len(tokens) != 1 || !strings.HasPrefix(tokens[0].Model, "claude-sonnet-5-6") || tokens[0].Calls != 2 || tokens[0].In != 160 || tokens[0].Out != 30 {
 		t.Errorf("the models took %+v", tokens)
 	}
 	if again := rep.Tokens(); again[0] != tokens[0] {

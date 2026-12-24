@@ -107,7 +107,7 @@ var capped = &runner.End{Kind: "end", Stopped: runner.StoppedByCap + ": $0.0100 
 
 // readers are a reader that reads once and one that reads in repeats, as the run's record tells
 // them.
-var readers = []runner.ReaderRecord{{Name: "opus-high", Model: "claude-opus-5-5", Effort: "high", Once: true}, {Name: "haiku-low", Model: "claude-haiku-5-5", Effort: "low", NoThinking: true}}
+var readers = []runner.ReaderRecord{{Name: "opus-high", Model: "claude-opus-5-6", Effort: "high", Once: true}, {Name: "haiku-low", Model: "claude-haiku-5-5", Effort: "low", NoThinking: true}}
 
 // A log of the reading tells a report for each reader alone and for the pair: each sheet of the
 // protocol with its truth, ascending by ID, and the refused that name an ID; a reading of each
@@ -219,7 +219,7 @@ func TestReadingReportsBlankSheet(t *testing.T) {
 // no reading of the platform's tells no report, nor any pair with it; every reader is Anthropic's,
 // as every configuration of the runner is a model of Claude. The truth keeps its trap.
 func TestReadingReportsCauses(t *testing.T) {
-	rds := []runner.ReaderRecord{readers[0], {Name: "gpt-low", Model: "gpt-6-luna", Effort: "low"}, {Name: "sonnet-low", Model: "claude-sonnet-5-5", Effort: "low"}}
+	rds := []runner.ReaderRecord{readers[0], {Name: "gpt-low", Model: "gpt-6-luna", Effort: "low"}, {Name: "sonnet-low", Model: "claude-sonnet-5-6", Effort: "low"}}
 	l := &reading.Log{Run: reading.RunRecord{Kind: "run", CallKind: reading.CallKind, Part: "all", Sets: []string{"lines"}, Readers: rds, Repeats: 1}, Sheets: []reading.SheetRecord{
 		{Kind: "sheet", Set: "lines", Sheet: 1, Key: "5", Sample: "k-1", Truth: []evalsample.Truth{{Item: 1, Slot: 1, Verdict: "not_yet", Trap: "carry"}}},
 		{Kind: "sheet", Set: "lines", Sheet: 2, Key: "x = 5", Sample: "k-2", Truth: []evalsample.Truth{{Item: 1, Slot: 1, Verdict: "correct"}}},
@@ -257,7 +257,7 @@ func TestReadingReportsCauses(t *testing.T) {
 // A run of admission, plain, has every reader read in every repeat, the strong one too, and pairs the
 // strong reader with each other: the pair's report has the repeats of the run, read by both.
 func TestReadingReportsPlain(t *testing.T) {
-	plain := []runner.ReaderRecord{{Name: "opus-high", Model: "claude-opus-5-5", Effort: "high", Once: true}, {Name: "haiku-medium", Model: "claude-haiku-5-5", Effort: "medium"}, {Name: "haiku-low", Model: "claude-haiku-5-5", Effort: "low"}}
+	plain := []runner.ReaderRecord{{Name: "opus-high", Model: "claude-opus-5-6", Effort: "high", Once: true}, {Name: "haiku-medium", Model: "claude-haiku-5-5", Effort: "medium"}, {Name: "haiku-low", Model: "claude-haiku-5-5", Effort: "low"}}
 	l := &reading.Log{Run: reading.RunRecord{Kind: "run", CallKind: reading.CallKind, Part: "all", Sets: []string{"author"}, Readers: plain, Repeats: 2, Reads: []string{reading.Plain},
 		Runner: "v0.1.13", ModuleKit: "v0.2.3"}}
 	l.Sheets = []reading.SheetRecord{{Kind: "sheet", Set: "author", Sheet: 1, Key: "5", Sample: "s-1", Truth: []evalsample.Truth{{Item: 1, Slot: 1, Verdict: "correct"}}}}

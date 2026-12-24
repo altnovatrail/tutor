@@ -56,7 +56,7 @@ func TestAdmitRun(t *testing.T) {
 		"## " + filepath.Base(pair),
 		"- stage: none: ",
 		"20 slots a false alarm could happen on, fewer than 30",
-		"- readers: anthropic claude-opus-5-5 high + anthropic claude-haiku-5-5 medium",
+		"- readers: anthropic claude-opus-5-6 high + anthropic claude-haiku-5-5 medium",
 		"- set: lines-recorded, 2 repeats",
 		"- false alarms: 0 of ",
 		"- false correct: 0 of ",

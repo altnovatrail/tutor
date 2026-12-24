@@ -1671,6 +1671,19 @@ The rules tried: A, any model's Check stops the cascade when every `unreadable` 
 - **What it does not say**: the answers are those of pages and hands drawn by code, 28 calls of an answer that cannot be read; a hand that Opus reads after a sure Sonnet is in no log. Such a learner is asked to write again and sees no wrong verdict.
 - **Money:** none.
 
+### 3.36. What a Check of a task from paper costs on the site by how far its cascade goes, 2026-12-23
+
+What was read: three Checks of the author's own on `novatrail`, in the debug window of the app, on the rule that asked on at a `correct` of less than `high` confidence, version 2 of the Check's prompt, and the models of 5.5.
+
+| The Check | Models asked | $ |
+|---|---|---|
+| two of the three | Haiku 5.5 · `high` | about 0.002 each |
+| the third | Haiku 5.5 · `high`, 0.0018; Sonnet 5.5 · `medium`, 0.0186; Opus 5.5 · `medium`, 0.0428 | 0.0632 |
+
+- The price of a Check is that of its last models: Opus is two thirds of the third Check, Haiku 3 %.
+- **What it does not say:** what Haiku had answered in the third Check, and so which rule sent it on: the window shows the models and the prices, not the answers.
+- **Money:** the author's own work, no run.
+
 ## 4. Claude Code sessions
 
 ### 4.1. The spending of tutor's sessions

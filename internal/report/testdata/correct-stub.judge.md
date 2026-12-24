@@ -1,6 +1,6 @@
 # The judge of the words: the words after a correct answer of a log
 
-The log correct-stub.judge.jsonl, of the prompt db270de310d2, version 6, judging correct-stub.jsonl, sha256 abc. Judge: opus-high (claude-opus-5-5, high). Calls: 10 made, 0 of them without a verdict; $0.12 spent of the $10.00 cap.
+The log correct-stub.judge.jsonl, of the prompt db270de310d2, version 6, judging correct-stub.jsonl, sha256 abc. Judge: opus-high (claude-opus-5-6, high). Calls: 10 made, 0 of them without a verdict; $0.12 spent of the $10.00 cap.
 
 ## The verdicts
 

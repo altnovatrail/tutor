@@ -22,7 +22,7 @@ import (
 func hintLog() *hint.Log {
 	l := &hint.Log{Run: hint.RunRecord{Kind: "run", CallKind: hint.CallKind, Part: "test", Sets: []string{"s"}, Repeats: 1, Rungs: []hint.Rung{1},
 		Langs: []sample.Lang{sample.LangRussian, sample.LangEnglish}, MaxUSD: 5, Prompt: strings.Repeat("b", 64), PromptVersion: 1, Checked: true,
-		Tutors: []hint.TutorRecord{{Name: "opus-high", Model: "claude-opus-5-5", Effort: "high"}, {Name: "haiku-low", Model: "claude-haiku-5-5", Effort: "low"}}},
+		Tutors: []hint.TutorRecord{{Name: "opus-high", Model: "claude-opus-5-6", Effort: "high"}, {Name: "haiku-low", Model: "claude-haiku-5-5", Effort: "low"}}},
 		Sheets: []hint.SheetRecord{
 			{Kind: "sheet", Set: "s", Sheet: 1, File: "01.json", Task: "a", Scenario: sample.ScenarioError, Outcome: sample.OutcomeError, FirstError: 2,
 				FirstErrorText: "3 + 4 = 8", Trap: "t1", Key: "x = 2", Statement: "Реши.", SearchedKeys: []string{"2"}, Phrases: []string{"phrase"}},
@@ -115,7 +115,7 @@ func TestHint(t *testing.T) {
 	if err := r.Hints(&hints, "t.jsonl"); err != nil {
 		t.Fatal(err)
 	}
-	for _, want := range []string{"# The hint: the test part", "opus-high (claude-opus-5-5, high)", "| a | yes | 3 | 2 | the key «2» 2, the phrase «phrase» 1 |", "| b | no | 1 | 0 |  |", "Calls: 5 made, 1 of them failed"} {
+	for _, want := range []string{"# The hint: the test part", "opus-high (claude-opus-5-6, high)", "| a | yes | 3 | 2 | the key «2» 2, the phrase «phrase» 1 |", "| b | no | 1 | 0 |  |", "Calls: 5 made, 1 of them failed"} {
 		if !strings.Contains(md.String(), want) {
 			t.Errorf("the report lacks %q:\n%s", want, md.String())
 		}

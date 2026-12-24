@@ -30,7 +30,7 @@ type readingLog struct{ l reading.Log }
 func newReadingLog(outcomes ...sample.Outcome) *readingLog {
 	b := &readingLog{l: reading.Log{Run: reading.RunRecord{Kind: "run", CallKind: reading.CallKind, Part: "test", Sets: []string{"s"}, Repeats: 3,
 		Reads: []string{"keys"}, MaxUSD: 6, Prompt: strings.Repeat("a", 64), PromptVersion: 1,
-		Readers: []reading.ReaderRecord{{Name: "opus-high", Model: "claude-opus-5-5", Effort: "high", Once: true}, {Name: "haiku-low", Model: "claude-haiku-5-5", Effort: "low"},
+		Readers: []reading.ReaderRecord{{Name: "opus-high", Model: "claude-opus-5-6", Effort: "high", Once: true}, {Name: "haiku-low", Model: "claude-haiku-5-5", Effort: "low"},
 			{Name: "haiku-low-no-thinking", Model: "claude-haiku-5-5", Effort: "low", NoThinking: true}}}}}
 	for i, o := range outcomes {
 		b.l.Sheets = append(b.l.Sheets, reading.SheetRecord{Kind: "sheet", Set: "s", Sheet: i + 1, Outcome: o, Key: "5",

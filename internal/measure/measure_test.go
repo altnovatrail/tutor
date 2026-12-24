@@ -62,13 +62,13 @@ func TestJudges(t *testing.T) {
 	for _, j := range measure.Judges() {
 		got = append(got, fmt.Sprintf("%s %d", j.Name, j.Output))
 	}
-	if s := strings.Join(got, ", "); s != "opus-high 50, haiku-low 300, haiku-low-no-thinking 50, opus-medium 50, sonnet-low 200, sonnet-low-no-thinking 50, haiku-medium 400, haiku-high 600, sonnet-medium 300" {
+	if s := strings.Join(got, ", "); s != "opus-high 50, haiku-low 300, haiku-low-no-thinking 50, opus-medium 50, sonnet-low 200, haiku-medium 400, haiku-high 600, sonnet-medium 300" {
 		t.Errorf("the judges are %s", s)
 	}
 }
 
 // The estimate counts the calls and what they cost by the prices of provider/claude and the
-// expected tokens: Opus 5.5 at high costs $0.0084 for form A and $0.0100 for form B.
+// expected tokens: Opus 5.6 at high costs $0.0084 for form A and $0.0100 for form B.
 func TestEstimate(t *testing.T) {
 	all := sheets(t)
 	r, err := measure.New("test", all[:1], []measure.Judge{judgeNamed("opus-high")}, 1, judge.V1)
@@ -320,7 +320,7 @@ func TestFreeWritingRun(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Opus 5.5: 2 050 tokens in and 50 out for form A, and 360 more in with the journal.
+	// Opus 5.6: 2 050 tokens in and 50 out for form A, and 360 more in with the journal.
 	if e := r.Estimate(); e.Calls != 2 || !near(e.USD, (2050*4+50*20)/1e6+(2410*4+50*20)/1e6) {
 		t.Errorf("the estimate of one sheet without frames by Opus in version 2 is %+v", e)
 	}

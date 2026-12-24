@@ -180,7 +180,7 @@ func TestCheck(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if l.Run.Of != wordsjudge.OfControls || l.Run.File != "words-judge.json" || l.Run.Prompt != wordsjudge.Fingerprint() || l.Run.Judge.Model != "claude-opus-5-5" || len(l.Calls) != len(c.Controls) {
+	if l.Run.Of != wordsjudge.OfControls || l.Run.File != "words-judge.json" || l.Run.Prompt != wordsjudge.Fingerprint() || l.Run.Judge.Model != "claude-opus-5-6" || len(l.Calls) != len(c.Controls) {
 		t.Errorf("the log is %+v", l.Run)
 	}
 	for _, call := range l.Calls {

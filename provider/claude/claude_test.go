@@ -27,7 +27,7 @@ import (
 // thinking block, a ping, the text of the answer in two parts, and the end with the final count
 // of the output tokens and of those spent thinking.
 const (
-	evStart     = `{"type":"message_start","message":{"id":"msg_1","type":"message","role":"assistant","model":"claude-opus-5-5","content":[],"stop_reason":null,"stop_sequence":null,"stop_details":null,"usage":{"input_tokens":1300,"output_tokens":1}}}`
+	evStart     = `{"type":"message_start","message":{"id":"msg_1","type":"message","role":"assistant","model":"claude-opus-5-6","content":[],"stop_reason":null,"stop_sequence":null,"stop_details":null,"usage":{"input_tokens":1300,"output_tokens":1}}}`
 	evThinking  = `{"type":"content_block_start","index":0,"content_block":{"type":"thinking","thinking":"","signature":""}}`
 	evSignature = `{"type":"content_block_delta","index":0,"delta":{"type":"signature_delta","signature":"c2ln"}}`
 	evStop0     = `{"type":"content_block_stop","index":0}`
@@ -135,17 +135,17 @@ func TestAsk(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if resp.JSON != answer || resp.Model != "claude-opus-5-5" || resp.InputTokens != 1300 || resp.OutputTokens != 45 ||
+	if resp.JSON != answer || resp.Model != "claude-opus-5-6" || resp.InputTokens != 1300 || resp.OutputTokens != 45 ||
 		resp.ThinkingTokens != 30 || resp.Retries != 0 || resp.Partial || resp.FirstToken <= 0 {
 		t.Errorf("response = %+v", resp)
 	}
 	sent := f.requests()[0]
-	holds(t, sent, `"model":"claude-opus-5-5"`, `"stream":true`, `"type":"image"`, `"media_type":"image/png"`,
+	holds(t, sent, `"model":"claude-opus-5-6"`, `"stream":true`, `"type":"image"`, `"media_type":"image/png"`,
 		`"transformations":{"oversized_image":"error"}`, `"effort":"high"`, `"type":"json_schema"`, `"system":[{"text":"Read and judge."`)
 	if strings.Contains(sent, `"thinking"`) {
 		t.Errorf("a request with its thinking on sent a thinking setting:\n%s", sent)
 	}
-	if c.Name() != "Claude Opus 5.5" {
+	if c.Name() != "Claude Opus 5.6" {
 		t.Errorf("name = %q", c.Name())
 	}
 	if p := c.Prices(); p.Input != 4 || p.Output != 20 || p.CacheRead != 0.20 || p.CacheWrite[catalog.TTL5m] != 5 || p.CacheWrite[catalog.TTL1h] != 8 || p.Long != nil || p.Read != catalog.PricesRead {
@@ -283,22 +283,15 @@ func TestModelAndEffort(t *testing.T) {
 	}
 }
 
-// Haiku 5.5 turns its thinking off with "disabled", Sonnet 5.5 with "between_tools".
+// Haiku 5.5 turns its thinking off with "disabled", and alone does.
 func TestNoThinking(t *testing.T) {
-	for _, tt := range []struct {
-		model Model
-		want  string
-	}{{catalog.Models[0], `"thinking":{"type":"disabled"}`}, {catalog.Models[1], `"thinking":{"type":"between_tools"}`}} {
-		t.Run(tt.model.Name, func(t *testing.T) {
-			c, f := fakeAPI(t, tt.model, reply{body: goodStream})
-			r := request
-			r.Effort, r.NoThinking = "low", true
-			if _, err := c.Ask(context.Background(), r); err != nil {
-				t.Fatal(err)
-			}
-			holds(t, f.requests()[0], tt.want, `"effort":"low"`)
-		})
+	c, f := fakeAPI(t, catalog.Models[0], reply{body: goodStream})
+	r := request
+	r.Effort, r.NoThinking = "low", true
+	if _, err := c.Ask(context.Background(), r); err != nil {
+		t.Fatal(err)
 	}
+	holds(t, f.requests()[0], `"thinking":{"type":"disabled"}`, `"effort":"low"`)
 }
 
 // What a model cannot do is refused before any call: an unknown effort, and an answer without
@@ -316,7 +309,7 @@ func TestRefusedBeforeCall(t *testing.T) {
 		{"Fable without thinking", catalog.Models[3], "low", true, "cannot answer without thinking"},
 		{"Haiku without thinking at xhigh", catalog.Models[0], "xhigh", true, `at the effort "xhigh"`},
 		{"Haiku without thinking at max", catalog.Models[0], "max", true, `at the effort "max"`},
-		{"Sonnet without thinking at max", catalog.Models[1], "max", true, `at the effort "max"`},
+		{"Sonnet without thinking", catalog.Models[1], "low", true, "cannot answer without thinking"},
 		{"Haiku without thinking and no effort", catalog.Models[0], "", true, `at the effort ""`},
 	}
 	for _, tt := range tests {
@@ -428,7 +421,7 @@ func TestModels(t *testing.T) {
 		switch m.ThinkingOff {
 		case "":
 			want = nil
-		case "disabled", "between_tools":
+		case "disabled":
 		default:
 			t.Errorf("%s turns its thinking off with %q, which the adapter does not send", m.Name, m.ThinkingOff)
 		}
@@ -443,6 +436,8 @@ func TestNoAnswer(t *testing.T) {
 		"a refusal": sse(evStart, `{"type":"message_delta","delta":{"stop_reason":"refusal","stop_sequence":null,"stop_details":{"type":"refusal","category":"cyber","explanation":"x"}},"usage":{"output_tokens":3}}`, evMsgStop),
 		"out of tokens": sse(evStart, evThinking, evStop0, evText, evDelta1, evStop1,
 			`{"type":"message_delta","delta":{"stop_reason":"max_tokens","stop_sequence":null,"stop_details":null},"usage":{"output_tokens":16000,"output_tokens_details":{"thinking_tokens":15990}}}`, evMsgStop),
+		"off the schema": sse(evStart, evThinking, evStop0, evText, evDelta1, evStop1,
+			`{"type":"message_delta","delta":{"stop_reason":"schema_enforcement_failed","stop_sequence":null,"stop_details":null},"usage":{"output_tokens":9}}`, evMsgStop),
 		"no text": sse(evStart, `{"type":"message_delta","delta":{"stop_reason":"end_turn","stop_sequence":null,"stop_details":null},"usage":{"output_tokens":2}}`, evMsgStop),
 	}
 	for name, body := range tests {
@@ -652,7 +647,7 @@ func TestCheck(t *testing.T) {
 		"taken":         {200, `{"input_tokens":8}`, nil},
 		"wrong":         {401, `{"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}`, provider.ErrKeyRefused},
 		"no rights":     {403, `{"type":"error","error":{"type":"permission_error","message":"Your API key does not have permission to use the specified resource."}}`, provider.ErrNoRights},
-		"no such model": {404, `{"type":"error","error":{"type":"not_found_error","message":"model: claude-opus-5-5"}}`, nil},
+		"no such model": {404, `{"type":"error","error":{"type":"not_found_error","message":"model: claude-opus-5-6"}}`, nil},
 		"down":          {500, `{"type":"error","error":{"type":"api_error","message":"Internal server error"}}`, nil},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -675,7 +670,7 @@ func TestCheck(t *testing.T) {
 			if err != nil && strings.Contains(err.Error(), key) {
 				t.Errorf("the error holds the key: %v", err)
 			}
-			if paths[0] != "/v1/messages/count_tokens" || !strings.Contains(bodies[0], `"model":"claude-opus-5-5"`) || !strings.Contains(bodies[0], `"text":"ok"`) {
+			if paths[0] != "/v1/messages/count_tokens" || !strings.Contains(bodies[0], `"model":"claude-opus-5-6"`) || !strings.Contains(bodies[0], `"text":"ok"`) {
 				t.Errorf("the check asked %s with %s", paths[0], bodies[0])
 			}
 			if want := map[int]int{401: 1, 500: 2}[tt.status]; want > 0 && len(paths) != want {

@@ -15,7 +15,7 @@ import (
 func haikuOf(t *testing.T, haiku, opus string) (*Tutor, *fake, *fake) {
 	t.Helper()
 	lib, m := cascadeOf(t, haiku, opus, opus)
-	return lib, m["claude-haiku-5-5"], m["claude-opus-5-5"]
+	return lib, m["claude-haiku-5-5"], m["claude-opus-5-6"]
 }
 
 // cascadeOf is the library with each model of the cascade of a task from paper answering as named,
@@ -24,8 +24,8 @@ func cascadeOf(t *testing.T, haiku, sonnet, opus string) (*Tutor, map[string]*fa
 	t.Helper()
 	fs := &fakes{models: map[string]*fake{
 		"claude-haiku-5-5":  {resp: provider.Response{JSON: haiku, Model: "claude-haiku-5-5", InputTokens: 1200, OutputTokens: 200}},
-		"claude-sonnet-5-5": {resp: provider.Response{JSON: sonnet, Model: "claude-sonnet-5-5", InputTokens: 1250, OutputTokens: 180}},
-		"claude-opus-5-5":   {resp: provider.Response{JSON: opus, Model: "claude-opus-5-5", InputTokens: 1300, OutputTokens: 150}},
+		"claude-sonnet-5-6": {resp: provider.Response{JSON: sonnet, Model: "claude-sonnet-5-6", InputTokens: 1250, OutputTokens: 180}},
+		"claude-opus-5-6":   {resp: provider.Response{JSON: opus, Model: "claude-opus-5-6", InputTokens: 1300, OutputTokens: 150}},
 	}}
 	return library(t, adultFacts, fs), fs.models
 }
