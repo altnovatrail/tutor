@@ -142,7 +142,7 @@ func TestCorrectAnswerWordsCall(t *testing.T) {
 		t.Errorf("ChooseCall(CallCorrect) = %+v, %+v, %v", e, a, err)
 	}
 	maxIn := float64(24000 + 147*147)
-	if p, a, err := lib.Price(CallCorrect, platform); err != nil || !a.Admitted || !p.Expected || !near(p.ExpectedUSD, (1371*4+402*20)/1e6) || !p.Worst || !near(p.WorstUSD, (maxIn*5+16000*20)/1e6) {
+	if p, a, err := lib.Price(CallCorrect, platform); err != nil || !a.Admitted || !p.Expected || !near(p.ExpectedUSD, (1370*4+61*20)/1e6) || !p.Worst || !near(p.WorstUSD, (maxIn*5+16000*20)/1e6) {
 		t.Errorf("Price(CallCorrect) = %+v, %+v, %v", p, a, err)
 	}
 	admission.Admitted = slices.DeleteFunc(slices.Clone(admission.Admitted), func(e admission.Entry) bool {

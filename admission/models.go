@@ -90,16 +90,22 @@ type Entry struct {
 // as Anthropic does with Opus 5.6, stands at the stage author alone, which no deployment open to a
 // learner under 18 names.
 var Admitted = []Entry{
-	// The pair that reads a sheet, on version 2 of the reading's prompt. In the library's mode of one
-	// reader, Haiku at medium reads alone (tutor.ReadingSingle), found here by its provider and ID.
+	// The pair that reads a sheet, admitted on the author's own handwriting, on version 2 of the
+	// reading's prompt. In the library's mode of one reader, Haiku at medium reads alone
+	// (tutor.ReadingSingle), found here by its provider and ID.
 	{
 		Capability: admissionv0.CapabilityHandwritingReading,
 		Models: []Model{
 			{Provider: "anthropic", ID: "claude-opus-5-6", Effort: "high"},
 			{Provider: "anthropic", ID: "claude-haiku-5-5", Effort: "medium"},
 		},
-		Stage:  StageAuthor,
-		Report: authorsWord,
+		Stage: StageAuthor,
+		Report: Evidence{
+			Set:    "sheets-v1+free-v1+free-messy-v1+author-v1-recorded",
+			File:   "samples/runs/t1046-reading.opus-high+haiku-medium.report.json",
+			SHA256: "53d3a8984dd92698ca98511cba61c769f162e2f53a84f4ac36baa1311de45c2b",
+			Date:   "2026-12-24",
+		},
 		Prompt: "c693bfa87760abec24fcf04073f8c786c682ba13d02569c9ec480da1f7e64d9d",
 	},
 	// The words of the tutor — the analysis of the steps and the hint, one call of one model —, on
@@ -108,14 +114,14 @@ var Admitted = []Entry{
 		Capability: admissionv0.CapabilitySolutionAnalysis,
 		Models:     []Model{{Provider: "anthropic", ID: "claude-opus-5-6", Effort: "high"}},
 		Stage:      StageAuthor,
-		Report:     authorsWord,
+		Report:     wordsEvidence,
 		Prompt:     wordsPrompt,
 	},
 	{
 		Capability: admissionv0.CapabilityHint,
 		Models:     []Model{{Provider: "anthropic", ID: "claude-opus-5-6", Effort: "high"}},
 		Stage:      StageAuthor,
-		Report:     authorsWord,
+		Report:     wordsEvidence,
 		Prompt:     wordsPrompt,
 	},
 	// The words after a correct answer — the praise of a step and a question on the technique —, with
@@ -132,8 +138,13 @@ var Admitted = []Entry{
 		Capability: admissionv0.CapabilityLearnerSummary,
 		Models:     []Model{{Provider: "anthropic", ID: "claude-opus-5-6", Effort: "high"}},
 		Stage:      StageAuthor,
-		Report:     authorsWord,
-		Prompt:     "f156750e0212a4210e3a22f3541a2b98c944fa372aa21c115e4faa1f049f13be",
+		Report: Evidence{
+			Set:    "letter-cases",
+			File:   "synthetic/admission-4/admission.md",
+			SHA256: "8c994dfd3e116a19b15dedece0308ce3954574c68a1be417e7cb2a03e8890962",
+			Date:   "2026-12-24",
+		},
+		Prompt: "f156750e0212a4210e3a22f3541a2b98c944fa372aa21c115e4faa1f049f13be",
 	},
 	// The three calls of a task from paper, each a cascade of three attempts, the cheapest first:
 	// Haiku 5.5 at high, then Sonnet 5.6 at medium, then Opus 5.6 at medium, all with thinking. The
@@ -144,8 +155,13 @@ var Admitted = []Entry{
 		Capability: admissionv0.CapabilityTaskFinding,
 		Models:     paperCascade,
 		Stage:      StageAuthor,
-		Report:     authorsWord,
-		Prompt:     "f53df0bb4a622cb83a633e8a4450244a066b42a500dc2d5ed958215d97195dd5",
+		Report: Evidence{
+			Set:    "paper-pages",
+			File:   "synthetic/admission-4/03-finding.jsonl",
+			SHA256: "059f18539a14e36abf0edee41cba126cd39884f58ed25951a7a826701abb7383",
+			Date:   "2026-12-24",
+		},
+		Prompt: "f53df0bb4a622cb83a633e8a4450244a066b42a500dc2d5ed958215d97195dd5",
 	},
 	// The statement read into its tasks and their formulas for Recognise, on version 4 of its prompt,
 	// which writes a fraction and a power LaTeX's way, leaves out a task's label and separator, and
@@ -154,8 +170,13 @@ var Admitted = []Entry{
 		Capability: admissionv0.CapabilityStatementReading,
 		Models:     paperCascade,
 		Stage:      StageAuthor,
-		Report:     authorsWord,
-		Prompt:     "71a9862e087fcbf7e9278d0e5a0d37dfd10092a5b0860db4d318c91a59324657",
+		Report: Evidence{
+			Set:    "paper-gen",
+			File:   "synthetic/admission-4/04-statement.jsonl",
+			SHA256: "ecd7fa0bc51720e168ff8dd320522574a84c348f406fc7f6710272de809a9842",
+			Date:   "2026-12-24",
+		},
+		Prompt: "71a9862e087fcbf7e9278d0e5a0d37dfd10092a5b0860db4d318c91a59324657",
 	},
 	// The Check, the work judged with no key in one call — each task's verdict, the place of each
 	// mistake, the tutor's words and the ladder of hints —, on version 1 of its prompt.
@@ -184,8 +205,13 @@ var Admitted = []Entry{
 			{Provider: "anthropic", ID: "claude-haiku-5-5", Effort: "medium"},
 			{Provider: "anthropic", ID: "claude-sonnet-5-6", Effort: "medium"},
 		},
-		Stage:  StageAuthor,
-		Report: authorsWord,
+		Stage: StageAuthor,
+		Report: Evidence{
+			Set:    "paper-drawings-2",
+			File:   "synthetic/admission-4/08-drawing.jsonl",
+			SHA256: "4ed294d8446c133d10282f4159e8b2e8c2e43cd9332aa26d0325c8f691fb8d56",
+			Date:   "2026-12-24",
+		},
 		Prompt: "e2ce6c455985f98cd890ce38907f01f06e9e7ed29d32bdf9dc1da2c3131af257",
 	},
 }
@@ -197,8 +223,18 @@ var paperCascade = []Model{
 	{Provider: "anthropic", ID: "claude-opus-5-6", Effort: "medium"},
 }
 
-// authorsWord admits the entries on Sonnet 5.6 and Opus 5.6, which no run of the rule of admission
-// has measured: the runs were of the models of 5.5.
+// wordsEvidence is what admitted the words of the tutor: the rule's output on their sets, judged by
+// Opus 5.6 at high, which passed all its control phrases.
+var wordsEvidence = Evidence{
+	Set:    "sheets-v1+free-messy-v1+author-v1-recorded+words-v1",
+	File:   "samples/runs/t1046-words.admit.md",
+	SHA256: "13153c508ef03f5ca3a97cdb82495f9cdcb5dc27113b0998fd19f600f3d25dbf",
+	Date:   "2026-12-24",
+}
+
+// authorsWord admits the entries on Sonnet 5.6 and Opus 5.6 that no run has admitted: the Check and
+// the words after a correct answer, which did not meet their rules, and the words of a task from
+// paper, which were not run.
 var authorsWord = Evidence{Word: "the author's word on Sonnet 5.6 and Opus 5.6", Date: "2026-12-24", Until: "2027-01-17"}
 
 // wordsPrompt is the fingerprint of the hint's prompt, version 3.

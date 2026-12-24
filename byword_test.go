@@ -23,21 +23,22 @@ func withoutAuthor(t *testing.T) {
 	})
 }
 
-// authorKind is a kind of call the list admits at the rung "author" alone, and the models it
-// asks.
+// authorKind is a kind of call the list admits at the rung "author" alone, the models it asks, and
+// whether the author's word admits it, not a run.
 type authorKind struct {
 	call   Call
 	models []string
+	byWord bool
 }
 
 // atAuthor are the calls of a task from paper, the drawing of grown-up mode and the letter.
 var atAuthor = []authorKind{
-	{CallFinding, []string{"claude-haiku-5-5 high", "claude-sonnet-5-6 medium", "claude-opus-5-6 medium"}},
-	{CallStatement, []string{"claude-haiku-5-5 high", "claude-sonnet-5-6 medium", "claude-opus-5-6 medium"}},
-	{CallChecking, []string{"claude-haiku-5-5 high", "claude-sonnet-5-6 medium", "claude-opus-5-6 medium"}},
-	{CallPaperHint, []string{"claude-haiku-5-5 high", "claude-sonnet-5-6 medium", "claude-opus-5-6 medium"}},
-	{CallDrawing, []string{"claude-haiku-5-5 medium", "claude-sonnet-5-6 medium"}},
-	{CallLetter, []string{"claude-opus-5-6 high"}},
+	{CallFinding, []string{"claude-haiku-5-5 high", "claude-sonnet-5-6 medium", "claude-opus-5-6 medium"}, false},
+	{CallStatement, []string{"claude-haiku-5-5 high", "claude-sonnet-5-6 medium", "claude-opus-5-6 medium"}, false},
+	{CallChecking, []string{"claude-haiku-5-5 high", "claude-sonnet-5-6 medium", "claude-opus-5-6 medium"}, true},
+	{CallPaperHint, []string{"claude-haiku-5-5 high", "claude-sonnet-5-6 medium", "claude-opus-5-6 medium"}, true},
+	{CallDrawing, []string{"claude-haiku-5-5 medium", "claude-sonnet-5-6 medium"}, false},
+	{CallLetter, []string{"claude-opus-5-6 high"}, false},
 }
 
 func names(e admission.Entry) []string {
@@ -69,7 +70,7 @@ func TestAtAuthor(t *testing.T) {
 	for _, k := range atAuthor {
 		for name, r := range map[string]Route{"platform AI": platform, "an own key": ownRoute} {
 			e, a, err := lib.ChooseCall(k.call, r)
-			if err != nil || !a.Admitted || e.Stage != admission.StageAuthor || !e.Report.ByWord() || !slices.Equal(names(e), k.models) {
+			if err != nil || !a.Admitted || e.Stage != admission.StageAuthor || e.Report.ByWord() != k.byWord || !slices.Equal(names(e), k.models) {
 				t.Errorf("%s on %s: %+v, %+v, %v", k.call, name, e, a, err)
 			}
 		}
@@ -101,7 +102,7 @@ func TestAtAuthor(t *testing.T) {
 // ExpectedTokens gives what a call of a model is expected to take, and nothing for a kind whose
 // tokens no run measured.
 func TestExpectedTokens(t *testing.T) {
-	if in, out, ok := ExpectedTokens(CallSheet, "claude-haiku-5-5"); !ok || in != 1354 || out != 502 {
+	if in, out, ok := ExpectedTokens(CallSheet, "claude-haiku-5-5"); !ok || in != 1508 || out != 516 {
 		t.Errorf("the expected tokens are %d and %d, %v", in, out, ok)
 	}
 	if _, _, ok := ExpectedTokens(CallHint, "claude-opus-5-6"); ok {

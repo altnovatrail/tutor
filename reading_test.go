@@ -70,7 +70,7 @@ func TestPriceSingle(t *testing.T) {
 		t.Fatalf("the price of a reading: %v, %+v", err, a)
 	}
 	maxIn := float64(24000 + 147*147)
-	expected, worst := (1354*0.1+502*0.5)/1e6, (maxIn*0.1+16000*0.5)/1e6
+	expected, worst := (1508*0.1+516*0.5)/1e6, (maxIn*0.1+16000*0.5)/1e6
 	if !p.Expected || !p.Worst || !near(p.ExpectedUSD, expected) || !near(p.WorstUSD, worst) {
 		t.Errorf("price = %+v; want expected %v and worst %v", p, expected, worst)
 	}

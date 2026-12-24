@@ -248,7 +248,7 @@ func TestGrownUpPrice(t *testing.T) {
 	if err != nil || !a.Admitted || !p.Expected || !p.Worst {
 		t.Fatalf("%+v %+v %v", p, a, err)
 	}
-	expected := (6958*0.1+996*0.5)/1e6 + (6500*2+5500*10)/1e6
+	expected := (6584*0.1+1035*0.5)/1e6 + (6500*2+5500*10)/1e6
 	in := float64(kinds[CallDrawing].maxIn)
 	worst := (in*0.1+64000*0.5)/1e6 + (in*2+64000*10)/1e6
 	if math.Abs(p.ExpectedUSD-expected) > 1e-12 || math.Abs(p.WorstUSD-worst) > 1e-9 || kinds[CallDrawing].maxIn < grownup.MaxTextBytes {

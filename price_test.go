@@ -39,7 +39,7 @@ func TestPrice(t *testing.T) {
 	if err != nil || !a.Admitted {
 		t.Fatalf("the price of a reading: %v, %+v", err, a)
 	}
-	expected := (1354*4+177*20)/1e6 + (1354*0.1+502*0.5)/1e6
+	expected := (1598*4+158*20)/1e6 + (1508*0.1+516*0.5)/1e6
 	maxIn := float64(24000 + 147*147)
 	worst := (maxIn*5+16000*20)/1e6 + (maxIn*0.1+16000*0.5)/1e6
 	if !p.Expected || !p.Worst || !near(p.ExpectedUSD, expected) || !near(p.WorstUSD, worst) {
@@ -47,17 +47,17 @@ func TestPrice(t *testing.T) {
 	}
 	// The words are Opus's alone: their price is one call of it, by the tokens of the run that
 	// admitted them.
-	if p, a, err := lib.Price(CallWords, platform); err != nil || !a.Admitted || !near(p.ExpectedUSD, (2356*4+437*20)/1e6) {
+	if p, a, err := lib.Price(CallWords, platform); err != nil || !a.Admitted || !near(p.ExpectedUSD, (2415*4+274*20)/1e6) {
 		t.Errorf("the price of the words: %+v, %+v, %v", p, a, err)
 	}
 	// The words after a correct answer are Opus's alone too, on the list's own entry: one call of
 	// it, by the tokens of the run that admitted them.
-	if p, a, err := lib.Price(CallCorrect, platform); err != nil || !a.Admitted || !p.Expected || !near(p.ExpectedUSD, (1371*4+402*20)/1e6) {
+	if p, a, err := lib.Price(CallCorrect, platform); err != nil || !a.Admitted || !p.Expected || !near(p.ExpectedUSD, (1370*4+61*20)/1e6) {
 		t.Errorf("the price of the words after a correct answer: %+v, %+v, %v", p, a, err)
 	}
 	// The portrait's letter is Opus's alone, on the list's own entry: one call of it, by the tokens of
 	// the run that admitted it.
-	if p, a, err := lib.Price(CallLetter, platform); err != nil || !a.Admitted || !p.Expected || !near(p.ExpectedUSD, (4759*4+1128*20)/1e6) {
+	if p, a, err := lib.Price(CallLetter, platform); err != nil || !a.Admitted || !p.Expected || !near(p.ExpectedUSD, (4901*4+820*20)/1e6) {
 		t.Errorf("the price of the portrait's letter: %+v, %+v, %v", p, a, err)
 	}
 	// The hint without the work is the same model with no picture, and has no expected tokens: the
@@ -152,7 +152,7 @@ func TestWordsPriceOneModel(t *testing.T) {
 	k.models = 1
 	kinds[CallSheet] = k
 	p, _, err := lib.Price(CallSheet, platform)
-	if err != nil || !near(p.ExpectedUSD, (1354*4+177*20)/1e6) {
+	if err != nil || !near(p.ExpectedUSD, (1598*4+158*20)/1e6) {
 		t.Errorf("the price of one model = %+v, %v", p, err)
 	}
 	if kinds[CallWords].models != 1 {

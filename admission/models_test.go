@@ -286,8 +286,8 @@ func TestSelectByWord(t *testing.T) {
 	if e, a := table.selectFrom([]Entry{full}, f, admissionv0.CapabilityHint, route, adult, StageAuthor, nil); !a.Admitted || len(e.Models) != 1 {
 		t.Errorf("a word at the least stage author: %+v, %+v", e, a)
 	}
-	// The first entry of the reading of handwriting is the sheet's pair, by the author's word.
-	if e, a := table.Select(f, admissionv0.CapabilityHandwritingReading, route, adult, StageAuthor, nil); !a.Admitted || e.Prompt != reading.Fingerprint() || !e.Report.ByWord() {
+	// The first entry of the reading of handwriting is the sheet's pair, by a run.
+	if e, a := table.Select(f, admissionv0.CapabilityHandwritingReading, route, adult, StageAuthor, nil); !a.Admitted || e.Prompt != reading.Fingerprint() || e.Report.ByWord() {
 		t.Errorf("the first reading: %+v, %+v", e, a)
 	}
 }
