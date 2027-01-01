@@ -19,7 +19,14 @@ import (
 // linesGen1 is the plan of lines the set of the words is made of, and its bank.
 func linesGen1(t *testing.T) (*sample.Plan, *sample.Bank) {
 	t.Helper()
-	bank, plan, err := gen.Sheets(10, 1, "lines-gen-1")
+	return linesGen(t, 1)
+}
+
+// linesGen is a plan of lines of eval/ with its bank, lines-gen-1 to lines-gen-5, by its number, which
+// is its seed.
+func linesGen(t *testing.T, n int) (*sample.Plan, *sample.Bank) {
+	t.Helper()
+	bank, plan, err := gen.Sheets(10, uint64(n), fmt.Sprintf("lines-gen-%d", n))
 	if err != nil {
 		t.Fatal(err)
 	}

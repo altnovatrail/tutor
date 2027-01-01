@@ -443,11 +443,11 @@ func TestRunOnTheStub(t *testing.T) {
 	}
 }
 
-// Version 1 of the prompt is frozen, the version admitted: any change to a word a tutor reads
+// Version 2 of the prompt is frozen, the version admitted: any change to a word a tutor reads
 // changes the fingerprint, and this test fails until the words are measured anew.
-func TestFrozenV1(t *testing.T) {
-	const frozen = "ee01e82ada7c347c45f56828d86342897569ec7517fc52265963a76f31def1d9"
-	if got := correct.Fingerprint(); got != frozen || correct.Version != 1 {
+func TestFrozenV2(t *testing.T) {
+	const frozen = "5b7a5a8c963d856799a46cfd66651996510e8e53d280e400241fadd995ca87c4"
+	if got := correct.Fingerprint(); got != frozen || correct.Version != 2 {
 		t.Errorf("the fingerprint of version %d is %s, not the one frozen, %s", correct.Version, got, frozen)
 	}
 }

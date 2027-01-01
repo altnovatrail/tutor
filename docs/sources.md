@@ -359,7 +359,7 @@ The sources of the photo of a page that the Claude adapter fits to the model. Re
 
 ### 1.20. Anthropic: the models of 5.6, 2026-12-24
 
-The sources of the move to Sonnet 5.6, Opus 5.6 and Fable 5.2 and of the prices in `provider/claude/catalog`. Read 2026-12-24, by the `.md` versions of the pages; the pages show no date of their own. The quotes are verbatim:
+The sources of the move to Sonnet 5.6, Opus 5.6 and Fable 5.2 and of the prices in `provider/claude/catalog`. Read 2026-12-24, and the page Pricing again 2027-01-01, by the `.md` versions of the pages; the pages show no date of their own. The quotes are verbatim:
 - [Models overview](https://platform.claude.com/docs/en/models/overview), the table "Latest models", its cells separated here by " | ":
   - "Claude API ID | `claude-fable-5-2` | `claude-opus-5-6` | `claude-sonnet-5-6` | `claude-haiku-5-5`": Haiku has no newer version;
   - thinking: "Adaptive (always on)" for the first three and "Adaptive" for Haiku 5.5; the default effort: `high` for Fable 5.2, `medium` for the others;

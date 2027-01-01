@@ -43,7 +43,7 @@ func TestCorrectOnTheStub(t *testing.T) {
 	t.Parallel()
 	parent, sets := drawnSets(t, drawnSet{"correct-v1", wordsBank, correctPlanF})
 	code, out, errs := runMeasure("yes\n", "-kind", "correct", "-part", "all", "-stub", "-repeats", "1", "-readers", "opus-high", "-max-usd", "10", "-cases", correctCases, "-set", sets[0])
-	if code != exitOK || !strings.HasPrefix(out, "All the sheets: 110 cases of the set of the words after a correct answer in correct-cases.json, on 40 sheets whose answer is right of 40 in correct-v1, by opus-high in 1 repeat, in version 1 of their prompt.\n110 calls") {
+	if code != exitOK || !strings.HasPrefix(out, "All the sheets: 110 cases of the set of the words after a correct answer in correct-cases.json, on 40 sheets whose answer is right of 40 in correct-v1, by opus-high in 1 repeat, in version 2 of their prompt.\n110 calls") {
 		t.Fatalf("the run ends %d: %s%s", code, out, errs)
 	}
 	log := filepath.Join(parent, "runs", "20261026-123000-000-correct-correct-v1-all.jsonl")

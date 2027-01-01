@@ -82,7 +82,7 @@ func TestWordsOnTheStub(t *testing.T) {
 	log := filepath.Join(parent, "runs", "20261026-123000-000-hint-words-v1-all.jsonl")
 	code, out, errs = runJudge("yes\n", noKey, "-stub", "-log", log)
 	judged := strings.TrimSuffix(log, ".jsonl") + ".judge.jsonl"
-	if code != exitOK || !strings.HasPrefix(out, "The hints of "+log+" that came, each judged once by sonnet-low, in version 6 of the judge's prompt.\n330 calls") || !strings.HasSuffix(out, "The log: "+judged+"\n") {
+	if code != exitOK || !strings.HasPrefix(out, "The hints of "+log+" that came, each judged once by opus-high, in version 6 of the judge's prompt.\n330 calls") || !strings.HasSuffix(out, "The log: "+judged+"\n") {
 		t.Fatalf("the judge ends %d: %s%s", code, out, errs)
 	}
 	if code, out, errs := runIt("report", log); code != exitOK || !strings.Contains(out, "opus-high: leaked before the check 0 of 330") {

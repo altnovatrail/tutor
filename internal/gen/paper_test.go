@@ -23,6 +23,8 @@ func TestPaperFiles(t *testing.T) {
 	for name, make := range map[string]func() (any, error){
 		"paper-gen.json":     func() (any, error) { return Paper(40, 1) },
 		"paper-gen-2.json":   func() (any, error) { return Paper(40, 2) },
+		"paper-gen-3.json":   func() (any, error) { return Paper(40, 3) },
+		"paper-gen-4.json":   func() (any, error) { return Paper(40, 4) },
 		"paper-words.json":   func() (any, error) { return PaperWords(72, 1) },
 		"paper-words-2.json": func() (any, error) { return PaperWords(72, 2) },
 		"paper-words-3.json": func() (any, error) { return PaperWords(72, 3) },
@@ -39,7 +41,7 @@ func TestPaperFiles(t *testing.T) {
 			t.Errorf("eval/%s is not what the generator makes of its seed: %v", name, err)
 		}
 	}
-	for _, name := range []string{"paper-gen.json", "paper-gen-2.json"} {
+	for _, name := range []string{"paper-gen.json", "paper-gen-2.json", "paper-gen-3.json", "paper-gen-4.json"} {
 		if _, err := paperset.Read(file(name)); err != nil {
 			t.Error(err)
 		}

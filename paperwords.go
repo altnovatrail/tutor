@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math/big"
 	"slices"
 	"strings"
 	"unicode/utf8"
@@ -164,15 +165,20 @@ func PaperBreach(text, language string, tasks []PaperWordsTask) string {
 // each number the answer holds is a key of its own, which the text holds when it holds that value
 // in any notation. The learner sees the task's own statement and wrote the values read, so a number
 // either holds is not searched for; one that another task prints is, since beside that task it is
-// no answer. An answer of no number of two letters or more, as a word, is
+// no answer, and so is the answer when the learner left another beside it, since to name it is to
+// choose for them. An answer of no number of two letters or more, as a word, is
 // searched for as a phrase, unless the learner sees it; a single letter, the label of an option, is
 // in too many words to search for.
 func leaks(text string, tasks []PaperWordsTask) bool {
-	var read []string
+	var all []string
 	for _, t := range tasks {
-		read = append(read, t.Read)
+		all = append(all, t.Read)
 	}
-	for _, t := range tasks {
+	for i, t := range tasks {
+		read := all
+		if amongOthers(t.Answer, t.Read) {
+			read = slices.Delete(slices.Clone(all), i, i+1)
+		}
 		task := formatv0.Task{}
 		var seen []string
 		for _, s := range append([]string{t.Statement}, read...) {
@@ -197,6 +203,35 @@ func leaks(text string, tasks []PaperWordsTask) bool {
 		}
 	}
 	return false
+}
+
+// amongOthers tells whether the one number of an answer stands in what was read beside a number of
+// another value, as where the learner left two answers and crossed out none.
+func amongOthers(answer, read string) bool {
+	numbers := leak.Numbers(answer)
+	if len(numbers) != 1 {
+		return false
+	}
+	held, others := false, false
+	for _, n := range leak.Numbers(read) {
+		if sameValue(n, numbers[0]) {
+			held = true
+		} else {
+			others = true
+		}
+	}
+	return held && others
+}
+
+// sameValue tells whether two numbers as leak.Numbers gives them have one value, in any notation that
+// reads as a fraction or a decimal, and otherwise whether they are written alike.
+func sameValue(a, b string) bool {
+	x, okX := new(big.Rat).SetString(a)
+	y, okY := new(big.Rat).SetString(b)
+	if okX && okY {
+		return x.Cmp(y) == 0
+	}
+	return a == b
 }
 
 // openings are the platform's fallback texts of the opening question of a task from paper, which

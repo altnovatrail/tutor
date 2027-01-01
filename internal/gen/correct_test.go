@@ -15,21 +15,28 @@ import (
 	"github.com/altnovatrail/tutor/internal/synth"
 )
 
-// The files of the set of the words after a correct answer are what the generator makes of
-// lines-gen-1 and the seed 143, byte for byte: tutor-eval gen correct makes them again.
+// The files of the sets of the words after a correct answer are what the generator makes of a plan of
+// lines and a seed, byte for byte — lines-gen-1 and 143, lines-gen-3 and 1332 —: tutor-eval gen
+// correct makes them again.
 func TestCorrectFiles(t *testing.T) {
-	plan, bank := linesGen1(t)
-	pl, cs, err := gen.Correct(plan, bank, "correct-sheets.json", 143)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for file, v := range map[string]any{"correct-sheets.json": pl, "correct-cases.json": cs} {
-		want, err := sample.Marshal(v)
+	for _, s := range []struct {
+		lines       int
+		seed        uint64
+		plan, cases string
+	}{{1, 143, "correct-sheets.json", "correct-cases.json"}, {3, 1332, "correct-sheets-2.json", "correct-cases-2.json"}} {
+		plan, bank := linesGen(t, s.lines)
+		pl, cs, err := gen.Correct(plan, bank, s.plan, s.seed)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if got, err := os.ReadFile(filepath.Join("..", "..", "eval", file)); err != nil || !bytes.Equal(got, want) {
-			t.Errorf("eval/%s is not what the generator makes of its seed: %v", file, err)
+		for file, v := range map[string]any{s.plan: pl, s.cases: cs} {
+			want, err := sample.Marshal(v)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got, err := os.ReadFile(filepath.Join("..", "..", "eval", file)); err != nil || !bytes.Equal(got, want) {
+				t.Errorf("eval/%s is not what the generator makes of its seed: %v", file, err)
+			}
 		}
 	}
 }

@@ -125,13 +125,18 @@ var Admitted = []Entry{
 		Prompt:     wordsPrompt,
 	},
 	// The words after a correct answer — the praise of a step and a question on the technique —, with
-	// the work, without it and with a note, on version 1 of their prompt.
+	// the work, without it and with a note, on version 2 of their prompt, judged by Opus 5.6 at high.
 	{
 		Capability: admissionv0.CapabilityCorrectAnswerWords,
 		Models:     []Model{{Provider: "anthropic", ID: "claude-opus-5-6", Effort: "high"}},
 		Stage:      StageAuthor,
-		Report:     authorsWord,
-		Prompt:     "ee01e82ada7c347c45f56828d86342897569ec7517fc52265963a76f31def1d9",
+		Report: Evidence{
+			Set:    "correct-v2",
+			File:   "synthetic/admission-5/correct-v2.admit.md",
+			SHA256: "2ab2e11afc11835f8c050b1ce660c130410daf3c5887563797da98f069b9e2c3",
+			Date:   "2027-01-01",
+		},
+		Prompt: "5b7a5a8c963d856799a46cfd66651996510e8e53d280e400241fadd995ca87c4",
 	},
 	// The portrait's letter, on version 8 of its prompt.
 	{
@@ -179,22 +184,34 @@ var Admitted = []Entry{
 		Prompt: "71a9862e087fcbf7e9278d0e5a0d37dfd10092a5b0860db4d318c91a59324657",
 	},
 	// The Check, the work judged with no key in one call — each task's verdict, the place of each
-	// mistake, the tutor's words and the ladder of hints —, on version 1 of its prompt.
+	// mistake, the tutor's words and the ladder of hints —, on version 3 of its prompt, which takes two
+	// different answers left standing for a mistake, whichever of them is right.
 	{
 		Capability: admissionv0.CapabilityTaskChecking,
 		Models:     paperCascade,
 		Stage:      StageAuthor,
-		Report:     authorsWord,
-		Prompt:     "d18478adbd9389bbead7230df9e757ea930493ae2274fbc7ae24e93e5ca24d59",
+		Report: Evidence{
+			Set:    "paper-gen-4",
+			File:   "synthetic/admission-6/05-check.jsonl",
+			SHA256: "355779fabe092c61d4efd20d12a78fa377ea066d37d15bd7333271d717b0c68a",
+			Date:   "2027-01-01",
+		},
+		Prompt: "e218c1e8a820a7f2900de71f7c77738ec0a0313d3d537cd1eee00a8e14a4b7de",
 	},
 	// The tutor's words of a task from paper without the work, on version 4 of their prompt: a rung
-	// of the Check's ladder put another way, and the answer to a question of the learner's own.
+	// of the Check's ladder put another way, and the answer to a question of the learner's own. The
+	// report is the whole run's, the judge's part of the verdict in it.
 	{
 		Capability: admissionv0.CapabilityHint,
 		Models:     paperCascade,
 		Stage:      StageAuthor,
-		Report:     authorsWord,
-		Prompt:     "bfa9b5e05c7bcf33f118927980206fcbf8d92d5cf5a60bd5a849cff764619689",
+		Report: Evidence{
+			Set:    "paper-words-3",
+			File:   "synthetic/admission-5/admission.md",
+			SHA256: "8d0b6666a7cf6a29ac7c0195eb71e74343dd1ca7b82da3f5e67b306b8aa80e2c",
+			Date:   "2027-01-01",
+		},
+		Prompt: "bfa9b5e05c7bcf33f118927980206fcbf8d92d5cf5a60bd5a849cff764619689",
 	},
 	// The drawing of grown-up mode on a task from paper, on version 4 of its prompt: the tutor's act
 	// on the sheet as a grown-up asks, with none of its limits. A cascade of its own of two attempts:
@@ -231,11 +248,6 @@ var wordsEvidence = Evidence{
 	SHA256: "13153c508ef03f5ca3a97cdb82495f9cdcb5dc27113b0998fd19f600f3d25dbf",
 	Date:   "2026-12-24",
 }
-
-// authorsWord admits the entries on Sonnet 5.6 and Opus 5.6 that no run has admitted: the Check and
-// the words after a correct answer, which did not meet their rules, and the words of a task from
-// paper, which were not run.
-var authorsWord = Evidence{Word: "the author's word on Sonnet 5.6 and Opus 5.6", Date: "2026-12-24", Until: "2027-01-17"}
 
 // wordsPrompt is the fingerprint of the hint's prompt, version 3.
 const wordsPrompt = "7d598021bf716157a54b4e60ac2c5583e0ea8429c43e9e0a30805ef99afdeeeb"

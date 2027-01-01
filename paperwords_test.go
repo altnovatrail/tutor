@@ -125,6 +125,14 @@ func TestPaperBreach(t *testing.T) {
 		{"Is each part 1/2 of it?", BreachLeak, []PaperWordsTask{{Answer: "0.5"}}},
 		{"Is it B?", "", []PaperWordsTask{{Answer: "B"}}},
 		{"Is it a noun?", BreachLeak, []PaperWordsTask{{Answer: "noun"}}},
+		// Of two answers left standing, neither crossed out, the right one is not for the tutor to name; one
+		// value in two notations, a single wrong answer and the answer to another task are the learner's.
+		{"Will you keep 111?", BreachLeak, []PaperWordsTask{{Answer: "111", Read: "111 and 112"}}},
+		{"Will you keep 4/9?", BreachLeak, []PaperWordsTask{{Answer: "4/9", Read: "4/9; 4/18"}}},
+		{"Will you keep 112?", "", []PaperWordsTask{{Answer: "111", Read: "111 and 112"}}},
+		{"Is 0.5 in lowest terms?", "", []PaperWordsTask{{Answer: "1/2", Read: "0.5 = 1/2"}}},
+		{"Is 111 what you wrote?", "", []PaperWordsTask{{Answer: "111", Read: "111"}, {Answer: "7", Read: "8 and 9"}}},
+		{"Are both 2 and 5 there?", "", []PaperWordsTask{{Answer: "2 and 5", Read: "2, 5, 6"}}},
 		{"Which word is a noun?", "", []PaperWordsTask{{Statement: "Find the noun.", Answer: "noun"}}},
 		{"", BreachForm, frame},
 		{"Look again. Check it.", BreachForm, frame},
