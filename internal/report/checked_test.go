@@ -57,6 +57,10 @@ func TestJoinedSlot(t *testing.T) {
 	if v, value, err := joinedSlot("5", &read, &read); err != nil || !value || v.Verdict != verdict.Correct {
 		t.Errorf("the join of two fives: %v, %v, %v", v, value, err)
 	}
+	comma, point := reading.CallRecord{Kind: "call", Verdict: "correct", Value: "1,5"}, reading.CallRecord{Kind: "call", Verdict: "correct", Value: "1.5"}
+	if v, value, err := joinedSlot("1.5", &comma, &point); err != nil || !value || v.Verdict != verdict.Correct {
+		t.Errorf("the join of 1,5 and 1.5 on a sheet in Russian: %v, %v, %v", v, value, err)
+	}
 	if v, _, err := joinedSlot("x", &read, &read); err == nil || v.Verdict != verdict.Unchecked {
 		t.Errorf("a key that is no number: %v, %v", v, err)
 	}

@@ -152,3 +152,14 @@ func TestCorrectAnswerWordsCall(t *testing.T) {
 		t.Errorf("CheckKey: %v, %v; checked %d and %d", got, err, opus.checked, haiku.checked)
 	}
 }
+
+// The words after a correct answer reach a Russian reader with the decimal comma.
+func TestCorrectAnswerWordsDecimalComma(t *testing.T) {
+	withCorrect(t, correct.Fingerprint())
+	lib, _ := tutorOf(t, `{"words": "Отрезок 1.5 найден верно. Какой рисунок помог?"}`)
+	c := correctOf(nil)
+	c.Language = "ru"
+	if got := lib.CorrectAnswerWords(t.Context(), c); got.Outcome.Kind != Answered || got.Words != "Отрезок 1,5 найден верно. Какой рисунок помог?" {
+		t.Errorf("the words are %+v", got)
+	}
+}

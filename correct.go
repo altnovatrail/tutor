@@ -11,6 +11,7 @@ import (
 
 	"github.com/altnovatrail/tutor/internal/correct"
 	"github.com/altnovatrail/tutor/provider"
+	"github.com/altnovatrail/tutor/words"
 )
 
 // CorrectRequest is a call of the words after a correct answer: the praise
@@ -37,8 +38,8 @@ type CorrectRequest struct {
 	Style      string
 }
 
-// CorrectAnswer is what the call of the words after a correct answer gives: the words, when Outcome
-// is Answered.
+// CorrectAnswer is what the call of the words after a correct answer gives: the words, their decimals
+// as the language writes them (words.DecimalComma), when Outcome is Answered.
 type CorrectAnswer struct {
 	Words   string
 	Outcome Outcome
@@ -101,10 +102,10 @@ func (t *Tutor) CorrectAnswerWords(ctx context.Context, c CorrectRequest) Correc
 	if out.Kind != Answered {
 		return CorrectAnswer{Outcome: out}
 	}
-	words, err := correct.Read(resps[0].JSON)
+	said, err := correct.Read(resps[0].JSON)
 	if err != nil {
 		out.Kind, out.Err = Failed, fmt.Errorf("tutor: %s: %w", calls[0].model.Name(), err)
 		return CorrectAnswer{Outcome: out}
 	}
-	return CorrectAnswer{Words: words, Outcome: out}
+	return CorrectAnswer{Words: words.DecimalComma(said, c.Language), Outcome: out}
 }

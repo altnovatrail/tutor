@@ -1,0 +1,83 @@
+# In Russian, a language that writes the decimal comma, 1,5 is one number: the key 1.5 is found in
+# it, with the point and as a fraction too, whatever the sign. Its digits are no numbers of their own,
+# so the key 5 is not found in 1,5, but in a list: 1, 5 with its space, and 1,2,5 with none, where
+# more than one comma joins the digits. A comma before a fraction is a list's too: 2,3/2 is 2 and
+# 3/2. A leak phrase is found with the decimal's comma or its point, and in a list with no spaces.
+language: ru
+task:
+  id: metres
+  statement:
+    - text: Ленту разрезали на равные куски. Какой длины кусок и сколько их?
+  canvas:
+    kind: handwriting_sheet
+  items:
+    - text: Длина куска в метрах
+      answer_slots:
+        - binding: zone
+          zone: {left: 60, top: 60, width: 400, height: 100}
+          check: {kind: number, key: "1.5"}
+    - text: Число кусков
+      answer_slots:
+        - binding: zone
+          zone: {left: 60, top: 200, width: 400, height: 100}
+          check: {kind: number, key: "5"}
+  solution:
+    - text: "7,5 : 5 = 1,5."
+  leak_phrases: ["3,4"]
+  skills:
+    primary: [decimals]
+  band: grade-6
+  difficulty: 2
+texts:
+  - text: "Кусок — 1,5 м."
+    leaks: ["1.5"]
+  - text: "Кусок — 1.5 м."
+    leaks: ["1.5"]
+  - text: "Это 3/2 метра."
+    leaks: ["1.5"]
+  - text: "Было 1,50, стало меньше."
+    leaks: ["1.5"]
+  - text: "−1,5"
+    leaks: ["1.5"]
+  - text: "1,5%"
+    leaks: ["1.5"]
+  - text: "Ответ 1,5, а не 15."
+    leaks: ["1.5"]
+  - text: "Точка (1,5; 4)"
+    leaks: ["1.5"]
+  - text: "1, 5"
+    leaks: ["5"]
+  - text: "Числа 1,2,5"
+    leaks: ["5"]
+  - text: "Числа 1,5,7"
+    leaks: ["5"]
+  - text: "1.5,7"
+    leaks: ["1.5"]
+  - text: "2,3/2"
+    leaks: ["1.5"]
+  - text: "2,3 / 2 и 7,1/5"
+    leaks: ["1.5"]
+  - text: "1,5/2"
+    leaks: []
+  - text: "Это 3,4."
+    leaks: ["3,4"]
+  - text: "Это 3.4."
+    leaks: ["3,4"]
+  - text: "Числа 2,3,4"
+    leaks: ["3,4"]
+  - text: "Числа 3, 4"
+    leaks: []
+  - text: "1,5.7"
+    leaks: []
+  - text: "5,2 и 2,5"
+    leaks: []
+  - text: "11,5 и 1,55"
+    leaks: []
+  - text: "1,5x"
+    leaks: []
+  - text: "x1,5"
+    leaks: []
+  - text: "Их 5, и все равны."
+    leaks: ["5"]
+  - text: "Их 5,и все равны."
+    leaks: ["5"]

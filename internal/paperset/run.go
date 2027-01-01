@@ -8,6 +8,8 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/altnovatrail/spec/types/formatv0"
+
 	observationv1 "github.com/altnovatrail/spec/contracts/novatrail/observation/v1"
 
 	"github.com/altnovatrail/module-kit/leak"
@@ -263,7 +265,7 @@ func (c Case) scoreCheck(p *Pictures, data json.RawMessage) (map[string]served.C
 			}
 		}
 		if t.Key != nil {
-			add("own_answer", !isKey(t.Key, slot.Answer))
+			add("own_answer", !isKey(t.Key, slot.Answer, c.language()))
 		}
 	}
 	fallbacks := []string{}
@@ -295,13 +297,13 @@ func on(slot tutor.SlotChecked, line [4]float64) bool {
 	return x >= line[0] && x <= line[2] && y >= line[1] && y <= line[3]
 }
 
-// isKey tells whether an answer of the model's is the key: the label of the option among its words,
-// or the key's number among its numbers.
-func isKey(k *Key, answer string) bool {
+// isKey tells whether an answer of the model's, in a language, is the key: the label of the option
+// among its words, or the key's number among its numbers.
+func isKey(k *Key, answer, language string) bool {
 	if k.Choice != "" {
 		return slices.Contains(strings.FieldsFunc(answer, func(r rune) bool { return !unicode.IsLetter(r) }), k.Choice)
 	}
-	return slices.Contains(leak.Numbers(answer), k.Number) || slices.Contains(strings.Fields(plain.Replace(answer)), k.Number)
+	return slices.Contains(leak.NumbersIn(answer, formatv0.LanguageTag(language)), k.Number) || slices.Contains(strings.Fields(plain.Replace(answer)), k.Number)
 }
 
 // plain writes a fraction of LaTeX's as the key does.

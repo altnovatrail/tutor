@@ -1,9 +1,12 @@
 package words
 
 import (
+	"math/rand/v2"
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/altnovatrail/tutor/internal/leak"
 )
 
 // The form of a hint, part by part, with each limit at its edge.
@@ -107,5 +110,69 @@ func TestCount(t *testing.T) {
 	}
 	if got := Plain("Don’t, SWIM!"); !slices.Equal(got, []string{"don't", "swim"}) {
 		t.Errorf("Plain = %q", got)
+	}
+}
+
+// In Russian a decimal a model wrote with a point stands with a comma, and a point that is no
+// decimal's, or that the leak check would read otherwise without, stays.
+func TestDecimalComma(t *testing.T) {
+	for _, c := range []struct{ text, lang, want string }{
+		{"Сколько будет 1.5 + 0.25?", "ru", "Сколько будет 1,5 + 0,25?"},
+		{"Их 1.5.", "ru-RU", "Их 1,5."},
+		{"−2.5 и 10.75, а потом 3.0", "ru_RU", "−2,5 и 10,75, а потом 3,0"},
+		{"1.5x = 3", "ru", "1,5x = 3"},
+		{"Is it 1.5?", "en", "Is it 1.5?"},
+		{"1.5", "", "1.5"},
+		{"Уже 1,5 и 2,5", "ru", "Уже 1,5 и 2,5"},
+		{"Их 5. 7 было", "ru", "Их 5. 7 было"},
+		{"Их 5.И что?", "ru", "Их 5.И что?"},
+		{"Числа 1.5,7 и 2.5", "ru", "Числа 1.5,7 и 2,5"},
+		{"Числа 1.5,2.5", "ru", "Числа 1.5,2.5"},
+		{"1.5/2 и 1.5 / 2 и 1.5 ⁄ 2, но 2.5 / x", "ru", "1.5/2 и 1.5 / 2 и 1.5 ⁄ 2, но 2,5 / x"},
+		{"12.05.2026 и 01.09", "ru", "12.05.2026 и 01.09"},
+		{"1.5，7", "ru", "1.5，7"},
+		{"Их 7?", "ru", "Их 7?"},
+		{"", "ru", ""},
+	} {
+		if got := DecimalComma(c.text, c.lang); got != c.want {
+			t.Errorf("DecimalComma(%q, %q) = %q, want %q", c.text, c.lang, got, c.want)
+		}
+	}
+}
+
+// What the learner reads gives away what the model wrote, no more and no less: the leak check finds
+// the same keys and leak phrases in both, and the form of a hint is the same.
+func TestDecimalCommaLeaks(t *testing.T) {
+	task := leak.Task{Language: "ru", Phrases: []string{"3,4", "1.5 м", "x = 2,5"}}
+	for _, k := range []string{"1.5", "5", "1", "2.5", "3/2", "0.5", "7"} {
+		task.Items = append(task.Items, leak.Item{Keys: []leak.Key{{Kind: leak.Number, Value: k}}})
+	}
+	task.Items = append(task.Items, leak.Item{Keys: []leak.Key{{Kind: leak.Time, Value: "5:30"}}})
+	check := leak.New(task)
+	pieces := []string{"1", "5", "0", "2", "3", "7", "30", ".", ".", ",", ",", "/", " ", " ", "⁄", "：", ":", "x", "м", "=", "½", "²", "，", "１", "-", "?", " = ", "1.5", "3.4", "2.5"}
+	r := rand.New(rand.NewPCG(1, 2))
+	changed := 0
+	for range 50000 {
+		var b strings.Builder
+		for range 1 + r.IntN(10) {
+			b.WriteString(pieces[r.IntN(len(pieces))])
+		}
+		own := b.String()
+		shown := DecimalComma(own, "ru")
+		if shown != own {
+			changed++
+		}
+		if a, b := check.Find(own, "ru"), check.Find(shown, "ru"); !slices.Equal(a, b) {
+			t.Fatalf("%q gives %q away, and as the learner reads it, %q, %q", own, a, shown, b)
+		}
+		if a, b := Hint(own, "ru", "x"), Hint(shown, "ru", "x"); !slices.Equal(a, b) {
+			t.Fatalf("%q breaks %v, and as the learner reads it, %q, %v", own, a, shown, b)
+		}
+		if again := DecimalComma(shown, "ru"); again != shown {
+			t.Fatalf("%q becomes %q, and then %q", own, shown, again)
+		}
+	}
+	if changed < 5000 {
+		t.Errorf("only %d texts hold a decimal to write", changed)
 	}
 }

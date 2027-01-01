@@ -78,6 +78,14 @@ func steps1To5(text string) string {
 	return strings.TrimRight(strings.TrimPrefix(Normalize(text), "="), ".!?")
 }
 
+// WritesComma is whether a language, by its tag, writes the decimal comma, as the module format lists
+// the languages that do: Russian alone, by the first subtag in any case of letters. No language, the
+// empty tag, writes the point.
+func WritesComma(language string) bool {
+	primary, _, _ := strings.Cut(strings.ReplaceAll(language, "_", "-"), "-")
+	return strings.EqualFold(primary, "ru")
+}
+
 // Lowercase maps each character to its simple lowercase mapping, as unicode.ToLower does: a
 // character at a time, so that no context, such as a final sigma, counts.
 func Lowercase(runes []rune) []rune {

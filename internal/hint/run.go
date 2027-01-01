@@ -15,6 +15,7 @@ import (
 	"github.com/altnovatrail/tutor/internal/runner"
 	"github.com/altnovatrail/tutor/internal/sample"
 	"github.com/altnovatrail/tutor/internal/sheets"
+	"github.com/altnovatrail/tutor/internal/task"
 	"github.com/altnovatrail/tutor/provider"
 	"github.com/altnovatrail/tutor/words"
 )
@@ -88,11 +89,13 @@ type prepared struct {
 	check *leak.Check
 }
 
-// LeakTask is a task of a bank as the leak check reads it: its statement, one paragraph, one item
+// LeakTask is a task of a bank as the leak check reads it: its language, which is that of every bank
+// (task.Language), its statement, one paragraph, one item
 // whose answer slot checks a number, the key's value (reading.KeyOf), and its leak phrases. The
 // bank has no item text, line or options, so only the statement can show the key.
 func LeakTask(t *sample.Task) leak.Task {
 	return leak.Task{
+		Language:  string(task.Language),
 		Statement: []string{t.Statement},
 		Items:     []leak.Item{{Keys: []leak.Key{{Kind: leak.Number, Value: reading.KeyOf(t.Key)}}}},
 		Phrases:   t.Leaks,
@@ -191,7 +194,8 @@ func (s *step) Right() (string, error) {
 // crop in thousandths and the part of the markup it hits, its trap and its hint; and the hint
 // checked as api checks it before the tutor's words reach the device:
 // what the leak check finds in it, what it breaks of its form, and what the learner reads — the
-// hint, or the fallback text of the rung and why. An answer off the schema is a failure of the
+// hint, its decimals as its language writes them (words.DecimalComma), or the fallback text of the
+// rung and why. An answer off the schema is a failure of the
 // call, logged with the reader's error, and so is the learner's fallback. A call not asked has
 // none. The measures that code counts of the set of the words go with it: the questions
 // asked before that the hint repeats, what it takes up of a note at the side, and the words by
@@ -217,14 +221,15 @@ func (s *step) Record(o runner.Outcome) any {
 			rec.Place = &place
 		}
 	}
-	rec.LeakedKeys, rec.LeakedPhrases = s.sheet.check.Split(a.Hint)
+	said := words.DecimalComma(a.Hint, string(s.Lang))
+	rec.LeakedKeys, rec.LeakedPhrases = s.sheet.check.Split(said, string(s.Lang))
 	rec.Gendered = Gendered(a.Hint, s.Lang)
 	if k := s.kase; k != nil {
 		rec.Repeated = Repeated(a.Hint, k.Asked)
 		rec.NoteEcho = Echo(a.Hint, k.Note, s.known(k.Note)...)
 	}
 	// The hint is held to the form api holds hints to, the platform's limits (words.Hint).
-	for _, b := range words.Hint(a.Hint, string(s.Lang), s.sheet.Task.Statement) {
+	for _, b := range words.Hint(said, string(s.Lang), s.sheet.Task.Statement) {
 		rec.Form = append(rec.Form, string(b))
 	}
 	switch {
@@ -241,10 +246,10 @@ func (s *step) Record(o runner.Outcome) any {
 // the check. A hint the learner reads passed the check, and a fallback text holds no number and
 // none of the tasks' phrases, so it is nothing by construction: the record shows it is.
 func (s *step) shown(rec CallRecord, cause string) CallRecord {
-	rec.Fallback, rec.Shown = cause, rec.Hint
+	rec.Fallback, rec.Shown = cause, words.DecimalComma(rec.Hint, string(s.Lang))
 	if cause != "" {
 		rec.Shown = Fallback(s.Rung, s.Lang)
-		rec.ShownLeaks = s.sheet.check.Find(rec.Shown)
+		rec.ShownLeaks = s.sheet.check.Find(rec.Shown, string(s.Lang))
 	}
 	return rec
 }

@@ -1,0 +1,34 @@
+# A key of a choice and a leak phrase are found with either sign of a decimal in Russian, as a number
+# is: 1,5 раза in "1.5 раза", and the other way.
+language: ru
+task:
+  id: how-many-times
+  statement:
+    - text: Во сколько раз больше? Напиши ответ словами или числом.
+  canvas:
+    kind: handwriting_sheet
+  items:
+    - answer_slots:
+        - binding: anywhere
+          check:
+            kind: choice
+            options: ["1,5 раза", "2 раза"]
+            key: "1,5 раза"
+  solution:
+    - text: "6 : 4 = 1,5."
+  leak_phrases: ["в 1.5", "1, 5"]
+  skills:
+    primary: [decimals]
+  band: grade-6
+  difficulty: 1
+texts:
+  - text: "Больше в 1,5 раза."
+    leaks: ["1,5 раза", "в 1.5"]
+  - text: "Больше в 1.5 раза."
+    leaks: ["1,5 раза", "в 1.5"]
+  - text: "11,5 раза"
+    leaks: []
+  - text: "Номера 1, 5"
+    leaks: ["1, 5"]
+  - text: "Номера 1,5"
+    leaks: []

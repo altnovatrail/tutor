@@ -1,5 +1,5 @@
 // Package task gives each task of tutor's measurements, a task of a bank, solved on a sheet, the
-// task of spec's module format 0.3 it is, with its checks: formatv0.Task. module-kit takes a task
+// task of spec's module format it is, with its checks: formatv0.Task. module-kit takes a task
 // of the format alone: its open view and that view's digest, by which a sample of the eval protocol
 // names its task, and the verdicts on an observation, by which the runner gets the outcome and the
 // trap of the truth of a sample's markup. tutor's banks are not modules, and their files keep their
@@ -26,6 +26,10 @@ const (
 	Difficulty = 1
 )
 
+// Language is the language of the texts of every bank, which decides that a decimal on its sheets may
+// stand with a comma.
+const Language = formatv0.LanguageTag(sample.LangRussian)
+
 // File is a file of the measurement's tasks: the language of its texts, and its tasks in its order.
 type File struct {
 	Language formatv0.LanguageTag
@@ -49,7 +53,7 @@ func Read(data []byte) (*File, error) {
 	if err != nil {
 		return nil, err
 	}
-	f := &File{Language: formatv0.LanguageTag(sample.LangRussian)}
+	f := &File{Language: Language}
 	for i := range bank.Tasks {
 		if sample.KeyOf(bank.Tasks[i].Key) == "" {
 			return nil, fmt.Errorf("task %s: the key %q gives no number", bank.Tasks[i].ID, bank.Tasks[i].Key)

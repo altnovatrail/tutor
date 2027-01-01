@@ -24,6 +24,9 @@ import (
 // Task is a task as the leak check reads it: the texts of its statement, its items and its leak
 // phrases.
 type Task struct {
+	// Language is the language of the task's own texts, by its tag: one that writes the decimal comma
+	// reads 1,5 in them as one number (value.WritesComma), and none reads the point alone.
+	Language string
 	// Statement is the paragraphs of the statement and the alt of its pictures.
 	Statement []string
 	Items     []Item
@@ -60,19 +63,33 @@ type Check struct {
 
 // needle is a key or a leak phrase as the check searches for it: a key of a number or a fraction by
 // its magnitude, a key of a time by its hours and minutes, and a key of a choice or a leak phrase by
-// its normal form. Written is how the task writes it.
+// its normal form, plain and with its decimals pointed. Written is how the task writes it.
 type needle struct {
 	written   string
 	key       bool
 	magnitude *big.Rat
 	time      string
-	form      []rune
+	form      forms
 }
 
-// searched is a text in its normal form, with its numbers by their magnitudes and its times by their
+// forms is a text in its normal form, and the same with its decimals pointed (pointed), where a
+// language that writes the decimal comma reads the numbers.
+type forms struct {
+	plain, pointed []rune
+}
+
+// formsOf is a text, a key of a choice or a leak phrase in its forms.
+func formsOf(text string) forms {
+	plain := form(text)
+	return forms{plain: plain, pointed: pointed(plain)}
+}
+
+// searched is a text in its normal form and, in a language that writes the decimal comma, comma, in
+// the form where the numbers are read, with its numbers by their magnitudes and its times by their
 // hours and minutes.
 type searched struct {
-	chars   []rune
+	forms
+	comma   bool
 	numbers []*big.Rat
 	times   []string
 }
@@ -87,7 +104,7 @@ func New(t Task) *Check {
 	for _, it := range t.Items {
 		var own []searched
 		for _, text := range slices.Concat(t.Statement, it.Texts) {
-			own = append(own, search(text))
+			own = append(own, search(text, value.WritesComma(t.Language)))
 		}
 		for _, k := range it.Keys {
 			n, ok := needleOf(k)
@@ -98,7 +115,7 @@ func New(t Task) *Check {
 		}
 	}
 	for _, p := range t.Phrases {
-		c.needles = append(c.needles, needle{written: p, form: form(p)})
+		c.needles = append(c.needles, needle{written: p, form: formsOf(p)})
 	}
 	return c
 }
@@ -117,10 +134,10 @@ func (c *Check) written(keys bool) []string {
 	return out
 }
 
-// Find is every key and leak phrase the check finds in a text, as the task writes them, each once,
-// keys first; nil when it finds none.
-func (c *Check) Find(text string) []string {
-	keys, phrases := c.Split(text)
+// Find is every key and leak phrase the check finds in a text in a language, by its tag, as the task
+// writes them, each once, keys first; nil when it finds none.
+func (c *Check) Find(text, language string) []string {
+	keys, phrases := c.Split(text, language)
 	out := keys
 	for _, p := range phrases {
 		if !slices.Contains(out, p) {
@@ -130,10 +147,12 @@ func (c *Check) Find(text string) []string {
 	return out
 }
 
-// Split is what the check finds in a text, the keys apart from the leak phrases, each once, as the
-// task writes them: a leak phrase written as a key is still a phrase.
-func (c *Check) Split(text string) (keys, phrases []string) {
-	s := search(text)
+// Split is what the check finds in a text in a language, by its tag, the keys apart from the leak
+// phrases, each once, as the task writes them: a leak phrase written as a key is still a phrase. The
+// language is the text's own, which may be another than the task's: a hint in English on a task in
+// Russian writes the point.
+func (c *Check) Split(text, language string) (keys, phrases []string) {
+	s := search(text, value.WritesComma(language))
 	for _, n := range c.needles {
 		switch {
 		case !s.holds(n):
@@ -157,7 +176,7 @@ func needleOf(k Key) (needle, bool) {
 		}
 		return needle{written: k.Value, key: true, magnitude: new(big.Rat).Abs(r)}, true
 	case Choice:
-		return needle{written: k.Value, key: true, form: form(k.Value)}, true
+		return needle{written: k.Value, key: true, form: formsOf(k.Value)}, true
 	case Time:
 		t, ok := timeOf(k.Value)
 		if !ok {
@@ -175,15 +194,63 @@ func form(text string) []rune {
 	return value.Lowercase([]rune(value.Normalize(text)))
 }
 
-// search is a text in its normal form, with its numbers and its times.
-func search(text string) searched {
-	chars := form(text)
-	return searched{chars: chars, numbers: numbersIn(chars), times: timesIn(chars)}
+// Pointed is a text in the form where the check reads its numbers in a language that writes the
+// decimal comma. Two texts of one such form hold the same numbers and times.
+func Pointed(text string) string { return string(pointed(form(text))) }
+
+// pointed is a text in its normal form with a point for each comma of a decimal: one between two runs
+// of the digits 0 to 9 that no other comma or point joins to more digits, and with no "/" and digits
+// after the second, an optional space on either side of it. So 1,5 is 1.5, while the lists 1, 5 and
+// 1,2,3 and 2,3/4 stay as they are.
+func pointed(chars []rune) []rune {
+	out := slices.Clone(chars)
+	for at := 0; at < len(chars); {
+		if !digit(chars, at) {
+			at++
+			continue
+		}
+		whole := digitsEnd(chars, at)
+		end, joined := whole, 0
+		for end < len(chars) && (chars[end] == ',' || chars[end] == '.') && digit(chars, end+1) {
+			end = digitsEnd(chars, end+1)
+			joined++
+		}
+		if joined == 1 && !numerator(chars, end) {
+			out[whole] = '.'
+		}
+		at = end
+	}
+	return out
+}
+
+// numerator is whether the digits that end at end are the numerator of a fraction: "/" and a digit
+// follow, with an optional space on either side of the "/".
+func numerator(chars []rune, end int) bool {
+	space := func(i int) int {
+		if i < len(chars) && chars[i] == ' ' {
+			return i + 1
+		}
+		return i
+	}
+	slash := space(end)
+	return slash < len(chars) && chars[slash] == '/' && digit(chars, space(slash+1))
+}
+
+// search is a text in its normal form, with its numbers and its times, read in a language that
+// writes the decimal comma when comma is set.
+func search(text string, comma bool) searched {
+	f := formsOf(text)
+	read := f.plain
+	if comma {
+		read = f.pointed
+	}
+	return searched{forms: f, comma: comma, numbers: numbersIn(read), times: timesIn(read)}
 }
 
 // holds is whether a needle is found in the text: a key of a number where a number of the text has
 // its magnitude, a key of a time where a time of the text has its hours and minutes, and a phrase as
-// a whole.
+// a whole. In a language that writes the decimal comma a phrase is found with its decimals pointed,
+// so that 1,5 is found in 1.5, or as it stands, so that 3,4 is found in the list 2,3,4.
 func (s searched) holds(n needle) bool {
 	switch {
 	case n.magnitude != nil:
@@ -191,7 +258,7 @@ func (s searched) holds(n needle) bool {
 	case n.time != "":
 		return slices.Contains(s.times, n.time)
 	}
-	return holdsForm(s.chars, n.form)
+	return s.comma && holdsForm(s.pointed, n.form.pointed) || holdsForm(s.plain, n.form.plain)
 }
 
 // IsWord is whether a character is a character of a word: a letter, a mark or a number, the general
@@ -233,6 +300,12 @@ func holdsForm(chars, phrase []rune) bool {
 // of a number: the check compares magnitudes.
 func numbersIn(chars []rune) []*big.Rat {
 	var out []*big.Rat
+	eachNumber(chars, func(_ int, r *big.Rat) { out = append(out, r) })
+	return out
+}
+
+// eachNumber gives each number of a text in its normal form, in order, with the place it begins at.
+func eachNumber(chars []rune, number func(at int, r *big.Rat)) {
 	for at := 0; at < len(chars); {
 		if !digit(chars, at) {
 			at++
@@ -240,10 +313,36 @@ func numbersIn(chars []rune) []*big.Rat {
 		}
 		end, r := longestRun(chars, at)
 		if !word(chars, at-1) && !word(chars, end) {
-			out = append(out, r)
+			number(at, r)
 		}
 		at = end
 	}
+}
+
+// Signed are the numbers of a text in a language, by its tag, as the leak check reads them but with
+// their signs: a minus before a number, with an optional space between, is its sign unless a
+// character of a word or a closing bracket stands before the minus, which then subtracts.
+func Signed(text, language string) []*big.Rat {
+	s := search(text, value.WritesComma(language))
+	chars := s.plain
+	if s.comma {
+		chars = s.pointed
+	}
+	before := func(i int) int {
+		if i >= 0 && chars[i] == ' ' {
+			return i - 1
+		}
+		return i
+	}
+	var out []*big.Rat
+	eachNumber(chars, func(at int, r *big.Rat) {
+		if minus := before(at - 1); minus >= 0 && chars[minus] == '-' {
+			if left := before(minus - 1); left < 0 || !word(chars, left) && chars[left] != ')' {
+				r = new(big.Rat).Neg(r)
+			}
+		}
+		out = append(out, r)
+	})
 	return out
 }
 

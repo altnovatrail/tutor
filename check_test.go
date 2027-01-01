@@ -3,6 +3,7 @@ package tutor
 import (
 	"context"
 	"errors"
+	"slices"
 	"strings"
 	"testing"
 
@@ -221,5 +222,20 @@ func TestCheckPaperFails(t *testing.T) {
 	lib, m = cascadeOf(t, sureCheck, sureCheck, sureCheck)
 	if got := lib.CheckPaper(context.Background(), paperCheck(t)); got.Outcome.Kind != NotAdmitted || timesAsked(m) != [3]int{} {
 		t.Errorf("without its entry: %+v", got)
+	}
+}
+
+// In Russian the Check's words and rungs stand with the decimal comma, and one that names the hidden
+// answer with either sign is held back.
+func TestCheckPaperDecimalComma(t *testing.T) {
+	answer := checkAnswer("Откуда взялось 2.5?", []string{"Это 7.5?", "Это 7,5?", "Чему равно 0.5 от 5?"},
+		checkTask(1, checking.VerdictIncorrect, checking.ConfidenceHigh, "3,5", "7.5"), checkTask(2, checking.VerdictCorrect, checking.ConfidenceHigh, "7", "7"))
+	lib, _ := cascadeOf(t, answer, `{}`, `{}`)
+	c := paperCheck(t)
+	c.Language = "ru"
+	got := lib.CheckPaper(t.Context(), c)
+	want := []string{PaperFallback(1, "ru"), PaperFallback(2, "ru"), "Чему равно 0,5 от 5?"}
+	if got.Outcome.Kind != Answered || got.TutorWords != "Откуда взялось 2,5?" || !slices.Equal(got.Hints, want) || got.Slots[0].Read != "3,5" || got.Slots[0].Answer != "7.5" {
+		t.Errorf("checked %+v", got)
 	}
 }

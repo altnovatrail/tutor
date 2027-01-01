@@ -11,6 +11,7 @@ import (
 	"github.com/altnovatrail/tutor/admission"
 	"github.com/altnovatrail/tutor/internal/checking"
 	"github.com/altnovatrail/tutor/provider"
+	"github.com/altnovatrail/tutor/words"
 )
 
 // PaperCheck is a press of Check on a task from the learner's paper:
@@ -182,11 +183,12 @@ func sure(c *checking.Check) bool {
 	return true
 }
 
-// checked is the Check as the library gives it, its tutor's words and rungs held to the leak check:
+// checked is the Check as the library gives it, its tutor's words and rungs with their decimals as
+// the language writes them (words.DecimalComma) and held to the leak check:
 // the hidden answer of each task not yet correct is searched for, and what every slot read is the
 // learner's, so no leak.
 func checked(c *checking.Check, language string, out Outcome) PaperChecked {
-	got := PaperChecked{TutorWords: c.TutorWords, Outcome: out}
+	got := PaperChecked{TutorWords: words.DecimalComma(c.TutorWords, language), Outcome: out}
 	var tasks []PaperWordsTask
 	for _, s := range c.Slots {
 		slot := SlotChecked{Task: s.Task, Verdict: s.Verdict, Confidence: s.Confidence, Read: s.Read, ReadBox: s.ReadBox,
@@ -201,11 +203,12 @@ func checked(c *checking.Check, language string, out Outcome) PaperChecked {
 		}
 		tasks = append(tasks, task)
 	}
-	if leaks(got.TutorWords, tasks) {
+	if leaks(got.TutorWords, language, tasks) {
 		got.TutorWords = ""
 	}
 	for i, h := range c.Hints {
-		if strings.TrimSpace(h) == "" || leaks(h, tasks) {
+		h = words.DecimalComma(h, language)
+		if strings.TrimSpace(h) == "" || leaks(h, language, tasks) {
 			h = PaperFallback(i+1, language)
 		}
 		got.Hints = append(got.Hints, h)

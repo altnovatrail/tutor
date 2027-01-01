@@ -235,6 +235,13 @@ func TestChecked(t *testing.T) {
 			t.Errorf("%s: logged %+v", c.name, rec)
 		}
 	}
+	// A decimal reaches a Russian reader with a comma, and the record keeps the model's own words.
+	if rec := ru1.Record(answer("Начало верное. Откуда взялось 1.5?")).(hint.CallRecord); rec.Fallback != "" || rec.Shown != "Начало верное. Откуда взялось 1,5?" || rec.Hint != "Начало верное. Откуда взялось 1.5?" {
+		t.Errorf("a decimal in Russian is logged %+v", rec)
+	}
+	if rec := en3.Record(answer("Good start. Where is 1.5 from?")).(hint.CallRecord); rec.Shown != rec.Hint || rec.Fallback != "" {
+		t.Errorf("a decimal in English is logged %+v", rec)
+	}
 	if rec := ru1.Record(runner.Outcome{NotAsked: true, Error: "no request"}).(hint.CallRecord); rec.Fallback != "" || rec.Shown != "" {
 		t.Errorf("a call not asked is logged %+v", rec)
 	}

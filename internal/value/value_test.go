@@ -60,3 +60,13 @@ func TestUnicode(t *testing.T) {
 		t.Errorf("the tables of NFKC are of Unicode %s", norm.Version)
 	}
 }
+
+// Russian alone writes the decimal comma, by the first subtag of its tag in any case; no language
+// writes the point.
+func TestWritesComma(t *testing.T) {
+	for tag, want := range map[string]bool{"ru": true, "RU": true, "ru-RU": true, "ru_RU": true, "ru-Latn": true, "": false, "en": false, "uk": false, "rue": false, "de-RU": false} {
+		if got := value.WritesComma(tag); got != want {
+			t.Errorf("WritesComma(%q) = %t", tag, got)
+		}
+	}
+}

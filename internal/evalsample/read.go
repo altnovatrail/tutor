@@ -14,6 +14,7 @@ import (
 	"github.com/altnovatrail/tutor/internal/protocol"
 	"github.com/altnovatrail/tutor/internal/render"
 	"github.com/altnovatrail/tutor/internal/sample"
+	"github.com/altnovatrail/tutor/internal/task"
 )
 
 // Refusal is why the runner refuses a sample, by the protocol's reasons that its report names
@@ -226,7 +227,7 @@ func outcomeOf(ft formatv0.Task, m *evalv1.Markup) (sample.Outcome, []verdict.It
 	if err := observation.Validate(ft.Items, m.GetTruth()); err != nil {
 		return "", nil, refuse(evalv1.Refusal_REFUSAL_INVALID, "its truth is no valid observation of its task %s", ft.ID)
 	}
-	items, err := observation.Verdicts(ctx, ft.Items, m.GetTruth(), nil)
+	items, err := observation.VerdictsIn(ctx, ft.Items, task.Language, m.GetTruth(), nil)
 	if err != nil || len(items) != 1 || len(items[0].Slots) != 1 {
 		return "", nil, refuse(evalv1.Refusal_REFUSAL_INVALID, "its truth gets no verdict of its task %s", ft.ID)
 	}

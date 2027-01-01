@@ -9,6 +9,7 @@ import (
 
 	"github.com/altnovatrail/tutor/internal/letter"
 	"github.com/altnovatrail/tutor/provider"
+	"github.com/altnovatrail/tutor/words"
 )
 
 // LetterRequest is a call of the portrait's letter: three paragraphs on a learner's last 28 days,
@@ -284,7 +285,7 @@ func (t *Tutor) WriteLetter(ctx context.Context, r LetterRequest) LetterAnswer {
 		var l letter.Letter
 		var breaches []string
 		if l, breaches = letter.Check(ans, p); len(breaches) == 0 {
-			return LetterAnswer{Paragraphs: piecesOf(l), Books: booksOf(l), HardSkill: l.Hard, Outcome: out}
+			return LetterAnswer{Paragraphs: piecesOf(l, r.Language), Books: booksOf(l, r.Language), HardSkill: l.Hard, Outcome: out}
 		}
 		err = errors.New("letter: the letter breaks its form: " + strings.Join(breaches, "; "))
 	}
@@ -292,12 +293,16 @@ func (t *Tutor) WriteLetter(ctx context.Context, r LetterRequest) LetterAnswer {
 	return LetterAnswer{Outcome: out}
 }
 
-// piecesOf are the paragraphs of a letter as the answer gives them.
-func piecesOf(l letter.Letter) [][]LetterPiece {
+// piecesOf are the paragraphs of a letter in a language as the answer gives them: the model's words
+// with their decimals as the language writes them (words.DecimalComma), and a name as it is.
+func piecesOf(l letter.Letter, language string) [][]LetterPiece {
 	out := make([][]LetterPiece, 0, len(l.Paragraphs))
 	for _, para := range l.Paragraphs {
 		ps := make([]LetterPiece, 0, len(para))
 		for _, n := range para {
+			if n.Skill == "" && n.Area == "" {
+				n.Text = words.DecimalComma(n.Text, language)
+			}
 			ps = append(ps, LetterPiece(n))
 		}
 		out = append(out, ps)
@@ -305,11 +310,11 @@ func piecesOf(l letter.Letter) [][]LetterPiece {
 	return out
 }
 
-// booksOf are the books a letter offers as the answer gives them.
-func booksOf(l letter.Letter) []LetterBook {
+// booksOf are the books a letter in a language offers as the answer gives them.
+func booksOf(l letter.Letter, language string) []LetterBook {
 	var out []LetterBook
 	for _, o := range l.Books {
-		out = append(out, LetterBook{Module: o.Book.Module, Title: o.Book.Title, Author: o.Book.Author, Why: o.Why})
+		out = append(out, LetterBook{Module: o.Book.Module, Title: o.Book.Title, Author: o.Book.Author, Why: words.DecimalComma(o.Why, language)})
 	}
 	return out
 }

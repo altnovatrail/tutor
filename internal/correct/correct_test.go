@@ -378,6 +378,9 @@ func TestRecord(t *testing.T) {
 	if rec := record(answer("Ответ " + key + " найден верно. Какой приём помог?")); rec.Withheld != correct.WithheldLeak || rec.Shown != "" || len(rec.LeakedKeys) == 0 {
 		t.Errorf("the key in the words: %+v", rec)
 	}
+	if rec := record(answer("Отрезок 1.5 найден верно. Какой приём помог?")); rec.Shown != "Отрезок 1,5 найден верно. Какой приём помог?" || rec.Words != "Отрезок 1.5 найден верно. Какой приём помог?" {
+		t.Errorf("a decimal in Russian: %+v", rec)
+	}
 	if rec := record(answer("Какой приём помог? Здесь всё верно.")); rec.Withheld != correct.WithheldForm || !slices.Equal(rec.Form, []string{string(words.Last)}) {
 		t.Errorf("the question not last: %+v", rec)
 	}

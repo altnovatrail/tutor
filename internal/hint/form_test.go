@@ -77,7 +77,7 @@ func TestFallback(t *testing.T) {
 				t.Errorf("the fallback of rung %d in %s breaks %v", rung, lang, form)
 			}
 			for i := range tasks {
-				if found := leak.New(hint.LeakTask(&tasks[i])).Find(text); found != nil {
+				if found := leak.New(hint.LeakTask(&tasks[i])).Find(text, string(lang)); found != nil {
 					t.Errorf("the fallback of rung %d in %s gives %v of %s away", rung, lang, found, tasks[i].ID)
 				}
 			}
@@ -115,11 +115,19 @@ func TestLeakTask(t *testing.T) {
 		t.Errorf("the keys the statements show are of %v", freed)
 	}
 	rabbits := &sample.Task{Statement: "Во дворе гуляют куры и кролики. У них вместе 5 голов и 14 ног. Сколько во дворе кроликов?", Key: "2", Leaks: []string{"на 2 ноги больше"}}
-	if got := leak.New(hint.LeakTask(rabbits)).Find("Сколько ног у курицы — 2 или 4?"); !slices.Equal(got, []string{"2"}) {
+	if got := leak.New(hint.LeakTask(rabbits)).Find("Сколько ног у курицы — 2 или 4?", "ru"); !slices.Equal(got, []string{"2"}) {
 		t.Errorf("the rabbits give %v away", got)
 	}
+	half := leak.New(hint.LeakTask(&sample.Task{Statement: "Раздели 3 на 2.", Key: "1.5"}))
+	five := leak.New(hint.LeakTask(&sample.Task{Statement: "Раздели 10 на 2.", Key: "5"}))
+	if got := half.Find("Не 1,5 ли это?", "ru"); !slices.Equal(got, []string{"1.5"}) {
+		t.Errorf("1,5 gives %v away of the key 1.5", got)
+	}
+	if got := five.Find("Не 1,5 ли это?", "ru"); got != nil {
+		t.Errorf("1,5 gives %v away of the key 5", got)
+	}
 	equation := &sample.Task{Statement: "Реши уравнение 3x + 1 = 7.", Key: "x = 2"}
-	if got := leak.New(hint.LeakTask(equation)).Find("Значит, x = 2?"); !slices.Equal(got, []string{"2"}) {
+	if got := leak.New(hint.LeakTask(equation)).Find("Значит, x = 2?", "ru"); !slices.Equal(got, []string{"2"}) {
 		t.Errorf("the equation gives %v away", got)
 	}
 }

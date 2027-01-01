@@ -130,6 +130,8 @@ func TestPaperBreach(t *testing.T) {
 		{"Will you keep 111?", BreachLeak, []PaperWordsTask{{Answer: "111", Read: "111 and 112"}}},
 		{"Will you keep 4/9?", BreachLeak, []PaperWordsTask{{Answer: "4/9", Read: "4/9; 4/18"}}},
 		{"Will you keep 112?", "", []PaperWordsTask{{Answer: "111", Read: "111 and 112"}}},
+		{"Will you keep 4/9?", BreachLeak, []PaperWordsTask{{Answer: "4/9", Read: "4 / 9; 4/18"}}},
+		{"Will you keep -5?", BreachLeak, []PaperWordsTask{{Answer: "-5", Read: "5; -5"}}},
 		{"Is 0.5 in lowest terms?", "", []PaperWordsTask{{Answer: "1/2", Read: "0.5 = 1/2"}}},
 		{"Is 111 what you wrote?", "", []PaperWordsTask{{Answer: "111", Read: "111"}, {Answer: "7", Read: "8 and 9"}}},
 		{"Are both 2 and 5 there?", "", []PaperWordsTask{{Answer: "2 and 5", Read: "2, 5, 6"}}},
@@ -146,6 +148,45 @@ func TestPaperBreach(t *testing.T) {
 	printed := []PaperWordsTask{{Statement: "Which is 7: 5 + 2 or 5 + 3?", Answer: "7"}}
 	if got := PaperBreach("Which sum gives 7?", "en", printed); got != "" {
 		t.Errorf("a printed answer: %q", got)
+	}
+}
+
+// In Russian 1,5 is the answer 1.5 and not its digits, in the words, in the model's answer, in what
+// the learner wrote and in the statement, and a list with its space is its numbers.
+func TestPaperBreachDecimalComma(t *testing.T) {
+	half, five := []PaperWordsTask{{Answer: "1,5 м"}}, []PaperWordsTask{{Answer: "5"}}
+	for _, c := range []struct {
+		text, language, want string
+		tasks                []PaperWordsTask
+	}{
+		{"Это не 1,5 метра?", "ru", BreachLeak, half},
+		{"Это не 1.5 метра?", "ru-RU", BreachLeak, half},
+		{"Это не 1,5 метра?", "ru_RU", BreachLeak, half},
+		{"Это не 3/2 метра?", "ru", BreachLeak, []PaperWordsTask{{Answer: "1.5"}}},
+		{"Это не 5 метров?", "ru", "", half},
+		{"Откуда взялось 2,5?", "ru", "", five},
+		{"Что больше: 2, 5?", "ru", BreachLeak, five},
+		{"Is 2,5 a list?", "en", BreachLeak, five},
+		{"Почему 1,5?", "ru", "", []PaperWordsTask{{Answer: "1.5", Read: "1,5"}}},
+		{"Почему 1,5?", "ru", "", []PaperWordsTask{{Statement: "Что больше: 1,5 или 2?", Answer: "1.5"}}},
+		// A page in English groups the thousands, whatever language the words are in.
+		{"Это не 12 500?", "ru", BreachLeak, []PaperWordsTask{{Answer: "12,500"}}},
+		{"Это не 12,5?", "ru", BreachLeak, []PaperWordsTask{{Answer: "12,500"}}},
+		{"Почему 12 500?", "ru", "", []PaperWordsTask{{Answer: "0,125"}}},
+		{"Оставишь 1,5?", "ru", BreachLeak, []PaperWordsTask{{Answer: "1.5", Read: "1,5; 2"}}},
+	} {
+		if got := PaperBreach(c.text, c.language, c.tasks); got != c.want {
+			t.Errorf("%q in %s: %q, not %q", c.text, c.language, got, c.want)
+		}
+	}
+}
+
+// The words on a task from paper reach a Russian reader with the decimal comma.
+func TestPaperWordsDecimalComma(t *testing.T) {
+	lib, _ := cascadeOf(t, `{"hint": "Откуда взялось 2.5?"}`, `{}`, `{}`)
+	got := lib.PaperWords(t.Context(), PaperWordsRequest{Route: platform, Ask: PaperAgain, Tasks: []PaperWordsTask{{Statement: "5 : 2 · 4", Answer: "10"}}, Task: 1, Rung: 1, Language: "ru", Style: "s"})
+	if got.Outcome.Kind != Answered || got.Question != "Откуда взялось 2,5?" {
+		t.Errorf("the words are %+v", got)
 	}
 }
 
