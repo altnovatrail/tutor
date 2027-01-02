@@ -5,7 +5,7 @@ go 1.27.0
 toolchain go1.27.4
 
 require (
-	github.com/altnovatrail/module-kit v0.8.0
+	github.com/altnovatrail/module-kit v0.10.0
 	github.com/altnovatrail/spec v0.39.0
 	github.com/altnovatrail/spec/contracts v0.39.0
 	github.com/anthropics/anthropic-sdk-go v1.84.0
