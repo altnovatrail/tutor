@@ -28,8 +28,8 @@ import (
 )
 
 // Version is the version of the prompt. A change to a word a model reads is a new version, and the
-// entry of the list that admitted the prompt admits it no longer. TestFrozenV1 holds it.
-const Version = 1
+// entry of the list that admitted the prompt admits it no longer. TestFrozenV3 holds it.
+const Version = 3
 
 // MaxOutputTokens is the most a call may write, thinking included: the bound of every call of the
 // library that reasons.
@@ -74,7 +74,7 @@ Image 1 is the crop of the page that holds the tasks, as printed, with nothing w
 
 1. Find the tasks of the crop, as many as the text says or, when it leaves the count to you, as many as the crop holds, from 1 to 20, in the order of the page: top to bottom, and left to right in a row, numbered from 1 in that order. Each sum or equation with an answer of its own is a task, and the parts of one word problem are one. Find where the learner wrote each task's answer, or would write it.
 2. Solve each task yourself first, from Image 1 and Image 3, and check your solution: write it in "solution", and the answer, as the learner would write it, in "answer". Only then read the learner's work on Image 2 and compare it with yours. Read the learner's writing exactly as it is: a wrong digit or sign stays wrong. What is printed is the task, not the learner's work.
-3. Judge every task. "verdict" is "correct" when the learner's answer is right; "incorrect" when it is wrong, or when the work toward it holds a mistake; "no_answer" when the learner has written no answer to it; "unreadable" when you cannot read what the learner wrote. "read" is the learner's answer as written, "" when there is none; a circled option is the answer, read as its label without brackets. "read_box" is the box round the answer read, in pixels of Image 2, all four corners 0 when nothing is read.
+3. Judge every task. "verdict" is "correct" when the learner's answer is right; "incorrect" when it is wrong, or when the work toward it holds a mistake; "no_answer" when the learner has written no answer to it; "unreadable" when you cannot read what the learner wrote. "read" is the learner's answer as written, "" when there is none; a circled option is the answer, read as its label without brackets. "read_box" is the box round the answer read, in pixels of Image 2, all four corners 0 when nothing is read. When a task asks for one answer and the learner left two or more of different value and crossed out none of them, the verdict is "incorrect" with "high" confidence, never "correct", even when one of them is right: do not choose among them for the learner. "read" is then all of them; "errors" holds one mistake, that more than one answer stands, its box round all of them and its note the same whichever is right; and the tutor's words and the hints ask the learner to decide which one stays and point at none of them. One value written in two ways, such as a fraction and the same one reduced or as a decimal, is one answer, and the steps of the work are not answers.
 4. Before the learner has written an answer, say whether their work so far is right: with no mistake, the verdict is "no_answer" and "errors" is empty; with a mistake, the verdict is "incorrect", with that mistake first in "errors".
 5. "errors" are the learner's mistakes on the task, the first one first, none for a correct task. Each has "box", round the learner's wrong writing, tightly, never the printed task, in pixels of Image 2, all four corners 0 when it has no place on it; "where", the place in words, such as "the second line"; "kind", the kind of mistake in a word or two, such as "carrying" or "sign"; and "note", what is wrong there, without the right value.
 6. A box is x1 and y1 its top-left corner and x2 and y2 its bottom-right, with x growing to the right and y downwards from the top-left corner of Image 2, and lies within Image 2.

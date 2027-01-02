@@ -17,9 +17,10 @@ import (
 const vectors = "testdata/leaks"
 
 // vector is a vector file: a task, as much of it as the leak check reads, and the texts searched,
-// each with what the check finds in it.
+// each with what the check finds in it, in the language of both, none when the file names none.
 type vector struct {
-	Task struct {
+	Language string `yaml:"language"`
+	Task     struct {
 		Statement []struct {
 			Text string `yaml:"text"`
 			Alt  string `yaml:"alt"`
@@ -54,7 +55,7 @@ type check struct {
 // for each item its text, the options of its answer slots bound choice, every string of the scene of the task's widget, which the widget may draw, and the keys of
 // its checks.
 func (v *vector) task() Task {
-	var t Task
+	t := Task{Language: v.Language}
 	for _, p := range v.Task.Statement {
 		for _, text := range []string{p.Text, p.Alt} {
 			if text != "" {
@@ -105,7 +106,7 @@ func stringsOf(value any) []string {
 // Every text of every vector gives what the vector says the check finds in it, in any order.
 func TestVectors(t *testing.T) {
 	paths, err := filepath.Glob(filepath.Join(vectors, "*.yaml"))
-	if err != nil || len(paths) != 20 {
+	if err != nil || len(paths) != 24 {
 		t.Fatalf("the vectors are %v, %v", paths, err)
 	}
 	texts := 0
@@ -121,14 +122,14 @@ func TestVectors(t *testing.T) {
 		c := New(v.task())
 		for _, want := range v.Texts {
 			texts++
-			got := c.Find(want.Text)
+			got := c.Find(want.Text, v.Language)
 			if !sameSet(got, want.Leaks) {
 				t.Errorf("%s, %q: found %q, want %q", filepath.Base(path), want.Text, got, want.Leaks)
 			}
 		}
 	}
-	if texts != 97 {
-		t.Errorf("the vectors hold %d texts, want 97", texts)
+	if texts != 133 {
+		t.Errorf("the vectors hold %d texts, want 133", texts)
 	}
 }
 
@@ -255,7 +256,7 @@ func TestPhrases(t *testing.T) {
 		{"anything", "", false},
 		{"на 2  ноги больше", "на 2 ноги больше", true},
 	} {
-		if got := holdsForm(form(c.text), form(c.phrase)); got != c.want {
+		if got := search(c.text, false).holds(needle{form: formsOf(c.phrase)}); got != c.want {
 			t.Errorf("%q in %q: %v", c.phrase, c.text, got)
 		}
 	}
@@ -310,32 +311,100 @@ func TestFind(t *testing.T) {
 		{anywhere(Key{Number, "8"}, Key{Number, "8"}), "Two keys of 8: 8.", []string{"8"}},
 		{anywhere(Key{Choice, "odd"}), "It is odd.", []string{"odd"}},
 	} {
-		if got := New(c.task).Find(c.text); !slices.Equal(got, c.want) {
+		if got := New(c.task).Find(c.text, ""); !slices.Equal(got, c.want) {
 			t.Errorf("%q: %q, want %q", c.text, got, c.want)
 		}
 	}
 	// A leak phrase written as a key is a phrase, and Find gives it once.
 	five := Task{Statement: []string{"Every 5 m."}, Items: []Item{{Keys: []Key{{Number, "5"}}}}, Phrases: []string{"5"}}
 	c := New(five)
-	keys, phrases := c.Split("It is 5.")
-	if c.Keys() != nil || !slices.Equal(c.Phrases(), []string{"5"}) || keys != nil || !slices.Equal(phrases, []string{"5"}) || !slices.Equal(c.Find("5"), []string{"5"}) {
+	keys, phrases := c.Split("It is 5.", "en")
+	if c.Keys() != nil || !slices.Equal(c.Phrases(), []string{"5"}) || keys != nil || !slices.Equal(phrases, []string{"5"}) || !slices.Equal(c.Find("5", "en"), []string{"5"}) {
 		t.Errorf("the key 5 that the statement shows and the phrase 5: %v %v, %v %v", c.Keys(), c.Phrases(), keys, phrases)
 	}
 	both := New(Task{Items: []Item{{Keys: []Key{{Number, "8"}}}}, Phrases: []string{"8"}})
-	if got := both.Find("8"); !slices.Equal(got, []string{"8"}) {
+	if got := both.Find("8", ""); !slices.Equal(got, []string{"8"}) {
 		t.Errorf("the key 8 and the phrase 8 give %v", got)
+	}
+}
+
+// The language of the task reads its own texts, and that of a text the text: a statement in Russian
+// shows 1.5 with the comma, and a hint on it in English gives 1 and 5 away in "1,5" and not 1.5.
+func TestLanguages(t *testing.T) {
+	task := func(language, statement string) Task {
+		var items []Item
+		for _, k := range []string{"1.5", "5"} {
+			items = append(items, Item{Keys: []Key{{Number, k}}})
+		}
+		return Task{Language: language, Statement: []string{statement}, Items: items, Phrases: []string{"v 3,4"}}
+	}
+	for _, c := range []struct {
+		task           Task
+		text, language string
+		want           []string
+	}{
+		{task("ru", "Лента."), "Длина 1,5 м", "ru", []string{"1.5"}},
+		{task("ru", "Лента."), "Длина 1,5 м", "ru-RU", []string{"1.5"}},
+		{task("ru", "Лента."), "It is 1,5 m", "en", []string{"5"}},
+		{task("ru", "Лента."), "It is 1.5 m", "en", []string{"1.5"}},
+		{task("ru", "Лента 1,5 м."), "Длина 1,5 м, их 5", "ru", []string{"5"}},
+		{task("", "A ribbon of 1,5 m."), "1,5, and 1.5", "en", []string{"1.5"}},
+		{task("ru", "Лента."), "V 3.4", "ru", []string{"v 3,4"}},
+		{task("ru", "Лента."), "v 3.4", "en", nil},
+	} {
+		if got := New(c.task).Find(c.text, c.language); !slices.Equal(got, c.want) {
+			t.Errorf("%q in %q, of a task in %q: %q, want %q", c.text, c.language, c.task.Language, got, c.want)
+		}
+	}
+}
+
+// A minus is the sign of the number after it, and subtracts where a number, a word or a closing
+// bracket stands before it.
+func TestSigned(t *testing.T) {
+	for _, c := range []struct {
+		text, language string
+		want           []string
+	}{
+		{"5; -5", "en", []string{"5", "-5"}},
+		{"−1,5", "ru", []string{"-3/2"}},
+		{"−1,5", "en", []string{"-1", "5"}},
+		{"x = - 4 / 8", "", []string{"-1/2"}},
+		{"-", "", nil},
+		{"7-5, 7 - 5, x-5 and (2)-5", "", []string{"7", "5", "7", "5", "5", "2", "5"}},
+	} {
+		var got []string
+		for _, r := range Signed(c.text, c.language) {
+			got = append(got, r.RatString())
+		}
+		if !slices.Equal(got, c.want) {
+			t.Errorf("Signed(%q, %q) = %q, want %q", c.text, c.language, got, c.want)
+		}
+	}
+}
+
+// The edges of the form in which the numbers of a text with a decimal comma are read.
+func TestPointed(t *testing.T) {
+	for text, want := range map[string]string{
+		"1,5": "1.5", "１，５": "1.5", "1, 5": "1, 5", "1,": "1,", ",5": ",5", "1,2,3": "1,2,3", "1,5.7": "1,5.7", "1.5,7": "1.5,7",
+		"2,3/4": "2,3/4", "2,3 / 4": "2,3 / 4", "2,3 ⁄ 4": "2,3 / 4", "2,3/": "2.3/", "2,3 /x": "2.3 /x", "2,3 ": "2.3", "2,3 м": "2.3 м",
+		"Их 5,и 10,25": "их 5,и 10.25", "": "",
+	} {
+		if got := Pointed(text); got != want {
+			t.Errorf("Pointed(%q) = %q, want %q", text, got, want)
+		}
 	}
 }
 
 func Example() {
 	c := New(Task{
+		Language:  "ru",
 		Statement: []string{"Во дворе гуляют куры и кролики. У них вместе 5 голов и 14 ног. Сколько во дворе кроликов?"},
 		Items:     []Item{{Keys: []Key{{Number, "2"}}}},
 		Phrases:   []string{"на 2 ноги больше", "two more legs"},
 	})
-	fmt.Println(c.Find("Кроликов 2."))
-	fmt.Println(c.Find("У кролика на 2 ноги больше, чем у курицы?"))
-	fmt.Println(c.Find("Сколько ног у курицы?"))
+	fmt.Println(c.Find("Кроликов 2.", "ru"))
+	fmt.Println(c.Find("У кролика на 2 ноги больше, чем у курицы?", "ru"))
+	fmt.Println(c.Find("Сколько ног у курицы?", "ru"))
 	// Output:
 	// [2]
 	// [2 на 2 ноги больше]

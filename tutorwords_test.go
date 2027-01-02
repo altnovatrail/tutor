@@ -236,3 +236,17 @@ func TestWordsHintSameModel(t *testing.T) {
 		}
 	}
 }
+
+// The words reach a Russian reader with the decimal comma, and an English one as the model wrote
+// them.
+func TestWordsDecimalComma(t *testing.T) {
+	withWords(t, admissionv0.CapabilitySolutionAnalysis, admissionv0.CapabilityHint)
+	for language, want := range map[string]string{"ru": "Откуда взялось 1,5?", "en": "Откуда взялось 1.5?"} {
+		lib, _ := tutorOf(t, `{"box": null, "trap": null, "hint": "Откуда взялось 1.5?"}`)
+		w := wordsOf(nil)
+		w.Language = language
+		if got := lib.Words(t.Context(), w); got.Outcome.Kind != Answered || got.Question != want {
+			t.Errorf("%s: %+v", language, got)
+		}
+	}
+}

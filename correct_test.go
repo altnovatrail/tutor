@@ -142,7 +142,7 @@ func TestCorrectAnswerWordsCall(t *testing.T) {
 		t.Errorf("ChooseCall(CallCorrect) = %+v, %+v, %v", e, a, err)
 	}
 	maxIn := float64(24000 + 147*147)
-	if p, a, err := lib.Price(CallCorrect, platform); err != nil || !a.Admitted || !p.Expected || !near(p.ExpectedUSD, (1370*4+61*20)/1e6) || !p.Worst || !near(p.WorstUSD, (maxIn*5+16000*20)/1e6) {
+	if p, a, err := lib.Price(CallCorrect, platform); err != nil || !a.Admitted || !p.Expected || !near(p.ExpectedUSD, (1459*4+51*20)/1e6) || !p.Worst || !near(p.WorstUSD, (maxIn*5+16000*20)/1e6) {
 		t.Errorf("Price(CallCorrect) = %+v, %+v, %v", p, a, err)
 	}
 	admission.Admitted = slices.DeleteFunc(slices.Clone(admission.Admitted), func(e admission.Entry) bool {
@@ -150,5 +150,16 @@ func TestCorrectAnswerWordsCall(t *testing.T) {
 	})
 	if got, err := lib.CheckKey(context.Background(), ownRoute); got != KeyAccepted || err != nil || opus.checked != 1 || haiku.checked != 0 {
 		t.Errorf("CheckKey: %v, %v; checked %d and %d", got, err, opus.checked, haiku.checked)
+	}
+}
+
+// The words after a correct answer reach a Russian reader with the decimal comma.
+func TestCorrectAnswerWordsDecimalComma(t *testing.T) {
+	withCorrect(t, correct.Fingerprint())
+	lib, _ := tutorOf(t, `{"words": "Отрезок 1.5 найден верно. Какой рисунок помог?"}`)
+	c := correctOf(nil)
+	c.Language = "ru"
+	if got := lib.CorrectAnswerWords(t.Context(), c); got.Outcome.Kind != Answered || got.Words != "Отрезок 1,5 найден верно. Какой рисунок помог?" {
+		t.Errorf("the words are %+v", got)
 	}
 }

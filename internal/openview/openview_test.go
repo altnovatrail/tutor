@@ -21,6 +21,7 @@ import (
 	"github.com/altnovatrail/tutor/internal/openview"
 	"github.com/altnovatrail/tutor/internal/reading"
 	"github.com/altnovatrail/tutor/internal/sample"
+	"github.com/altnovatrail/tutor/internal/task"
 )
 
 // The root of the repository, the files the open views are built from, as just open-tasks builds
@@ -120,24 +121,24 @@ func TestReadRefuses(t *testing.T) {
 	}
 }
 
-// The file names the module format 0.11, which spec defines, and Read refuses the same
-// file naming 0.10: a v0 reader reads only the current version.
+// The file names the module format 0.13, which spec defines, and Read refuses the same
+// file naming 0.12: a v0 reader reads only the current version.
 func TestModuleFormatVersion(t *testing.T) {
 	good := string(readRoot(t, committed))
 	f, err := openview.Read([]byte(good))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if f.ModuleFormatVersion != "0.11" {
-		t.Fatalf("the file names the module format %s, not 0.11", f.ModuleFormatVersion)
+	if f.ModuleFormatVersion != "0.13" {
+		t.Fatalf("the file names the module format %s, not 0.13", f.ModuleFormatVersion)
 	}
-	old := strings.Replace(good, `"module_format_version": "0.11",`, `"module_format_version": "0.10",`, 1)
+	old := strings.Replace(good, `"module_format_version": "0.13",`, `"module_format_version": "0.12",`, 1)
 	if old == good {
-		t.Fatal("no module format version 0.11 in the file")
+		t.Fatal("no module format version 0.13 in the file")
 	}
 	_, err = openview.Read([]byte(old))
 	if err == nil || !strings.Contains(err.Error(), "module_format_version") {
-		t.Errorf("the file of the module format 0.10: %v", err)
+		t.Errorf("the file of the module format 0.12: %v", err)
 	}
 }
 
@@ -301,12 +302,12 @@ func found(v *open.Task, s source) []string {
 	shown := strings.Join(s.shown, "\n")
 	var phrases []string
 	for _, p := range s.phrases {
-		if strings.TrimSpace(p) != "" && len(leak.New(leak.Task{Phrases: []string{p}}).Find(shown)) == 0 {
+		if strings.TrimSpace(p) != "" && len(leak.New(leak.Task{Phrases: []string{p}}).Find(shown, string(task.Language))) == 0 {
 			phrases = append(phrases, p)
 		}
 	}
-	c := leak.New(leak.Task{Statement: s.shown, Items: []leak.Item{{Keys: s.numbers}}, Phrases: phrases})
-	return c.Find(strings.Join(texts(v), "\n"))
+	c := leak.New(leak.Task{Language: string(task.Language), Statement: s.shown, Items: []leak.Item{{Keys: s.numbers}}, Phrases: phrases})
+	return c.Find(strings.Join(texts(v), "\n"), string(task.Language))
 }
 
 // No open view shows what is closed: no key, solution, trap, leak phrase or false key of a bank's

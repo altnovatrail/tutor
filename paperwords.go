@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"regexp"
 	"slices"
 	"strings"
 	"unicode/utf8"
@@ -16,6 +17,7 @@ import (
 	"github.com/altnovatrail/module-kit/paper"
 
 	"github.com/altnovatrail/tutor/internal/hint"
+	signs "github.com/altnovatrail/tutor/internal/leak"
 	"github.com/altnovatrail/tutor/internal/paperwords"
 	"github.com/altnovatrail/tutor/internal/sample"
 	"github.com/altnovatrail/tutor/provider"
@@ -80,9 +82,10 @@ type PaperWordsRequest struct {
 
 // PaperWords asks the admitted models of the words of a task from paper (CallPaperHint), one at a
 // time, a later one only when the one before failed, answered off the schema or its words broke the
-// checks of PaperBreach. The answer is the tutor's question, the last model's that answered, whether
-// or not its words passed. A request of another kind, with no style or no task, and a question with
-// no words, fails before any call; an answer off the schema fails the call.
+// checks of PaperBreach. The answer is the tutor's question, the last model's that answered, its
+// decimals as the language writes them (words.DecimalComma), whether or not its words passed. A
+// request of another kind, with no style or no task, and a question with no words, fails before any
+// call; an answer off the schema fails the call.
 func (t *Tutor) PaperWords(ctx context.Context, w PaperWordsRequest) WordsAnswer {
 	fail := func(err error) WordsAnswer { return WordsAnswer{Outcome: Outcome{Kind: Failed, Err: err}} }
 	switch {
@@ -126,7 +129,7 @@ func (t *Tutor) PaperWords(ctx context.Context, w PaperWordsRequest) WordsAnswer
 			out.Kind, out.Err = Failed, fmt.Errorf("tutor: %s: %w", cl.model.Name(), err)
 			return "", out
 		}
-		return hint, out
+		return words.DecimalComma(hint, w.Language), out
 	}, func(hint string) bool { return PaperBreach(hint, w.Language, w.Tasks) == "" })
 	if out.Kind != Answered {
 		return WordsAnswer{Outcome: out}
@@ -146,7 +149,7 @@ const (
 // boy or a girl (paperwords.ToldSex), BreachForm. A text that both leaks and breaks
 // its form is a leak.
 func PaperBreach(text, language string, tasks []PaperWordsTask) string {
-	if leaks(text, tasks) {
+	if leaks(text, language, tasks) {
 		return BreachLeak
 	}
 	var statements []string
@@ -160,43 +163,79 @@ func PaperBreach(text, language string, tasks []PaperWordsTask) string {
 	return ""
 }
 
-// leaks tells whether a text names the hidden answer of a task, by the leak check of module-kit:
-// each number the answer holds is a key of its own, which the text holds when it holds that value
-// in any notation. The learner sees the task's own statement and wrote the values read, so a number
-// either holds is not searched for; one that another task prints is, since beside that task it is
-// no answer. An answer of no number of two letters or more, as a word, is
-// searched for as a phrase, unless the learner sees it; a single letter, the label of an option, is
-// in too many words to search for.
-func leaks(text string, tasks []PaperWordsTask) bool {
-	var read []string
-	for _, t := range tasks {
-		read = append(read, t.Read)
-	}
-	for _, t := range tasks {
-		task := formatv0.Task{}
-		var seen []string
-		for _, s := range append([]string{t.Statement}, read...) {
-			if s != "" {
-				text := formatv0.Text(s)
-				task.Statement = append(task.Statement, formatv0.StatementPart{Text: &text})
-				seen = append(seen, strings.ToLower(s))
-			}
-		}
-		numbers := leak.Numbers(t.Answer)
-		for _, value := range numbers {
-			if number := (&paperv1.Answer{Kind: &paperv1.Answer_Number{Number: &paperv1.Number{Value: value}}}); paper.Breach(number) == "" {
-				task.Items = append(task.Items, paper.Items(number)...)
-			}
-		}
-		word := strings.TrimSpace(t.Answer)
-		if len(numbers) == 0 && utf8.RuneCountInString(word) > 1 && !slices.ContainsFunc(seen, func(s string) bool { return strings.Contains(s, strings.ToLower(word)) }) {
-			task.LeakPhrases = append(task.LeakPhrases, formatv0.Text(word))
-		}
-		if search, err := leak.For(task); err != nil || len(search.In(text)) > 0 {
+// grouped is an answer whose comma may set the thousands apart, as an English page writes 12,500.
+var grouped = regexp.MustCompile(`\b[1-9][0-9]{0,2},[0-9]{3}\b`)
+
+// leaks tells whether a text in a language names the hidden answer of a task. The page and the
+// model's answer are read as of the language of the words too, whatever the page is in; an answer
+// whose comma may set the thousands apart is read with the point alone besides, by which 12,500 is
+// 12 and 500 and not 12.5 only.
+func leaks(text, language string, tasks []PaperWordsTask) bool {
+	tag := formatv0.LanguageTag(strings.ReplaceAll(language, "_", "-"))
+	for i, t := range tasks {
+		if givesAway(text, tag, tasks, i) || grouped.MatchString(t.Answer) && givesAway(text, "", tasks, i) {
 			return true
 		}
 	}
 	return false
+}
+
+// givesAway tells whether a text in a language, none for the point alone, names the hidden answer of the
+// task at i, by the leak check of module-kit: each number the answer holds is a key of its own,
+// which the text holds when it holds that value in any notation. The learner sees the task's own
+// statement and wrote the values read, so a number either holds is not searched for; one that another
+// task prints is, since beside that task it is no answer, and so is the answer when the learner left
+// another beside it, since to name it is to choose for them. An answer of no number of two letters or
+// more, as a word, is searched for as a phrase, unless the learner sees it; a single letter, the
+// label of an option, is in too many words to search for.
+func givesAway(text string, language formatv0.LanguageTag, tasks []PaperWordsTask, i int) bool {
+	t := tasks[i]
+	task := formatv0.Task{}
+	var seen []string
+	see := func(s string) {
+		if s != "" {
+			text := formatv0.Text(s)
+			task.Statement = append(task.Statement, formatv0.StatementPart{Text: &text})
+			seen = append(seen, strings.ToLower(s))
+		}
+	}
+	see(t.Statement)
+	for j, other := range tasks {
+		if j != i || !amongOthers(t.Answer, t.Read, language) {
+			see(other.Read)
+		}
+	}
+	numbers := leak.NumbersIn(t.Answer, language)
+	for _, value := range numbers {
+		if number := (&paperv1.Answer{Kind: &paperv1.Answer_Number{Number: &paperv1.Number{Value: value}}}); paper.Breach(number) == "" {
+			task.Items = append(task.Items, paper.Items(number)...)
+		}
+	}
+	word := strings.TrimSpace(t.Answer)
+	if len(numbers) == 0 && utf8.RuneCountInString(word) > 1 && !slices.ContainsFunc(seen, func(s string) bool { return strings.Contains(s, strings.ToLower(word)) }) {
+		task.LeakPhrases = append(task.LeakPhrases, formatv0.Text(word))
+	}
+	search, err := leak.ForIn(task, language)
+	return err != nil || len(search.In(text)) > 0
+}
+
+// amongOthers tells whether the one number of an answer stands in what was read beside a number of
+// another value, as where the learner left two answers and crossed out none. Both are read in a
+// language, with their signs: of 5 and -5 one is right.
+func amongOthers(answer, read string, language formatv0.LanguageTag) bool {
+	numbers := signs.Signed(answer, string(language))
+	if len(numbers) != 1 {
+		return false
+	}
+	held, others := false, false
+	for _, n := range signs.Signed(read, string(language)) {
+		if n.Cmp(numbers[0]) == 0 {
+			held = true
+		} else {
+			others = true
+		}
+	}
+	return held && others
 }
 
 // openings are the platform's fallback texts of the opening question of a task from paper, which

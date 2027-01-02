@@ -52,7 +52,7 @@ func TestPrice(t *testing.T) {
 	}
 	// The words after a correct answer are Opus's alone too, on the list's own entry: one call of
 	// it, by the tokens of the run that admitted them.
-	if p, a, err := lib.Price(CallCorrect, platform); err != nil || !a.Admitted || !p.Expected || !near(p.ExpectedUSD, (1370*4+61*20)/1e6) {
+	if p, a, err := lib.Price(CallCorrect, platform); err != nil || !a.Admitted || !p.Expected || !near(p.ExpectedUSD, (1459*4+51*20)/1e6) {
 		t.Errorf("the price of the words after a correct answer: %+v, %+v, %v", p, a, err)
 	}
 	// The portrait's letter is Opus's alone, on the list's own entry: one call of it, by the tokens of

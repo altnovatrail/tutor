@@ -1,0 +1,31 @@
+# A key is freed by the numbers of its item as the language reads them: in Russian the statement's 2,5
+# shows 2.5 and neither 2 nor 5, so the key 2.5 is not searched for and the key 5 is.
+language: ru
+task:
+  id: ribbons
+  statement:
+    - text: В ленте 2,5 м. Какова её длина и сколько полуметров в ней?
+  canvas:
+    kind: handwriting_sheet
+  items:
+    - text: Длина ленты
+      answer_slots:
+        - binding: zone
+          zone: {left: 60, top: 60, width: 400, height: 100}
+          check: {kind: number, key: "2.5"}
+    - text: Полуметров
+      answer_slots:
+        - binding: zone
+          zone: {left: 60, top: 200, width: 400, height: 100}
+          check: {kind: number, key: "5"}
+  solution:
+    - text: "2,5 : 0,5 = 5."
+  skills:
+    primary: [decimals]
+  band: grade-6
+  difficulty: 1
+texts:
+  - text: "В ленте 2,5 м."
+    leaks: []
+  - text: "Полуметров 5."
+    leaks: ["5"]

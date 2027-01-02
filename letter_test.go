@@ -321,3 +321,19 @@ func TestFittedKeepsTheGoalsAreaAndASkill(t *testing.T) {
 		t.Errorf("fitted: %d skills; want the first alone", len(f.Skills))
 	}
 }
+
+// In Russian the letter's own words stand with the decimal comma, and a name as its author wrote it.
+func TestWriteLetterDecimalComma(t *testing.T) {
+	r := letterOf()
+	r.Language, r.Skills[0].Title = "ru", "Сложение 1.5"
+	answer := strings.NewReplacer(" goes best: 10 of 11 tasks right at the first try, in ", " — 1.5 часа, область: ", " is hard: the posts get counted in place of the gaps.", ": столбы вместо промежутков.",
+		"Numbering the gaps on a drawing helps most.", "Помогает рисунок.", "Short puzzles on the gaps between posts.", "Задачи на 0.5 часа.").Replace(written)
+	lib, _ := tutorOf(t, answer)
+	got := lib.WriteLetter(t.Context(), r)
+	if got.Outcome.Kind != Answered {
+		t.Fatalf("the letter is %+v", got.Outcome.Err)
+	}
+	if best := got.Paragraphs[0]; best[0].Text != "Сложение 1.5" || best[1].Text != " — 1,5 часа, область: " || got.Books[0].Why != "Задачи на 0,5 часа." {
+		t.Errorf("the letter is %+v, %+v", best, got.Books)
+	}
+}

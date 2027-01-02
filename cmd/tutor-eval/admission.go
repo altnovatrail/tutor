@@ -44,7 +44,7 @@ const (
 // The judge of the tutor's words, the reader of the fractions and the judge of the letter, by their
 // configurations.
 const (
-	admissionJudge  = "sonnet-low"
+	admissionJudge  = "opus-high"
 	fractionsReader = "haiku-medium"
 	letterJudgeName = "haiku-medium"
 )

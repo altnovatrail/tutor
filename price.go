@@ -104,7 +104,7 @@ type kind struct {
 // the statement, keep an estimate from the calls of the author's own pages, and Sonnet for the
 // drawing the estimate of a probe on a synthetic sheet, a 2 mm grid under a curve among them, which
 // takes Haiku too far more than the average. Those of Haiku for the words of a task from paper are
-// the averages of an earlier run, and Sonnet and Opus, never needed there, keep an estimate. A
+// the averages of their run, and Sonnet and Opus, asked there once and never, keep an estimate. A
 // model without them has no expected price, and api takes the value of its own config then. The
 // words serve the analysis of the steps with the work, CallWords, and the hint without it,
 // CallHint, by one prompt; the hint was measured with the work, so the hint without it has no
@@ -145,7 +145,7 @@ var kinds = map[Call]kind{
 		maxIn:      maxTextBytes + tokensOf(maxCropSide),
 		maxOut:     wordsMaxOutput,
 		models:     1,
-		expected:   map[string]tokens{"claude-opus-5-6": {in: 1370, out: 61}},
+		expected:   map[string]tokens{"claude-opus-5-6": {in: 1459, out: 51}},
 	},
 	CallFinding: {
 		capability: admissionv0.CapabilityTaskFinding,
@@ -175,7 +175,7 @@ var kinds = map[Call]kind{
 		maxOut:     checking.MaxOutputTokens,
 		models:     3,
 		cascade:    true,
-		expected:   map[string]tokens{"claude-haiku-5-5": {in: 3329, out: 1221}, "claude-sonnet-5-6": {in: 3719, out: 845}, "claude-opus-5-6": {in: 3727, out: 525}},
+		expected:   map[string]tokens{"claude-haiku-5-5": {in: 3516, out: 1133}, "claude-sonnet-5-6": {in: 3849, out: 825}, "claude-opus-5-6": {in: 3840, out: 351}},
 	},
 	CallPaperHint: {
 		capability: admissionv0.CapabilityHint,
@@ -184,7 +184,7 @@ var kinds = map[Call]kind{
 		maxOut:     paperwords.MaxOutputTokens,
 		models:     3,
 		cascade:    true,
-		expected:   map[string]tokens{"claude-haiku-5-5": {in: 1662, out: 828}, "claude-sonnet-5-6": {in: 1200, out: 600}, "claude-opus-5-6": {in: 1200, out: 400}},
+		expected:   map[string]tokens{"claude-haiku-5-5": {in: 1662, out: 834}, "claude-sonnet-5-6": {in: 1200, out: 600}, "claude-opus-5-6": {in: 1200, out: 400}},
 	},
 	// The drawing takes the work, a crop never shrunk, the task's crop as a photo, and a text of the
 	// strokes up to its own bound.

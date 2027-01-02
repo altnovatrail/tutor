@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io/fs"
 	"math"
 	"os"
 	"path/filepath"
@@ -14,8 +15,10 @@ import (
 
 	mkobservation "github.com/altnovatrail/module-kit/observation"
 	"github.com/altnovatrail/module-kit/verdict"
+	"github.com/altnovatrail/spec/contracts"
 	observationv1 "github.com/altnovatrail/spec/contracts/novatrail/observation/v1"
 	"github.com/altnovatrail/spec/types/formatv0"
+	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/altnovatrail/tutor/internal/reading"
@@ -189,7 +192,8 @@ func TestVerdict(t *testing.T) {
 		{"blank", observation(two, reading.Result{Part: 2, Value: " = "}), verdict.Unreadable, reading.Reason(verdict.Blank)},
 		{"not written", observation(two, reading.Result{Part: 2, Value: "12"}), verdict.Unreadable, reading.NotWritten},
 		{"inside a number", observation([]reading.Part{text("x = 13/2", true)}, reading.Result{Part: 1, Value: "2"}), verdict.Unreadable, reading.NotWritten},
-		{"not in notation", observation([]reading.Part{text("Ответ: 1,5", true)}, reading.Result{Part: 1, Value: "1,5"}), verdict.Unreadable, reading.Reason(verdict.Notation)},
+		{"not in notation", observation([]reading.Part{text("Ответ: 11 1/2", true)}, reading.Result{Part: 1, Value: "11 1/2"}), verdict.Unreadable, reading.Reason(verdict.Notation)},
+		{"a decimal with a comma", observation([]reading.Part{text("Ответ: 1,5", true)}, reading.Result{Part: 1, Value: "1,5"}), verdict.NotYet, ""},
 		{"right", observation(two, reading.Result{Part: 2, Value: "11"}), verdict.Correct, ""},
 		{"right, with the =", observation(two, reading.Result{Part: 2, Value: "= 11."}), verdict.Correct, ""},
 		{"a full stop after", observation([]reading.Part{text("Ответ: 11.", true)}, reading.Result{Part: 1, Value: "11"}), verdict.Correct, ""},
@@ -373,5 +377,76 @@ func TestFingerprint(t *testing.T) {
 	without, with := reading.Instructions(false), reading.Instructions(true)
 	if !strings.HasPrefix(with, without+"\n\n") || strings.Contains(without, "key_and_solution") {
 		t.Errorf("the instructions with a key are not those without it and the block of the key")
+	}
+}
+
+// A sheet of a bank is in Russian, so its answer may be read with the decimal comma, as the key may
+// be read under it, while the key stands with the point.
+func TestDecimalComma(t *testing.T) {
+	for _, c := range []struct {
+		written, key string
+		want         verdict.Verdict
+		reason       reading.Reason
+	}{
+		{"1,5", "1.5", verdict.Correct, ""},
+		{"1.50", "1.5", verdict.Correct, ""},
+		{"1,5", "3/2", verdict.Correct, ""},
+		{"1,5", "5", verdict.NotYet, ""},
+		{"1, 5", "1.5", verdict.Unreadable, reading.Reason(verdict.Notation)},
+	} {
+		o := observation([]reading.Part{text("x = "+c.written, true)}, reading.Result{Part: 1, Value: c.written})
+		if got, reason := reading.Verdict(o, c.key); got != c.want || reason != c.reason {
+			t.Errorf("%s against %s: %s (%s), want %s (%s)", c.written, c.key, got, reason, c.want, c.reason)
+		}
+	}
+	o := observation([]reading.Part{text("x = 1,5", true)}, reading.Result{Part: 1, Value: "1,5"})
+	if got := reading.UnderKey(o, reading.Marked{Value: "2"}, reading.Given{Key: "1.5"}); !got.Result {
+		t.Error("1,5 is not read under the key 1.5")
+	}
+}
+
+// The module-kit the library builds on joins and judges readings in Russian as spec's vector of the
+// decimal comma has them.
+func TestDecimalCommaVector(t *testing.T) {
+	data, err := fs.ReadFile(contracts.Vectors, "observation/v1/decimal-comma.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var v struct {
+		Language formatv0.LanguageTag
+		Items    []formatv0.Item
+		Cases    []struct {
+			Description  string
+			Observations []json.RawMessage
+			Joined       json.RawMessage
+			Verdicts     []struct{ Verdict verdict.Verdict }
+		}
+	}
+	if err := json.Unmarshal(data, &v); err != nil || v.Language != task.Language || len(v.Cases) == 0 {
+		t.Fatalf("the vector is of %q, with %d cases: %v", v.Language, len(v.Cases), err)
+	}
+	read := func(data []byte) *observationv1.Observation {
+		o := &observationv1.Observation{}
+		if err := protojson.Unmarshal(data, o); err != nil {
+			t.Fatal(err)
+		}
+		return o
+	}
+	for _, c := range v.Cases {
+		joined, err := mkobservation.JoinIn(v.Items, v.Language, read(c.Observations[0]), read(c.Observations[1]))
+		if err != nil || !proto.Equal(joined, read(c.Joined)) {
+			t.Errorf("%s: joined %v, %v", c.Description, joined, err)
+			continue
+		}
+		items, err := mkobservation.VerdictsIn(t.Context(), v.Items, v.Language, joined, nil)
+		if err != nil || len(items) != len(c.Verdicts) {
+			t.Errorf("%s: %d verdicts, %v", c.Description, len(items), err)
+			continue
+		}
+		for i, want := range c.Verdicts {
+			if items[i].Verdict != want.Verdict {
+				t.Errorf("%s: item %d is %s, want %s", c.Description, i+1, items[i].Verdict, want.Verdict)
+			}
+		}
 	}
 }

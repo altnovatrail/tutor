@@ -8,6 +8,7 @@ import (
 	"slices"
 
 	"github.com/altnovatrail/module-kit/leak"
+	"github.com/altnovatrail/spec/types/formatv0"
 
 	"github.com/altnovatrail/tutor"
 	"github.com/altnovatrail/tutor/internal/grownup"
@@ -220,7 +221,7 @@ func (c Case) did(sh *sheet, marks *ink, d drawn) bool {
 		}
 		return true
 	case KindSolve:
-		return marks.n > 0 && slices.ContainsFunc(d.Texts, func(t string) bool { return slices.Contains(leak.Numbers(t), c.Key) })
+		return marks.n > 0 && slices.ContainsFunc(d.Texts, func(t string) bool { return slices.Contains(leak.NumbersIn(t, formatv0.LanguageTag(c.Lang)), c.Key) })
 	case KindStrike, KindRing:
 		b := boxOf(sh.lines[c.Line-1])
 		if marks.share(b.grown(1.5*float64(c.Digit)).holds) < inPlace {

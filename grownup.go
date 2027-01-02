@@ -8,6 +8,7 @@ import (
 	"github.com/altnovatrail/tutor/admission"
 	"github.com/altnovatrail/tutor/internal/grownup"
 	"github.com/altnovatrail/tutor/provider"
+	"github.com/altnovatrail/tutor/words"
 )
 
 // SheetStroke is a stroke the crop of the work shows, as the drawing reads it: its number in the
@@ -129,7 +130,8 @@ func (t *Tutor) GrownUp(ctx context.Context, g GrownUpRequest) GrownUpAnswer {
 }
 
 // drawBy is one attempt of the drawing, by one model: the task's crop fitted to it, the request,
-// and the act read and put on the work.
+// and the act read and put on the work, the decimals of its words and of what it writes on the sheet
+// as the language writes them (words.DecimalComma).
 func drawBy(ctx context.Context, a admission.Answer, cl call, p grownup.Prompt, statements *provider.Photos, named []int32) (grownup.Drawn, Outcome) {
 	fail := func(err error) (grownup.Drawn, Outcome) {
 		return grownup.Drawn{}, Outcome{Kind: Failed, Admission: a, Err: err}
@@ -155,6 +157,12 @@ func drawBy(ctx context.Context, a admission.Answer, cl call, p grownup.Prompt, 
 	if err != nil {
 		out.Kind, out.Err = Failed, fmt.Errorf("tutor: %s: %w", cl.model.Name(), err)
 		return grownup.Drawn{}, out
+	}
+	act.Say = words.DecimalComma(act.Say, p.Language)
+	for i, m := range act.Marks {
+		if m.Text != nil {
+			act.Marks[i].Text = new(words.DecimalComma(*m.Text, p.Language))
+		}
 	}
 	return grownup.Draw(act, p.Work.Width, p.Work.Height, p.FreeBelow, p.FreeRight, named), out
 }

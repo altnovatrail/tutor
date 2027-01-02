@@ -212,11 +212,12 @@ func Verdict(o *Observation, key string) (verdict.Verdict, Reason) {
 	return slot.Verdict, reason
 }
 
-// SlotVerdict is module-kit's verdict on the one answer slot of a sheet whose check is number with
-// the key (task.SheetItem), on an observation as the protocol writes it, nil for none: then the
-// slot is unchecked. An error is an observation that is not valid, or a key that is no number.
+// SlotVerdict is module-kit's verdict on the one answer slot of a sheet of a bank whose check is
+// number with the key (task.SheetItem), in the language of the banks (task.Language), on an
+// observation as the protocol writes it, nil for none: then the slot is unchecked. An error is an
+// observation that is not valid, or a key that is no number.
 func SlotVerdict(key string, o *observationv1.Observation) (verdict.SlotVerdict, error) {
-	items, err := observation.Verdicts(ctx, []formatv0.Item{task.SheetItem(key)}, o, nil)
+	items, err := observation.VerdictsIn(ctx, []formatv0.Item{task.SheetItem(key)}, task.Language, o, nil)
 	if err != nil {
 		return verdict.SlotVerdict{}, err
 	}
@@ -388,7 +389,7 @@ func UnderKey(o *Observation, m Marked, g Given) Under {
 	}
 	key := task.SheetItem(KeyOf(g.Key))
 	isKey := func(v string) bool {
-		got, err := verdict.OfSlot(ctx, verdict.AnswerSlots(key)[0], &v)
+		got, err := verdict.OfSlot(ctx, verdict.AnswerSlotsIn(key, task.Language)[0], &v)
 		return err == nil && got.Verdict == verdict.Correct
 	}
 	for _, r := range o.Results {

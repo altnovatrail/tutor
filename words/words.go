@@ -13,6 +13,7 @@ import (
 	"golang.org/x/text/unicode/norm"
 
 	"github.com/altnovatrail/tutor/internal/leak"
+	"github.com/altnovatrail/tutor/internal/value"
 )
 
 // Breach is a part of a check that words break, as a log names it.
@@ -233,6 +234,59 @@ func ofScript(runes []rune, language, statement string) bool {
 		}
 	}
 	return true
+}
+
+// DecimalComma is the tutor's words in a language as the learner reads them: in Russian, which writes
+// the decimal comma, each decimal that a model wrote with a point, 1.5, with a comma, and in any other
+// language the words as they are. A point that the leak check would read another number without stays
+// — in a list with no spaces, 1.5,7, before a fraction, 1.5/2, and in a date, 12.05.2026 —, so the
+// leak check finds the same numbers in what the learner reads as in what the model wrote. A day and a
+// month or a number of a picture, 12.05, cannot be told from a decimal and takes the comma too, but
+// for 01.09, whose leading zero no decimal has.
+func DecimalComma(text, language string) string {
+	if !value.WritesComma(language) {
+		return text
+	}
+	points := decimalPoints(text)
+	if len(points) == 0 {
+		return text
+	}
+	read := leak.Pointed(text)
+	all := []byte(text)
+	for _, at := range points {
+		all[at] = ','
+	}
+	if leak.Pointed(string(all)) == read {
+		return string(all)
+	}
+	out := []byte(text)
+	for _, at := range points {
+		out[at] = ','
+		if leak.Pointed(string(out)) != read {
+			out[at] = '.'
+		}
+	}
+	return string(out)
+}
+
+// decimalPoints are the places in a text, in bytes, of the points that stand between two digits, the
+// digits before them the whole part of a decimal: 0, or digits that begin with no 0.
+func decimalPoints(text string) []int {
+	digit := func(i int) bool { return i >= 0 && i < len(text) && text[i] >= '0' && text[i] <= '9' }
+	var out []int
+	for i := range len(text) {
+		if text[i] != '.' || !digit(i-1) || !digit(i+1) {
+			continue
+		}
+		start := i - 1
+		for digit(start - 1) {
+			start--
+		}
+		if text[start] != '0' || start == i-1 {
+			out = append(out, i)
+		}
+	}
+	return out
 }
 
 // Plain are the words of a text in small letters, without the marks around them. A typographic

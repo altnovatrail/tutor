@@ -101,7 +101,8 @@ const (
 
 // Record is the call's record: the answer as the model gave it and its words; and the words checked
 // as api checks them before they reach the device: what the leak check finds in them, what they
-// break of their form (words.Correct), and what the learner reads — the words, or none and why. An
+// break of their form (words.Correct), and what the learner reads — the words, their decimals as their
+// language writes them (words.DecimalComma), or none and why. An
 // answer off the schema is a failure of the call, logged with the reader's error. A call not asked
 // has none. The measures that code counts go with it: the words by which the rough search finds the
 // learner's sex told (hint.Gendered), and what the words take up of a note at the side (hint.Echo).
@@ -120,10 +121,11 @@ func (s *step) Record(o runner.Outcome) any {
 		return rec
 	}
 	rec.Words = w
-	rec.LeakedKeys, rec.LeakedPhrases = s.sheet.check.Split(w)
+	said := words.DecimalComma(w, string(s.Lang))
+	rec.LeakedKeys, rec.LeakedPhrases = s.sheet.check.Split(said, string(s.Lang))
 	rec.Gendered = hint.Gendered(w, s.Lang)
 	rec.NoteEcho = hint.Echo(w, s.kase.Note, hint.Known(s.sheet.Chosen, s.kase.Note)...)
-	for _, b := range words.Correct(w, string(s.Lang), s.sheet.Task.Statement) {
+	for _, b := range words.Correct(said, string(s.Lang), s.sheet.Task.Statement) {
 		rec.Form = append(rec.Form, string(b))
 	}
 	switch {
@@ -132,7 +134,7 @@ func (s *step) Record(o runner.Outcome) any {
 	case len(rec.Form) > 0:
 		rec.Withheld = WithheldForm
 	default:
-		rec.Shown = w
+		rec.Shown = said
 	}
 	return rec
 }

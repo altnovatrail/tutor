@@ -378,6 +378,9 @@ func TestRecord(t *testing.T) {
 	if rec := record(answer("Ответ " + key + " найден верно. Какой приём помог?")); rec.Withheld != correct.WithheldLeak || rec.Shown != "" || len(rec.LeakedKeys) == 0 {
 		t.Errorf("the key in the words: %+v", rec)
 	}
+	if rec := record(answer("Отрезок 1.5 найден верно. Какой приём помог?")); rec.Shown != "Отрезок 1,5 найден верно. Какой приём помог?" || rec.Words != "Отрезок 1.5 найден верно. Какой приём помог?" {
+		t.Errorf("a decimal in Russian: %+v", rec)
+	}
 	if rec := record(answer("Какой приём помог? Здесь всё верно.")); rec.Withheld != correct.WithheldForm || !slices.Equal(rec.Form, []string{string(words.Last)}) {
 		t.Errorf("the question not last: %+v", rec)
 	}
@@ -443,11 +446,11 @@ func TestRunOnTheStub(t *testing.T) {
 	}
 }
 
-// Version 1 of the prompt is frozen, the version admitted: any change to a word a tutor reads
+// Version 2 of the prompt is frozen, the version admitted: any change to a word a tutor reads
 // changes the fingerprint, and this test fails until the words are measured anew.
-func TestFrozenV1(t *testing.T) {
-	const frozen = "ee01e82ada7c347c45f56828d86342897569ec7517fc52265963a76f31def1d9"
-	if got := correct.Fingerprint(); got != frozen || correct.Version != 1 {
+func TestFrozenV2(t *testing.T) {
+	const frozen = "5b7a5a8c963d856799a46cfd66651996510e8e53d280e400241fadd995ca87c4"
+	if got := correct.Fingerprint(); got != frozen || correct.Version != 2 {
 		t.Errorf("the fingerprint of version %d is %s, not the one frozen, %s", correct.Version, got, frozen)
 	}
 }

@@ -255,3 +255,24 @@ func TestGrownUpPrice(t *testing.T) {
 		t.Errorf("expected %v, worst %v; want %v and %v", p.ExpectedUSD, p.WorstUSD, expected, worst)
 	}
 }
+
+// In Russian the words and what the tutor writes on the sheet stand with the decimal comma.
+func TestGrownUpDecimalComma(t *testing.T) {
+	act := `{"say": "Вышло 1.5.", "marks": [{"kind": "text", "x": 20, "y": 150, "text": "x = 1.5", "size": 30}, {"kind": "polyline", "points": [[10, 50], [390, 52]]}]}`
+	for language, want := range map[string]string{"ru": "x = 1,5", "en": "x = 1.5"} {
+		lib, _ := drawingOf(t, act, `{}`)
+		g := grownUpRequest(t)
+		g.Language = language
+		got := lib.GrownUp(t.Context(), g)
+		text, _ := synth.Handwriting(want, 20, 150, 30)
+		if got.Outcome.Kind != Answered || got.Words != "Вышло "+strings.TrimPrefix(want, "x = ")+"." || len(got.Strokes) != 1+len(text) {
+			t.Fatalf("%s: drawn %+v", language, got)
+		}
+		for i, line := range text {
+			end := line[len(line)-1]
+			if p := got.Strokes[i].Points; p[len(p)-2] != float32(end.X) || p[len(p)-1] != float32(end.Y) {
+				t.Errorf("%s: stroke %d ends at %v, want %v", language, i, p[len(p)-2:], end)
+			}
+		}
+	}
+}

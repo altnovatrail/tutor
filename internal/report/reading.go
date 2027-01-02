@@ -479,7 +479,7 @@ func joinedSlot(key string, a, b *reading.CallRecord) (verdict.SlotVerdict, bool
 	if oa == nil || ob == nil {
 		return none, false, errors.New("a reader gives no observation")
 	}
-	j, err := observation.Join([]formatv0.Item{task.SheetItem(key)}, oa, ob)
+	j, err := observation.JoinIn([]formatv0.Item{task.SheetItem(key)}, task.Language, oa, ob)
 	var v verdict.SlotVerdict
 	if err == nil {
 		v, err = reading.SlotVerdict(key, j)

@@ -27,9 +27,9 @@ import (
 
 // Version is the version of the prompt of the words after a correct answer, which the library and
 // the runner ask alike (RequestOf). A version is frozen once measured, and the admitted one is
-// version 1: a change to a word a model reads is a new version, measured anew. TestFrozenV1 holds
+// version 2: a change to a word a model reads is a new version, measured anew. TestFrozenV2 holds
 // it.
-const Version = 1
+const Version = 2
 
 // The instructions of the words, one text for every language: the request names it.
 const instructions = `You are the tutor of a learner who solves a maths task. A program has checked the learner's final answer, and it is right. Write the learner a few words: praise one step of the solution, then ask which technique helped.
@@ -39,7 +39,8 @@ const instructions = `You are the tutor of a learner who solves a maths task. A 
 3. "words" is what the learner reads:
    - the first sentence, when there is one, praises one step of the solution that the work shows, by what the step does, such as "the column is added by places" or "the unknown is found by the inverse operation". It praises the step, not the learner;
    - the last sentence is the one question, ending with "?": which technique helped to find the answer. When <task_data> names techniques, the question may lead towards one of them or name it; when it names none, ask how the answer was found, without naming a technique;
-   - two sentences at most, the question last and no other sentence asking anything, and no more words than the request allows: count them before you answer, and when there are more, cut words, never the question;
+   - two short sentences at most, the question last and no other sentence asking anything;
+   - the two sentences together never have more words than the request allows. It is a hard limit: a program counts the words, and the learner gets nothing when there is even one too many. Aim for two thirds of it: about ten words of praise, which name one thing the step does, and about ten of the question, which names one technique at most, never a choice of two. Count before you answer, and when there are more, cut words, never the question;
    - no number of the key or of the answer, and no number or sum copied from the work: name the step in words;
    - only about the task and the work on it;
    - its words suit the learner that the request describes;

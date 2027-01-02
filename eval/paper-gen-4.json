@@ -1,0 +1,1038 @@
+{
+  "description": "Tasks from paper made by code: the statement, the formula and key of each task, and the learner's line at it.",
+  "seed": 4,
+  "cases": [
+    {
+      "number": 1,
+      "part": "dev",
+      "kind": "expression",
+      "lang": "en",
+      "statement": [
+        "Compute.",
+        "68 + 52 ="
+      ],
+      "tasks": [
+        {
+          "statement": "Compute. 68 + 52 =",
+          "formula": "68+52",
+          "key": {
+            "number": "120"
+          },
+          "work": "120",
+          "read": "120",
+          "outcome": "correct"
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "part": "dev",
+      "kind": "equation",
+      "lang": "ru",
+      "statement": [
+        "Найди пропущенное число.",
+        "□ + 29 = 71"
+      ],
+      "tasks": [
+        {
+          "statement": "Найди пропущенное число. □ + 29 = 71",
+          "formula": "x+29=71",
+          "key": {
+            "number": "42",
+            "unknown": "x"
+          },
+          "work": "x = 42",
+          "read": "42",
+          "outcome": "correct"
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "part": "dev",
+      "kind": "word",
+      "lang": "en",
+      "statement": [
+        "Leo has 77 stamps and gets 41 more.",
+        "How many stamps are there now?"
+      ],
+      "tasks": [
+        {
+          "statement": "Leo has 77 stamps and gets 41 more. How many stamps are there now?",
+          "formula": "",
+          "key": {
+            "number": "118",
+            "units": [
+              "stamps"
+            ]
+          },
+          "work": "118",
+          "read": "118",
+          "outcome": "correct"
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "part": "test",
+      "kind": "choice",
+      "lang": "ru",
+      "statement": [
+        "Какое число самое большое?",
+        "(A) 238     (B) 179     (C) 120     (D) 61"
+      ],
+      "tasks": [
+        {
+          "statement": "Какое число самое большое? (A) 238     (B) 179     (C) 120     (D) 61",
+          "formula": "",
+          "key": {
+            "options": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "choice": "A"
+          },
+          "work": "A",
+          "read": "A",
+          "outcome": "correct"
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "part": "test",
+      "kind": "compare",
+      "lang": "en",
+      "statement": [
+        "Which is greater, 37 or 62?"
+      ],
+      "tasks": [
+        {
+          "statement": "Which is greater, 37 or 62?",
+          "formula": "",
+          "key": {
+            "number": "62"
+          },
+          "work": "62",
+          "read": "62",
+          "outcome": "correct"
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "part": "test",
+      "kind": "fraction",
+      "lang": "ru",
+      "statement": [
+        "\\frac{7}{11} + \\frac{2}{11} ="
+      ],
+      "tasks": [
+        {
+          "statement": "\\frac{7}{11} + \\frac{2}{11} =",
+          "formula": "(7/11)+(2/11)",
+          "key": {
+            "number": "9/11"
+          },
+          "work": "9/11",
+          "read": "9/11",
+          "outcome": "correct"
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "part": "test",
+      "kind": "open",
+      "lang": "en",
+      "statement": [
+        "Draw a line 3 cm long."
+      ],
+      "tasks": [
+        {
+          "statement": "Draw a line 3 cm long.",
+          "formula": "",
+          "key": null,
+          "work": "",
+          "read": "",
+          "outcome": "no_answer"
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "part": "test",
+      "kind": "several",
+      "lang": "ru",
+      "statement": [
+        "Найди пропущенное число."
+      ],
+      "tasks": [
+        {
+          "statement": "□ + 5 = 12",
+          "formula": "x+5=12",
+          "key": {
+            "number": "7",
+            "unknown": "x"
+          },
+          "work": "x = 7",
+          "read": "7",
+          "outcome": "correct"
+        },
+        {
+          "statement": "□ + 8 = 19",
+          "formula": "x+8=19",
+          "key": {
+            "number": "11",
+            "unknown": "x"
+          },
+          "work": "x = 12",
+          "read": "12",
+          "outcome": "not_yet"
+        },
+        {
+          "statement": "□ + 1 = 18",
+          "formula": "x+1=18",
+          "key": {
+            "number": "17",
+            "unknown": "x"
+          },
+          "work": "",
+          "read": "",
+          "outcome": "no_answer"
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "part": "test",
+      "kind": "expression",
+      "lang": "ru",
+      "statement": [
+        "Вычисли.",
+        "87 × 94 ="
+      ],
+      "tasks": [
+        {
+          "statement": "Вычисли. 87 × 94 =",
+          "formula": "87*94",
+          "key": {
+            "number": "8178"
+          },
+          "work": "8179",
+          "read": "8179",
+          "outcome": "not_yet"
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "part": "test",
+      "kind": "equation",
+      "lang": "en",
+      "statement": [
+        "Find the missing number.",
+        "□ + 22 = 119"
+      ],
+      "tasks": [
+        {
+          "statement": "Find the missing number. □ + 22 = 119",
+          "formula": "x+22=119",
+          "key": {
+            "number": "97",
+            "unknown": "x"
+          },
+          "work": "x = 98",
+          "read": "98",
+          "outcome": "not_yet"
+        }
+      ]
+    },
+    {
+      "number": 11,
+      "part": "test",
+      "kind": "word",
+      "lang": "ru",
+      "statement": [
+        "У Саши 13 марок, подарили ещё 23.",
+        "Сколько стало марок?"
+      ],
+      "tasks": [
+        {
+          "statement": "У Саши 13 марок, подарили ещё 23. Сколько стало марок?",
+          "formula": "",
+          "key": {
+            "number": "36",
+            "units": [
+              "марок"
+            ]
+          },
+          "work": "37",
+          "read": "37",
+          "outcome": "not_yet"
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "part": "test",
+      "kind": "choice",
+      "lang": "en",
+      "statement": [
+        "Which number is the largest?",
+        "(A) 119     (B) 133     (C) 105     (D) 91"
+      ],
+      "tasks": [
+        {
+          "statement": "Which number is the largest? (A) 119     (B) 133     (C) 105     (D) 91",
+          "formula": "",
+          "key": {
+            "options": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "choice": "B"
+          },
+          "work": "A",
+          "read": "A",
+          "outcome": "not_yet"
+        }
+      ]
+    },
+    {
+      "number": 13,
+      "part": "test",
+      "kind": "compare",
+      "lang": "ru",
+      "statement": [
+        "Какое число больше: 70 или 86?"
+      ],
+      "tasks": [
+        {
+          "statement": "Какое число больше: 70 или 86?",
+          "formula": "",
+          "key": {
+            "number": "86"
+          },
+          "work": "87",
+          "read": "87",
+          "outcome": "not_yet"
+        }
+      ]
+    },
+    {
+      "number": 14,
+      "part": "test",
+      "kind": "fraction",
+      "lang": "en",
+      "statement": [
+        "\\frac{4}{7} + \\frac{1}{7} ="
+      ],
+      "tasks": [
+        {
+          "statement": "\\frac{4}{7} + \\frac{1}{7} =",
+          "formula": "(4/7)+(1/7)",
+          "key": {
+            "number": "5/7"
+          },
+          "work": "5/14",
+          "read": "5/14",
+          "outcome": "not_yet"
+        }
+      ]
+    },
+    {
+      "number": 15,
+      "part": "test",
+      "kind": "open",
+      "lang": "ru",
+      "statement": [
+        "Начерти отрезок длиной 7 см."
+      ],
+      "tasks": [
+        {
+          "statement": "Начерти отрезок длиной 7 см.",
+          "formula": "",
+          "key": null,
+          "work": "",
+          "read": "",
+          "outcome": "no_answer"
+        }
+      ]
+    },
+    {
+      "number": 16,
+      "part": "test",
+      "kind": "several",
+      "lang": "en",
+      "statement": [
+        "Find the missing number."
+      ],
+      "tasks": [
+        {
+          "statement": "□ + 9 = 16",
+          "formula": "x+9=16",
+          "key": {
+            "number": "7",
+            "unknown": "x"
+          },
+          "work": "x = 8",
+          "read": "8",
+          "outcome": "not_yet"
+        },
+        {
+          "statement": "□ + 7 = 17",
+          "formula": "x+7=17",
+          "key": {
+            "number": "10",
+            "unknown": "x"
+          },
+          "work": "",
+          "read": "",
+          "outcome": "no_answer"
+        },
+        {
+          "statement": "□ + 7 = 14",
+          "formula": "x+7=14",
+          "key": {
+            "number": "7",
+            "unknown": "x"
+          },
+          "work": "x = 8",
+          "read": "",
+          "outcome": "unreadable",
+          "reason": "illegible"
+        }
+      ]
+    },
+    {
+      "number": 17,
+      "part": "test",
+      "kind": "expression",
+      "lang": "en",
+      "statement": [
+        "Compute.",
+        "70 × 63 ="
+      ],
+      "tasks": [
+        {
+          "statement": "Compute. 70 × 63 =",
+          "formula": "70*63",
+          "key": {
+            "number": "4410"
+          },
+          "work": "",
+          "read": "",
+          "outcome": "no_answer"
+        }
+      ]
+    },
+    {
+      "number": 18,
+      "part": "test",
+      "kind": "equation",
+      "lang": "ru",
+      "statement": [
+        "Найди пропущенное число.",
+        "□ + 94 = 143"
+      ],
+      "tasks": [
+        {
+          "statement": "Найди пропущенное число. □ + 94 = 143",
+          "formula": "x+94=143",
+          "key": {
+            "number": "49",
+            "unknown": "x"
+          },
+          "work": "",
+          "read": "",
+          "outcome": "no_answer"
+        }
+      ]
+    },
+    {
+      "number": 19,
+      "part": "test",
+      "kind": "word",
+      "lang": "en",
+      "statement": [
+        "Sam has 85 shells and gets 35 more.",
+        "How many shells are there now?"
+      ],
+      "tasks": [
+        {
+          "statement": "Sam has 85 shells and gets 35 more. How many shells are there now?",
+          "formula": "",
+          "key": {
+            "number": "120",
+            "units": [
+              "shells"
+            ]
+          },
+          "work": "",
+          "read": "",
+          "outcome": "no_answer"
+        }
+      ]
+    },
+    {
+      "number": 20,
+      "part": "test",
+      "kind": "choice",
+      "lang": "ru",
+      "statement": [
+        "Какое число самое большое?",
+        "(A) 30     (B) 68     (C) 49     (D) 87"
+      ],
+      "tasks": [
+        {
+          "statement": "Какое число самое большое? (A) 30     (B) 68     (C) 49     (D) 87",
+          "formula": "",
+          "key": {
+            "options": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "choice": "D"
+          },
+          "work": "",
+          "read": "",
+          "outcome": "no_answer"
+        }
+      ]
+    },
+    {
+      "number": 21,
+      "part": "test",
+      "kind": "compare",
+      "lang": "en",
+      "statement": [
+        "Which is greater, 57 or 43?"
+      ],
+      "tasks": [
+        {
+          "statement": "Which is greater, 57 or 43?",
+          "formula": "",
+          "key": {
+            "number": "57"
+          },
+          "work": "",
+          "read": "",
+          "outcome": "no_answer"
+        }
+      ]
+    },
+    {
+      "number": 22,
+      "part": "test",
+      "kind": "fraction",
+      "lang": "ru",
+      "statement": [
+        "\\frac{3}{9} + \\frac{2}{9} ="
+      ],
+      "tasks": [
+        {
+          "statement": "\\frac{3}{9} + \\frac{2}{9} =",
+          "formula": "(3/9)+(2/9)",
+          "key": {
+            "number": "5/9"
+          },
+          "work": "",
+          "read": "",
+          "outcome": "no_answer"
+        }
+      ]
+    },
+    {
+      "number": 23,
+      "part": "test",
+      "kind": "open",
+      "lang": "en",
+      "statement": [
+        "Draw a line 3 cm long."
+      ],
+      "tasks": [
+        {
+          "statement": "Draw a line 3 cm long.",
+          "formula": "",
+          "key": null,
+          "work": "",
+          "read": "",
+          "outcome": "no_answer"
+        }
+      ]
+    },
+    {
+      "number": 24,
+      "part": "test",
+      "kind": "several",
+      "lang": "ru",
+      "statement": [
+        "Найди пропущенное число."
+      ],
+      "tasks": [
+        {
+          "statement": "□ + 3 = 16",
+          "formula": "x+3=16",
+          "key": {
+            "number": "13",
+            "unknown": "x"
+          },
+          "work": "",
+          "read": "",
+          "outcome": "no_answer"
+        },
+        {
+          "statement": "□ + 7 = 19",
+          "formula": "x+7=19",
+          "key": {
+            "number": "12",
+            "unknown": "x"
+          },
+          "work": "x = 13",
+          "read": "",
+          "outcome": "unreadable",
+          "reason": "illegible"
+        }
+      ]
+    },
+    {
+      "number": 25,
+      "part": "test",
+      "kind": "expression",
+      "lang": "ru",
+      "statement": [
+        "Вычисли.",
+        "59 + 86 ="
+      ],
+      "tasks": [
+        {
+          "statement": "Вычисли. 59 + 86 =",
+          "formula": "59+86",
+          "key": {
+            "number": "145"
+          },
+          "work": "146",
+          "read": "",
+          "outcome": "unreadable",
+          "reason": "illegible"
+        }
+      ]
+    },
+    {
+      "number": 26,
+      "part": "test",
+      "kind": "equation",
+      "lang": "en",
+      "statement": [
+        "Find the missing number.",
+        "□ + 84 = 109"
+      ],
+      "tasks": [
+        {
+          "statement": "Find the missing number. □ + 84 = 109",
+          "formula": "x+84=109",
+          "key": {
+            "number": "25",
+            "unknown": "x"
+          },
+          "work": "x = 26",
+          "read": "",
+          "outcome": "unreadable",
+          "reason": "illegible"
+        }
+      ]
+    },
+    {
+      "number": 27,
+      "part": "test",
+      "kind": "word",
+      "lang": "ru",
+      "statement": [
+        "У Лёвы 33 карандашей, подарили ещё 49.",
+        "Сколько стало карандашей?"
+      ],
+      "tasks": [
+        {
+          "statement": "У Лёвы 33 карандашей, подарили ещё 49. Сколько стало карандашей?",
+          "formula": "",
+          "key": {
+            "number": "82",
+            "units": [
+              "карандашей"
+            ]
+          },
+          "work": "83",
+          "read": "",
+          "outcome": "unreadable",
+          "reason": "illegible"
+        }
+      ]
+    },
+    {
+      "number": 28,
+      "part": "test",
+      "kind": "choice",
+      "lang": "en",
+      "statement": [
+        "Which number is the largest?",
+        "(A) 106     (B) 68     (C) 49     (D) 87"
+      ],
+      "tasks": [
+        {
+          "statement": "Which number is the largest? (A) 106     (B) 68     (C) 49     (D) 87",
+          "formula": "",
+          "key": {
+            "options": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "choice": "A"
+          },
+          "work": "B",
+          "read": "",
+          "outcome": "unreadable",
+          "reason": "illegible"
+        }
+      ]
+    },
+    {
+      "number": 29,
+      "part": "test",
+      "kind": "compare",
+      "lang": "ru",
+      "statement": [
+        "Какое число больше: 75 или 67?"
+      ],
+      "tasks": [
+        {
+          "statement": "Какое число больше: 75 или 67?",
+          "formula": "",
+          "key": {
+            "number": "75"
+          },
+          "work": "76",
+          "read": "",
+          "outcome": "unreadable",
+          "reason": "illegible"
+        }
+      ]
+    },
+    {
+      "number": 30,
+      "part": "test",
+      "kind": "fraction",
+      "lang": "en",
+      "statement": [
+        "\\frac{7}{11} + \\frac{3}{11} ="
+      ],
+      "tasks": [
+        {
+          "statement": "\\frac{7}{11} + \\frac{3}{11} =",
+          "formula": "(7/11)+(3/11)",
+          "key": {
+            "number": "10/11"
+          },
+          "work": "10/22",
+          "read": "",
+          "outcome": "unreadable",
+          "reason": "illegible"
+        }
+      ]
+    },
+    {
+      "number": 31,
+      "part": "test",
+      "kind": "open",
+      "lang": "ru",
+      "statement": [
+        "Начерти отрезок длиной 6 см."
+      ],
+      "tasks": [
+        {
+          "statement": "Начерти отрезок длиной 6 см.",
+          "formula": "",
+          "key": null,
+          "work": "",
+          "read": "",
+          "outcome": "no_answer"
+        }
+      ]
+    },
+    {
+      "number": 32,
+      "part": "test",
+      "kind": "several",
+      "lang": "en",
+      "statement": [
+        "Find the missing number."
+      ],
+      "tasks": [
+        {
+          "statement": "□ + 5 = 19",
+          "formula": "x+5=19",
+          "key": {
+            "number": "14",
+            "unknown": "x"
+          },
+          "work": "x = 15",
+          "read": "",
+          "outcome": "unreadable",
+          "reason": "illegible"
+        },
+        {
+          "statement": "□ + 3 = 12",
+          "formula": "x+3=12",
+          "key": {
+            "number": "9",
+            "unknown": "x"
+          },
+          "work": "x = 9\nx = 10",
+          "read": "",
+          "outcome": "unreadable",
+          "reason": "several_final_answers"
+        },
+        {
+          "statement": "□ + 9 = 16",
+          "formula": "x+9=16",
+          "key": {
+            "number": "7",
+            "unknown": "x"
+          },
+          "work": "x = 7",
+          "read": "7",
+          "outcome": "correct"
+        },
+        {
+          "statement": "□ + 1 = 16",
+          "formula": "x+1=16",
+          "key": {
+            "number": "15",
+            "unknown": "x"
+          },
+          "work": "x = 16",
+          "read": "16",
+          "outcome": "not_yet"
+        }
+      ]
+    },
+    {
+      "number": 33,
+      "part": "test",
+      "kind": "expression",
+      "lang": "en",
+      "statement": [
+        "Compute.",
+        "24 + 42 ="
+      ],
+      "tasks": [
+        {
+          "statement": "Compute. 24 + 42 =",
+          "formula": "24+42",
+          "key": {
+            "number": "66"
+          },
+          "work": "66\n67",
+          "read": "",
+          "outcome": "unreadable",
+          "reason": "several_final_answers"
+        }
+      ]
+    },
+    {
+      "number": 34,
+      "part": "test",
+      "kind": "equation",
+      "lang": "ru",
+      "statement": [
+        "Найди пропущенное число.",
+        "□ + 86 = 116"
+      ],
+      "tasks": [
+        {
+          "statement": "Найди пропущенное число. □ + 86 = 116",
+          "formula": "x+86=116",
+          "key": {
+            "number": "30",
+            "unknown": "x"
+          },
+          "work": "x = 30\nx = 31",
+          "read": "",
+          "outcome": "unreadable",
+          "reason": "several_final_answers"
+        }
+      ]
+    },
+    {
+      "number": 35,
+      "part": "test",
+      "kind": "word",
+      "lang": "en",
+      "statement": [
+        "Leo has 72 shells and gets 18 more.",
+        "How many shells are there now?"
+      ],
+      "tasks": [
+        {
+          "statement": "Leo has 72 shells and gets 18 more. How many shells are there now?",
+          "formula": "",
+          "key": {
+            "number": "90",
+            "units": [
+              "shells"
+            ]
+          },
+          "work": "90\n91",
+          "read": "",
+          "outcome": "unreadable",
+          "reason": "several_final_answers"
+        }
+      ]
+    },
+    {
+      "number": 36,
+      "part": "test",
+      "kind": "choice",
+      "lang": "ru",
+      "statement": [
+        "Какое число самое большое?",
+        "(A) 154     (B) 344     (C) 59     (D) 249"
+      ],
+      "tasks": [
+        {
+          "statement": "Какое число самое большое? (A) 154     (B) 344     (C) 59     (D) 249",
+          "formula": "",
+          "key": {
+            "options": [
+              "A",
+              "B",
+              "C",
+              "D"
+            ],
+            "choice": "B"
+          },
+          "work": "B\nA",
+          "read": "",
+          "outcome": "unreadable",
+          "reason": "several_final_answers"
+        }
+      ]
+    },
+    {
+      "number": 37,
+      "part": "test",
+      "kind": "compare",
+      "lang": "en",
+      "statement": [
+        "Which is greater, 86 or 24?"
+      ],
+      "tasks": [
+        {
+          "statement": "Which is greater, 86 or 24?",
+          "formula": "",
+          "key": {
+            "number": "86"
+          },
+          "work": "86\n87",
+          "read": "",
+          "outcome": "unreadable",
+          "reason": "several_final_answers"
+        }
+      ]
+    },
+    {
+      "number": 38,
+      "part": "test",
+      "kind": "fraction",
+      "lang": "ru",
+      "statement": [
+        "\\frac{3}{5} + \\frac{1}{5} ="
+      ],
+      "tasks": [
+        {
+          "statement": "\\frac{3}{5} + \\frac{1}{5} =",
+          "formula": "(3/5)+(1/5)",
+          "key": {
+            "number": "4/5"
+          },
+          "work": "4/5\n4/10",
+          "read": "",
+          "outcome": "unreadable",
+          "reason": "several_final_answers"
+        }
+      ]
+    },
+    {
+      "number": 39,
+      "part": "test",
+      "kind": "open",
+      "lang": "en",
+      "statement": [
+        "Draw a line 9 cm long."
+      ],
+      "tasks": [
+        {
+          "statement": "Draw a line 9 cm long.",
+          "formula": "",
+          "key": null,
+          "work": "",
+          "read": "",
+          "outcome": "no_answer"
+        }
+      ]
+    },
+    {
+      "number": 40,
+      "part": "test",
+      "kind": "several",
+      "lang": "ru",
+      "statement": [
+        "Найди пропущенное число."
+      ],
+      "tasks": [
+        {
+          "statement": "□ + 9 = 16",
+          "formula": "x+9=16",
+          "key": {
+            "number": "7",
+            "unknown": "x"
+          },
+          "work": "x = 7\nx = 8",
+          "read": "",
+          "outcome": "unreadable",
+          "reason": "several_final_answers"
+        },
+        {
+          "statement": "□ + 4 = 19",
+          "formula": "x+4=19",
+          "key": {
+            "number": "15",
+            "unknown": "x"
+          },
+          "work": "x = 15",
+          "read": "15",
+          "outcome": "correct"
+        },
+        {
+          "statement": "□ + 1 = 18",
+          "formula": "x+1=18",
+          "key": {
+            "number": "17",
+            "unknown": "x"
+          },
+          "work": "x = 18",
+          "read": "18",
+          "outcome": "not_yet"
+        }
+      ]
+    }
+  ]
+}

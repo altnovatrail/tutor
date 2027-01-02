@@ -15,6 +15,7 @@ import (
 	"github.com/altnovatrail/tutor/internal/hint"
 	"github.com/altnovatrail/tutor/internal/sample"
 	"github.com/altnovatrail/tutor/provider"
+	"github.com/altnovatrail/tutor/words"
 )
 
 // wordsMaxOutput is the most the call of words may write, thinking included: the bound of the
@@ -72,7 +73,7 @@ func question(t *open.Task) *formatv0.Text {
 // WordsAnswer is what the call of words gives, when Outcome is Answered: the box round the first
 // mistake, in thousandths of the crop, the same message as an observation's, or nil when
 // the model found none or saw no work; the trap of the request's that the mistake falls into, or
-// empty; and the tutor's question.
+// empty; and the tutor's question, its decimals as the language writes them (words.DecimalComma).
 type WordsAnswer struct {
 	Box      *observationv1.CropBox
 	Trap     string
@@ -142,7 +143,7 @@ func (t *Tutor) Words(ctx context.Context, w WordsRequest) WordsAnswer {
 		out.Kind, out.Err = Failed, fmt.Errorf("tutor: %s: %w", calls[0].model.Name(), err)
 		return WordsAnswer{Outcome: out}
 	}
-	got := WordsAnswer{Trap: answer.Trap, Question: answer.Hint, Outcome: out}
+	got := WordsAnswer{Trap: answer.Trap, Question: words.DecimalComma(answer.Hint, w.Language), Outcome: out}
 	if answer.Box != nil && len(p.PNG) > 0 {
 		if place, ok := provider.Place(answer.Box.X1, answer.Box.Y1, answer.Box.X2, answer.Box.Y2, p.Width, p.Height); ok {
 			got.Box = &observationv1.CropBox{Ymin: int32(place[0]), Xmin: int32(place[1]), Ymax: int32(place[2]), Xmax: int32(place[3])}

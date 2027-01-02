@@ -25,7 +25,7 @@ type Model struct {
 }
 
 // PricesRead is the day the prices of Models were read on Anthropic's Pricing page.
-const PricesRead = "2026-12-24"
+const PricesRead = "2027-01-01"
 
 // The times the cache keeps a write for, each at its own price.
 const (

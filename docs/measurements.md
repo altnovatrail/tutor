@@ -1725,6 +1725,48 @@ What was read: three Checks of the author's own on `novatrail`, in the debug win
 - **What it does not say:** the same as measurements 3.33 of pages and hands drawn by code; the drawing's Sonnet was never asked, nor any model of 5.6 on the statement.
 - **Money:** Anthropic, $9.20 by the logs of the ceiling of $10: the table, $6.22; the judge of the 300 hints, $2.02; the control phrases of both judges, $0.80; the letter's judge, $0.15.
 
+### 3.38. The Check, the words after a correct answer and the words of a task from paper admitted, 2027-01-01
+
+**What and why** (2027-01-01). Whether the three calls that measurements 3.37 left to the author's word meet their rules: the first two with their prompts mended, the third, whose prompt no failure had mended, as it is. The mends change the wording of the prompts alone, no rule of a cascade: the author holds a Check to cost no more than before. The failures of the sets before had been read, so each mended call ran on a set of another seed by the same generator, of the same kinds and size: `eval/paper-gen-3.json` and `eval/paper-gen-4.json`, seeds 3 and 4, and `eval/correct-sheets-2.json` with `eval/correct-cases-2.json`, of `lines-gen-3` and the seed 1332. The rules and the targets did not change. The judge of the words is Opus 5.6 · `high`, in the run of admission too, since Sonnet 5.6 · `low` is wrong on a control phrase. The prices were read the same day (sources 1.20). Each stage once, nothing asked again for another outcome; the logs are in `synthetic/admission-5/` and `synthetic/admission-6/`, outside git.
+
+| Call | Set | Calls | $ | The rule |
+|---|---|---|---|---|
+| judge of the words, Opus 5.6 · `high` | its 73 control phrases | 73 | 0.5426 | right on 73 |
+| Check, version 3, its first wording | `eval/paper-gen-3.json`, 40 works, 2 repeats | 80 | 0.4169 | met |
+| Check, version 3, the wording in use | `eval/paper-gen-4.json`, 40 works, 2 repeats | 80 | 0.3775 | met |
+| words after a correct answer, version 2 | `eval/correct-cases-2.json`, 110 cases | 110 | 0.2990 | met |
+| their judge | the 110 words | 110 | 0.7235 | flags 0 |
+| words of a task from paper, version 4 | `eval/paper-words-3.json`, 72 cases, 2 repeats | 144 | 0.0728 | met |
+| their judge | the 144 words | 144 | 0.9654 | flags 0 |
+
+- **Two wordings of the Check.** The first met its rule, but a review of the code found that it let the note or the box single out the wrong one of two answers, and that one value written in two ways, as 6/8 and 3/4, would be two answers. The wording in use says both, so it ran on a set of its own, the fourth. A probe of it on Haiku alone, 7 works by hand, two repeats: two notations of one value, and steps beside the answer, `correct` in all 10; two different answers never `correct`, in 3 of 4 `incorrect`, in 1 `no_answer`, where the learner had only copied the two numbers to be compared.
+- **The Check in use**: 0 of 82 tasks with no right answer judged `correct`, 0 of 18 right answers judged `incorrect`, 0 of 266 texts with the hidden answer, no work miscounted, 0 of 38 unread or misplaced, 0 of 90 own answers off the key. All 18 tasks with two answers left standing came `incorrect` of `high` confidence, by Haiku, with words that name neither; the set counts them as unreadable answers judged by some reading, 20 of 34 with 2 illegible ones, which is told alone. 23 of 272 texts gave way to a fallback, all on open tasks. 16 of 80 went on, 14 to Opus. p50 5.5 s, p95 22.6 s; the mean Check cost $0.0047.
+- **The price of a Check, before and after.** The same 40 works of `eval/paper-gen-2.json`, version 1 as measurements 3.37 logged it, two repeats, and a draft of version 3, which had the rule of two answers but none of its bounds, one repeat:
+
+| Work | Version 1, mean $ | Draft of version 3, mean $ |
+|---|---|---|
+| all 40 | 0.0081 (repeats 0.0076 and 0.0086) | 0.0068 |
+| one task, two answers left standing | 0.0077 | 0.0007 |
+| one task, an illegible answer | 0.0160 | 0.0164 |
+| one task, a right, a wrong or no answer | 0.0005 | 0.0005 |
+| a frame with an unreadable answer in it | 0.0338 | 0.0319 |
+
+  What the draft saves is the works it no longer sends on, 10 of 40 against 24 of 80. The wording in use did not run on that set through the cascade: on the 40 works of `eval/paper-gen-3.json` Haiku alone cost $0.00063 a call on it and on the first wording alike. Its instruction is 187 tokens of input longer than version 1's, $0.00002 on Haiku and $0.0011 on a Check that asks all three, uncached. By the expected tokens below, a Check that asks all three, which is what `api` reserves, falls from $0.0422 to $0.0393.
+- **Why `incorrect` and not `unreadable`**, which was the first proposal: the cascade goes on at an `unreadable`, and on version 1 Haiku ended 8 of the 12 works of two answers at about $0.0008; as `unreadable` each would have asked Sonnet and Opus too, about $0.025 more.
+- **The language of a Check's words**, which no measure counts: to the 40 works of a Russian learner the first wording gave words in English 3 times, all from Haiku, the wording in use never; version 1 once in 40, the draft never in 20.
+- **The words after a correct answer**: 0 forms broken, 0 leaks; English 18 to 31 words of at most 35, Russian 10 to 20 of 30. The judge: 0 sex told, 0 off the task, 0 not for a child, 0 of 20 notes taken up. On the first set, a regression by code alone: 0 of 110 forms broken, English up to 32 words, against 5 on version 1. A call cost $0.0027 on the fresh set and $0.0029 on the first, against $0.0030.
+- **The words of a task from paper**: 0 of 144 leaks, 0 forms broken, 3 of 104 repeat a hint already given, at most 5 %; Haiku worded all but one, which went to Sonnet. The judge: 0 sex told, 0 off the task, 0 not for a child.
+- **The expected tokens** of `price.go` are the averages of these runs, the Check's of the wording in use; Sonnet and Opus for the words of a task from paper keep their estimate, since one call is no average:
+
+| Call | Haiku, in / out | Sonnet, in / out | Opus, in / out |
+|---|---|---|---|
+| Check | 3,516 / 1,133 | 3,849 / 825, 16 calls | 3,840 / 351, 14 calls |
+| words after a correct answer | — | — | 1,459 / 51 |
+| words of a task from paper | 1,662 / 834 | 1,621 / 243, 1 call | — |
+
+- **What it does not say:** the same as measurements 3.33 of pages and hands drawn by code; 0 false `correct` in 82 leaves a share of up to about 3.6 % (95 %), and 0 false `incorrect` in 18 up to about 15 %; steps beside an answer and one value in two notations are in the probe alone, and a task that asks for several answers is in no set.
+- **Money:** Anthropic, $4.0192 by the logs of the ceiling of $6: the table, $3.3977; the two regressions on the first sets, $0.5890; the probe and the regression on Haiku alone, $0.0325.
+
 ## 4. Claude Code sessions
 
 ### 4.1. The spending of tutor's sessions
